@@ -21,7 +21,7 @@ export function Transport({ big }: { big?: boolean }) {
   const cycleRepeat = useBee((s) => s.cycleRepeat)
   const square = theme.id === 'teal' || theme.id === 'navy'
   const pill = theme.id === 'terracotta'
-  const ctrl = cn('flex items-center justify-center bg-bm-ctrl text-bm-ctrl-fg shadow-md', square ? 'size-16 rounded-2xl glass' : pill ? 'h-14 w-[72px] rounded-full glass' : 'size-16 rounded-full glass', theme.id === 'minimal' && 'glass')
+  const ctrl = cn('glass flex items-center justify-center text-bm-fg', square ? 'size-16 rounded-2xl glass' : pill ? 'h-14 w-[72px] rounded-full glass' : 'size-16 rounded-full glass', theme.id === 'minimal' && 'glass')
   const main = cn('glow-play flex items-center justify-center bg-bm-play text-bm-play-fg', square && theme.id === 'teal' ? 'size-[72px] rounded-2xl' : 'size-[72px] rounded-full')
   const toggleCls = (on: boolean) => cn('relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
   return (
