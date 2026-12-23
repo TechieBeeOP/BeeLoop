@@ -25,7 +25,7 @@ export function MiniPlayer() {
   const d = useClock((s) => s.duration) || song?.duration || 0
   if (!song) return null
   const p = d ? t / d : 0
-  const solid = theme.id !== 'minimal'
+  const solid = false
   const stop = (fn: () => void) => (e: React.MouseEvent) => {
     e.stopPropagation()
     fn()
@@ -37,24 +37,25 @@ export function MiniPlayer() {
       aria-label={`Open player: ${song.title}`}
       onClick={() => openOverlay({ name: 'player' })}
       onKeyDown={(e) => e.key === 'Enter' && openOverlay({ name: 'player' })}
-      className={cn('flex cursor-pointer items-center gap-2.5 rounded-2xl p-2 pr-2.5 shadow-xl backdrop-blur-xl', solid ? 'bg-bm-mini text-bm-mini-fg' : 'glass text-bm-mini-fg')}
+      style={solid ? { background: 'color-mix(in srgb, var(--bm-mini) 74%, transparent)', border: '1px solid rgba(255,255,255,0.45)' } : undefined}
+      className={cn('flex cursor-pointer items-center gap-2.5 rounded-3xl p-2 pr-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150', solid ? 'text-bm-mini-fg' : 'glass text-bm-fg')}
     >
       <Cover song={song} className="size-11" rounded={theme.id === 'terracotta' ? 'rounded-xl' : 'rounded-xl'} />
       <div className="min-w-0 flex-1">
-        {(theme.id === 'terracotta' || theme.id === 'teal') && <p className={cn('text-[9px] font-medium opacity-80', theme.id === 'teal' && 'text-bm-alt opacity-100')}>Now Playing</p>}
+        {(theme.id === 'terracotta' || theme.id === 'teal') && <p className={cn('text-[9px] font-medium opacity-80', theme.id === 'teal' && 'text-bm-primary opacity-100')}>Now Playing</p>}
         <p className="truncate text-[13px] font-semibold">{song.title}</p>
         <p className="truncate text-[11px] opacity-75">
           {song.artist}
           {theme.id === 'lime' && ` • ${fmtTime(t)} / ${fmtTime(d)}`}
         </p>
-        <div className="mt-1 [--bm-wave-rest:rgba(127,127,127,0.35)]" style={theme.id === 'lime' ? ({ '--bm-wave': 'var(--bm-primary)' } as React.CSSProperties) : theme.id !== 'minimal' ? ({ '--bm-wave': 'var(--bm-mini-fg)' } as React.CSSProperties) : undefined}>
+        <div className="mt-1 [--bm-wave-rest:rgba(127,127,127,0.35)]" style={theme.id === 'lime' ? ({ '--bm-wave': 'var(--bm-primary)' } as React.CSSProperties) : undefined}>
           <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" thumb={false} className="h-2" />
         </div>
       </div>
       <IconBtn label="Previous" onClick={stop(() => void prev())} className="size-8">
         <SkipBack className="size-4 fill-current" />
       </IconBtn>
-      <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={stop(() => void togglePlay())} className="size-10 bg-bm-mini-btn text-bm-mini-btn-fg shadow-md">
+      <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={stop(() => void togglePlay())} className="glass size-10 text-bm-fg shadow-md">
         {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
       </IconBtn>
       <IconBtn label="Next" onClick={stop(() => void next())} className="size-8">
@@ -136,7 +137,7 @@ export function BottomNav() {
     )
   }
   return (
-    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-xl" style={{ background: 'var(--bm-surface-2)' }}>
+    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-xl">
       {theme.micCenter ? (
         <>
           {items.slice(0, 2).map(render)}
