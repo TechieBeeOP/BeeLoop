@@ -340,11 +340,13 @@
   * {
     @apply border-bm-line;
   }
-  html,
-  body {
+  html {
     background-color: var(--bm-bg);
     color: var(--bm-fg);
     transition: background-color 0.3s ease;
+  }
+  body {
+    color: var(--bm-fg);
   }
   button {
     cursor: pointer;
@@ -353,7 +355,7 @@
 
 /* ===== Liquid glass ===== */
 
-/* ambient colour field behind everything */
+/* ambient colour field behind everything (applied on <body> in layout.tsx) */
 .bm-backdrop {
   background:
     radial-gradient(70% 42% at 112% -6%, var(--bm-glow-1) 0%, transparent 70%),
