@@ -1,401 +1,234 @@
 'use client'
 
-import { cn } from '@/lib/utils'
-import { greeting, todayLabel } from '@/lib/bee/format'
-import { pillLabel } from '@/lib/bee/themes'
-import { searchSongs, sortFilter, useBee } from '@/lib/bee/store'
-import type { PillKey, Song } from '@/lib/bee/types'
-import {
-  Clock,
-  Disc3,
-  Folder,
-  Globe,
-  Headphones,
-  Heart,
-  Home as HomeIcon,
-  LayoutGrid,
-  Leaf,
-  ListMusic,
-  Mic2,
-  Music,
-  Search,
-  Shuffle,
-  SlidersHorizontal,
-  TrendingUp,
-  User,
-  X,
-} from 'lucide-react'
+import { fmtTotal } from '@/lib/bee/format'
+import { sortFilter, uniqueHistory, useBee } from '@/lib/bee/store'
+import { ChevronDown, Headphones, Play } from 'lucide-react'
 import { useMemo } from 'react'
-import { Avatar, BeeLogo, BellBtn, EmptyState, GlassBtn, SectionHeader, useTheme } from './primitives'
-import { SongList } from './song-row'
-import { PlaylistGrid } from './playlist-cards'
+import { ActionRow, FilteredContent, HomeHeader, Pills, SearchBar } from './home-parts'
+import { PlaylistGrid, SmartPlaylists } from './playlist-cards'
+import { EmptyState, SectionHeader, useTheme } from './primitives'
+import { SongList, SongRow } from './song-row'
 
-export function focusSearch() {
-  const el = document.getElementById('bm-search') as HTMLInputElement | null
-  el?.focus()
-  el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-}
-
-export function HomeHeader() {
+function useFeatured() {
   const theme = useTheme()
-  const g = greeting()
-
-  if (theme.id === 'minimal') {
-    return (
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs text-bm-muted">{todayLabel()}</p>
-          <h1 className="text-xl font-bold tracking-tight text-bm-fg">{g}</h1>
-          <p className="text-xs text-bm-muted">Bee Music • Your Library</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <GlassBtn label="Search" className="size-9" onClick={focusSearch}>
-            <Search className="size-4" />
-          </GlassBtn>
-          <Avatar />
-        </div>
-      </div>
-    )
-  }
-
-  if (theme.id === 'navy') {
-    return (
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <BeeLogo />
-          <div className="flex items-center gap-2">
-            <GlassBtn label="Search" className="size-9" onClick={focusSearch}>
-              <Search className="size-4" />
-            </GlassBtn>
-            <BellBtn />
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-bm-accent">{todayLabel()}</p>
-            <h1 className="text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
-              {g}, <br />
-              let&apos;s <span className="text-bm-accent">listen.</span>
-            </h1>
-          </div>
-          <Avatar className="size-12" />
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <BeeLogo />
-        <div className="flex items-center gap-2">
-          <BellBtn />
-          <Avatar />
-        </div>
-      </div>
-      {theme.id === 'terracotta' ? (
-        <TerracottaGreeting greet={g} />
-      ) : (
-        <div>
-          <p className="text-xs text-bm-muted">{g},</p>
-          <h1 className="text-balance text-lg font-bold tracking-tight text-bm-fg">
-            {theme.id === 'teal' ? (
-              <>
-                What will you <span className="underline decoration-bm-alt decoration-2 underline-offset-4">listen</span> to today?
-              </>
-            ) : (
-              'What do you want to hear?'
-            )}
-          </h1>
-        </div>
-      )}
-    </div>
+  const pl = useBee(
+    (s) => s.playlists.find((p) => p.id === theme.featured.playlistId) ?? s.playlists[0],
   )
-}
-
-function TerracottaGreeting({ greet }: { greet: string }) {
-  const favCount = useBee((s) => s.favourites.length)
-  const go = useBee((s) => s.go)
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <p className="flex items-center gap-1 text-xs font-medium text-bm-primary">
-          {greet} <Headphones className="size-3.5" />
-        </p>
-        <h1 className="text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
-          Feel the <span className="underline decoration-bm-primary decoration-2 underline-offset-4">music,</span>
-          <br />
-          every day.
-        </h1>
-        <p className="mt-0.5 text-xs text-bm-muted">Your favourite songs in one place.</p>
-      </div>
-      <button
-        type="button"
-        onClick={() => go('favourites')}
-        className="glass flex shrink-0 items-center gap-2 rounded-2xl px-3 py-1.5 text-left text-bm-primary shadow-md shadow-bm-primary/15"
-      >
-        <Heart className="size-4 fill-current" />
-        <span className="leading-tight">
-          <span className="block text-sm font-bold">{favCount}</span>
-          <span className="block text-[10px] text-bm-muted">Liked songs</span>
-        </span>
-      </button>
-    </div>
-  )
-}
-
-export function SearchBar() {
-  const theme = useTheme()
-  const query = useBee((s) => s.query)
-  const setQuery = useBee((s) => s.setQuery)
-  const openSheet = useBee((s) => s.openSheet)
-  const placeholder =
-    theme.id === 'terracotta'
-      ? 'Search songs, artists, playlists...'
-      : theme.id === 'teal'
-        ? 'Search songs, playlists, artists...'
-        : theme.id === 'navy'
-          ? 'Search songs, artists...'
-          : 'Search songs, artists, albums...'
-  const inner = theme.id === 'teal'
-  return (
-    <div className="flex items-center gap-2">
-      <label className="glass relative flex h-10 flex-1 items-center gap-2 rounded-full pl-3.5 pr-1">
-        <Search className="size-4 shrink-0 text-bm-muted" aria-hidden />
-        <span className="sr-only">Search</span>
-        <input
-          id="bm-search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-bm-fg outline-none placeholder:text-bm-muted"
-        />
-        {query && (
-          <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="p-1 text-bm-muted">
-            <X className="size-3.5" />
-          </button>
-        )}
-        {inner && (
-          <button
-            type="button"
-            aria-label="Sort and filter"
-            onClick={() => openSheet({ type: 'sort-filter' })}
-            className="flex size-8 items-center justify-center rounded-full bg-bm-filter text-bm-filter-fg shadow-md ring-1 ring-white/55"
-          >
-            <SlidersHorizontal className="size-4" />
-          </button>
-        )}
-      </label>
-      {!inner && (
-        <button
-          type="button"
-          aria-label="Sort and filter"
-          onClick={() => openSheet({ type: 'sort-filter' })}
-          className={cn(
-            'glass flex size-10 shrink-0 items-center justify-center text-bm-fg',
-            theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl',
-          )}
-        >
-          <SlidersHorizontal className="size-4" />
-        </button>
-      )}
-    </div>
-  )
-}
-
-const PILL_ICONS: Record<string, typeof Music> = {
-  all: LayoutGrid,
-  songs: Music,
-  playlists: ListMusic,
-  favourites: Heart,
-  artists: User,
-  albums: Disc3,
-  genres: Globe,
-  folders: Folder,
-  'genre:Pop': Music,
-  'genre:Lo-Fi': Headphones,
-  'genre:Jazz': Mic2,
-  'genre:Chill': Leaf,
-  'genre:Workout': TrendingUp,
-}
-
-export function Pills() {
-  const theme = useTheme()
-  const pill = useBee((s) => s.pill)
-  const setPill = useBee((s) => s.setPill)
-  const showIcons = theme.id === 'teal' || theme.id === 'terracotta' || theme.id === 'minimal'
-  return (
-    <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label="Categories">
-      {theme.pills.map((p) => {
-        const active = pill === p
-        const Icon = p === 'all' && theme.id === 'terracotta' ? HomeIcon : PILL_ICONS[p] ?? Music
-        return (
-          <button
-            key={p}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => setPill(p)}
-            className={cn(
-              'flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
-              active ? 'bg-bm-pill text-bm-pill-fg shadow-md ring-1 ring-white/45' : 'glass text-bm-fg',
-            )}
-          >
-            {active && !showIcons && <span className="size-1.5 rounded-full bg-current" />}
-            {showIcons && !(theme.id === 'minimal' && p === 'all') && <Icon className="size-3.5" aria-hidden />}
-            {theme.id === 'minimal' && p === 'all' && active && <span className="size-1.5 rounded-full bg-current" />}
-            {pillLabel(p)}
-            {theme.id === 'navy' && p === 'favourites' && <Heart className="size-3 fill-current opacity-60" />}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
-export function ActionRow() {
-  const shuffleAll = useBee((s) => s.shuffleAll)
-  const push = useBee((s) => s.push)
-  return (
-    <div className="grid grid-cols-[1fr_1.1fr_1.1fr] gap-2">
-      <button
-        type="button"
-        onClick={() => void shuffleAll()}
-        className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-bm-cta/25 ring-1 ring-white/55"
-      >
-        <Shuffle className="size-4" /> Shuffle All
-      </button>
-      <button
-        type="button"
-        onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })}
-        className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg"
-      >
-        <TrendingUp className="size-4" /> Most Played
-      </button>
-      <button
-        type="button"
-        onClick={() => push({ name: 'list', kind: 'recently-added', title: 'Recently Added' })}
-        className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg"
-      >
-        <Clock className="size-4" /> Last Added
-      </button>
-    </div>
-  )
-}
-
-export function groupSongs(songs: Song[], key: 'artist' | 'album' | 'genre' | 'folder') {
-  const map = new Map<string, Song[]>()
-  for (const s of songs) {
-    const k = s[key] || 'Unknown'
-    if (!map.has(k)) map.set(k, [])
-    map.get(k)!.push(s)
-  }
-  return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]))
-}
-
-export function GroupList({ songs, by }: { songs: Song[]; by: 'artist' | 'album' | 'genre' | 'folder' }) {
-  const push = useBee((s) => s.push)
-  const playList = useBee((s) => s.playList)
-  const groups = groupSongs(songs, by)
-  const Icon = by === 'artist' ? User : by === 'album' ? Disc3 : by === 'genre' ? Globe : Folder
-  if (!groups.length) {
-    return (
-      <EmptyState
-        icon={<Icon className="size-5" />}
-        title="Nothing here yet"
-        body="Add songs to see them grouped here."
-      />
-    )
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      {groups.map(([name, list]) => (
-        <div key={name} className="glass flex items-center gap-3 rounded-2xl p-2">
-          <button
-            type="button"
-            onClick={() =>
-              push({ name: 'list', kind: 'group', title: name, ids: list.map((s) => s.id) })
-            }
-            className="flex min-w-0 flex-1 items-center gap-3 text-left"
-          >
-            <div className="flex size-10 items-center justify-center rounded-xl bg-bm-badge text-bm-badge-fg">
-              <Icon className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-bm-fg">{name}</p>
-              <p className="text-xs text-bm-muted">
-                {list.length} song{list.length > 1 ? 's' : ''}
-              </p>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => void playList(list.map((s) => s.id))}
-            className="rounded-full bg-bm-primary px-3 py-1.5 text-[11px] font-semibold text-bm-primary-fg shadow-md ring-1 ring-white/45"
-          >
-            Play
-          </button>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-export function FilteredContent() {
-  const pill = useBee((s) => s.pill)
-  const query = useBee((s) => s.query)
   const songs = useBee((s) => s.songs)
+  const ids = (pl?.songIds ?? []).filter((id) => songs.some((x) => x.id === id))
+  const total = ids.reduce(
+    (a, id) => a + (songs.find((x) => x.id === id)?.duration ?? 0),
+    0,
+  )
+  return { pl, ids, total, theme }
+}
+
+// One card layout for all five themes. Art, text and accent colour come from the theme.
+function FeaturedCard() {
+  const { pl, ids, total, theme } = useFeatured()
+  const playList = useBee((s) => s.playList)
+  const push = useBee((s) => s.push)
+  if (!pl) return null
+  const f = theme.featured
+  const play = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    void playList(ids)
+  }
+  const open = () => push({ name: 'playlist', id: pl.id })
+
+  return (
+    <div
+      onClick={open}
+      className="relative h-[170px] shrink-0 cursor-pointer overflow-hidden rounded-3xl bg-[#111410] text-white shadow-lg"
+    >
+      <img
+        src={f.art || '/placeholder.svg'}
+        alt=""
+        className="absolute inset-y-0 right-0 h-full w-[62%] object-cover [mask-image:linear-gradient(to_right,transparent,black_40%)]"
+      />
+      <div className="relative flex h-full flex-col justify-center px-[18px]">
+        <span className="w-fit rounded-full bg-bm-hero-accent px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-bm-hero-accent-fg">
+          {f.tag}
+        </span>
+        <h3 className="mt-2 max-w-[65%] text-xl font-bold leading-tight">
+          {f.title}
+          {f.titleAccent && (
+            <span className="block text-bm-hero-accent">{f.titleAccent}</span>
+          )}
+        </h3>
+        <p className="mt-1 max-w-[65%] truncate text-xs text-white/80">{f.subtitle}</p>
+        <div className="mt-2 flex items-center gap-3 text-xs">
+          <button
+            type="button"
+            aria-label={`Play ${pl.name}`}
+            onClick={play}
+            className="flex size-9 items-center justify-center rounded-full bg-bm-hero-accent text-bm-hero-accent-fg ring-1 ring-white/60"
+          >
+            <Play className="ml-0.5 size-4 fill-current" />
+          </button>
+          <span>
+            {ids.length} Songs • {fmtTotal(total)}
+          </span>
+          <Headphones className="size-3.5" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function HomeSections() {
+  const theme = useTheme()
+  const songs = useBee((s) => s.songs)
+  const playlists = useBee((s) => s.playlists)
+  const counts = useBee((s) => s.playCounts)
+  const history = useBee((s) => s.history)
   const sort = useBee((s) => s.sort)
   const filter = useBee((s) => s.filter)
   const favs = useBee((s) => s.favourites)
-  const counts = useBee((s) => s.playCounts)
-  const playlists = useBee((s) => s.playlists)
+  const push = useBee((s) => s.push)
+  const setSort = useBee((s) => s.setSort)
+  const openSheet = useBee((s) => s.openSheet)
 
-  const base = useMemo(
-    () => sortFilter(searchSongs(songs, query), sort, filter, favs, counts),
-    [songs, query, sort, filter, favs, counts],
+  const sorted = useMemo(
+    () => sortFilter(songs, sort, filter, favs, counts),
+    [songs, sort, filter, favs, counts],
   )
+  const recent = useMemo(() => {
+    const h = uniqueHistory(history)
+      .map((e) => ({ song: songs.find((x) => x.id === e.id), at: e.at }))
+      .filter((x) => x.song)
+    if (h.length >= 3) return h.slice(0, 4)
+    const extra = songs.filter((s) => !h.some((x) => x.song!.id === s.id)).slice(0, 4 - h.length)
+    return [...h, ...extra.map((s) => ({ song: s, at: 0 }))]
+  }, [history, songs])
+  const seeAllSongs = () => push({ name: 'list', kind: 'all-songs', title: 'All Songs' })
+  const seeHistory = () => push({ name: 'list', kind: 'history', title: 'Recently Played' })
+  const seePlaylists = () => push({ name: 'playlists' })
+  const userPlaylists = playlists.filter((p) => p.id !== theme.featured.playlistId)
 
-  const p: PillKey = pill
-  if (p === 'playlists') {
-    const q = query.trim().toLowerCase()
-    return <PlaylistGrid playlists={playlists.filter((pl) => pl.name.toLowerCase().includes(q))} />
+  if (!songs.length) {
+    return (
+      <EmptyState
+        icon={<Headphones className="size-5" />}
+        title="Your library is empty"
+        body="Add songs from your device in Settings → Add Songs. They are stored offline in this browser."
+      />
+    )
   }
-  if (p === 'artists') return <GroupList songs={base} by="artist" />
-  if (p === 'albums') return <GroupList songs={base} by="album" />
-  if (p === 'genres') return <GroupList songs={base} by="genre" />
-  if (p === 'folders') return <GroupList songs={base} by="folder" />
-  let list = base
-  let title = query ? `Results for "${query}"` : 'All Songs'
-  if (p === 'favourites') {
-    list = base.filter((s) => favs.includes(s.id))
-    title = 'Favourites'
-  } else if (p.startsWith('genre:')) {
-    const g = p.slice(6).toLowerCase()
-    list = base.filter((s) => s.genre.toLowerCase() === g)
-    title = p.slice(6)
-  } else if (p === 'songs') title = query ? title : 'Songs'
-  const matchedPlaylists = query
-    ? playlists.filter((pl) => pl.name.toLowerCase().includes(query.trim().toLowerCase()))
-    : []
-  return (
-    <div className="flex flex-col gap-2">
-      <SectionHeader title={`${title} · ${list.length}`} />
-      {list.length ? (
-        <SongList songs={list} />
-      ) : (
-        <EmptyState
-          icon={<Search className="size-5" />}
-          title="No songs found"
-          body="Try another search, a different category, or add songs from your device."
+
+  if (theme.id === 'lime') {
+    return (
+      <>
+        <FeaturedCard />
+        <SectionHeader title="Top Songs" onSeeAll={seeAllSongs} />
+        <div className="-mt-1.5">
+          <SongList songs={sorted.slice(0, 4)} context={sorted.map((s) => s.id)} />
+        </div>
+        <SectionHeader title="Popular Playlists" onSeeAll={seePlaylists} />
+        <PlaylistGrid playlists={userPlaylists} row />
+      </>
+    )
+  }
+  if (theme.id === 'terracotta') {
+    return (
+      <>
+        <FeaturedCard />
+        <SectionHeader title="Playlists" onSeeAll={seePlaylists} />
+        <PlaylistGrid playlists={userPlaylists} row />
+        <SectionHeader title="Songs" onSeeAll={seeAllSongs} />
+        <SongList songs={sorted.slice(0, 5)} context={sorted.map((s) => s.id)} />
+      </>
+    )
+  }
+  if (theme.id === 'teal') {
+    return (
+      <>
+        <FeaturedCard />
+        <SectionHeader title="Recently Played" onSeeAll={seeHistory} />
+        <div className="flex flex-col gap-1.5">
+          {recent.slice(0, 3).map((r, i) => (
+            <SongRow
+              key={r.song!.id}
+              song={r.song!}
+              index={i}
+              context={recent.map((x) => x.song!.id)}
+              lastPlayed={r.at || undefined}
+            />
+          ))}
+        </div>
+        <SectionHeader title="Playlists For You" onSeeAll={seePlaylists} />
+        <PlaylistGrid playlists={userPlaylists} row />
+      </>
+    )
+  }
+  if (theme.id === 'navy') {
+    const sortLabel =
+      sort === 'added'
+        ? 'Newest'
+        : sort === 'title'
+          ? 'A–Z'
+          : sort === 'artist'
+            ? 'Artist'
+            : sort === 'plays'
+              ? 'Popular'
+              : 'Longest'
+    return (
+      <>
+        <SectionHeader title="Featured Playlist" onSeeAll={seePlaylists} />
+        <FeaturedCard />
+        <SectionHeader
+          title="Popular Songs"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                const order = ['added', 'plays', 'title', 'artist', 'duration'] as const
+                setSort(order[(order.indexOf(sort) + 1) % order.length])
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                openSheet({ type: 'sort-filter' })
+              }}
+              className="glass flex items-center gap-0.5 rounded-full px-2.5 py-1 text-xs font-medium text-bm-accent"
+              aria-label={`Sort order: ${sortLabel}. Tap to change`}
+            >
+              {sortLabel} <ChevronDown className="size-3.5" />
+            </button>
+          }
         />
-      )}
-      {matchedPlaylists.length > 0 && (
-        <>
-          <SectionHeader title="Playlists" />
-          <PlaylistGrid playlists={matchedPlaylists} />
-        </>
-      )}
+        <SongList songs={sorted.slice(0, 6)} context={sorted.map((s) => s.id)} />
+      </>
+    )
+  }
+  // minimal theme: it had no featured card before, so one is added here.
+  return (
+    <>
+      <FeaturedCard />
+      <SectionHeader title="Recently Played" onSeeAll={seeHistory} />
+      <div className="flex flex-col gap-1.5">
+        {recent.map((r, i) => (
+          <SongRow key={r.song!.id} song={r.song!} index={i} context={recent.map((x) => x.song!.id)} />
+        ))}
+      </div>
+      <SectionHeader title="Your Playlists" onSeeAll={seePlaylists} />
+      <SmartPlaylists />
+    </>
+  )
+}
+
+export function HomeScreen() {
+  const theme = useTheme()
+  const pill = useBee((s) => s.pill)
+  const query = useBee((s) => s.query)
+  const showSections = pill === 'all' && !query.trim()
+  return (
+    <div className="flex flex-col gap-3">
+      <HomeHeader />
+      {theme.id !== 'minimal' && <SearchBar />}
+      <Pills />
+      <ActionRow />
+      {theme.id === 'minimal' && <SearchBar />}
+      {showSections ? <HomeSections /> : <FilteredContent />}
     </div>
   )
 }
