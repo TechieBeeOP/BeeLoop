@@ -1,15 +1,14 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { useBee, useCurrentSong } from '@/lib/bee/store'
+import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
 import type { TabName } from '@/lib/bee/types'
+import { fmtTime } from '@/lib/bee/format'
 import type { MouseEvent as ReactMouseEvent, CSSProperties } from 'react'
-import { Bookmark, Cast, Folder, Heart, Home, LayoutGrid, ListMusic, Mic, Music, Pause, Play, Search, Settings, SkipBack, SkipForward, User, Compass } from 'lucide-react'
+import { Bookmark, Cast, Compass, Folder, Heart, Home, LayoutGrid, ListMusic, Mic, Music, Pause, Play, Search, Settings, SkipBack, SkipForward, User } from 'lucide-react'
 import { useTheme, Cover, IconBtn } from './primitives'
 import { Bar } from './seek'
 import { focusSearch } from './home-parts'
-import { useClock } from '@/lib/bee/store'
-import { fmtTime } from '@/lib/bee/format'
 
 export function MiniPlayer() {
   const theme = useTheme()
@@ -43,7 +42,7 @@ export function MiniPlayer() {
       aria-label={`Open player: ${song.title}`}
       onClick={() => openOverlay({ name: 'player' })}
       onKeyDown={(e) => e.key === 'Enter' && openOverlay({ name: 'player' })}
-      className="glass flex cursor-pointer items-center gap-2.5 rounded-full p-2 pr-3 text-bm-fg shadow-xl"
+      className="bm-mini-player glass flex cursor-pointer items-center gap-2.5 rounded-full p-2 pr-3 text-bm-fg shadow-xl"
     >
       <Cover song={song} className="size-11" rounded="rounded-full" />
 
