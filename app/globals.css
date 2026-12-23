@@ -54,8 +54,12 @@
   --color-bm-alt-fg: var(--bm-alt-fg);
 }
 
+/* Glass controls (Settings -> Glass and blur) */
 :root {
-  --bm-blur: 12px;
+  --bm-blur: 1px;
+  --bm-tint: 12%;
+  --bm-refraction: 1.93;
+  --bm-depth: 1.22;
 }
 
 :root,
@@ -376,31 +380,34 @@
   background-attachment: fixed;
 }
 
-/* the main glass panel: blur comes from --bm-blur, set in Settings */
+/* main glass panel: rim light, soft shadow, clear body */
 .glass {
   position: relative;
   isolation: isolate;
   background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.18) 28%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.12) 82%, rgba(255, 255, 255, 0.36) 100%),
-    color-mix(in srgb, var(--bm-surface) 40%, transparent);
-  backdrop-filter: blur(var(--bm-blur)) saturate(180%) brightness(1.04);
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(180%) brightness(1.04);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+    linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 30%, rgba(255, 255, 255, 0.04) 58%, rgba(255, 255, 255, 0.14) 84%, rgba(255, 255, 255, 0.4) 100%),
+    color-mix(in srgb, var(--bm-surface-solid) var(--bm-tint), transparent);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%)) brightness(calc(100% + var(--bm-depth) * 3%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%)) brightness(calc(100% + var(--bm-depth) * 3%));
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 1.5px 0 2px rgba(255, 255, 255, 0.55),
-    inset -1.5px 0 3px rgba(255, 255, 255, 0.3),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.45),
-    inset 0 0 20px rgba(255, 255, 255, 0.22),
-    0 20px 40px -18px rgba(20, 30, 50, 0.38),
-    0 6px 16px -8px rgba(20, 30, 50, 0.18);
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.5),
+    inset 2px 0 3px rgba(255, 255, 255, 0.35),
+    inset -2px 0 3px rgba(255, 255, 255, 0.28),
+    0 16px 32px -16px rgba(20, 30, 50, 0.32),
+    0 4px 12px -6px rgba(20, 30, 50, 0.16);
 }
 
-/* stronger glass for hero / featured cards */
+/* stronger glass for featured / hero cards */
 .glass-strong {
-  backdrop-filter: blur(calc(var(--bm-blur) + 4px)) saturate(190%) brightness(1.06);
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 4px)) saturate(190%) brightness(1.06);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(255, 255, 255, 0.2),
+    0 22px 40px -18px rgba(20, 30, 50, 0.4);
 }
 
 /* fallback for browsers without backdrop-filter */
@@ -413,31 +420,31 @@
 
 [data-mode='dark'] .glass {
   background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.1) 100%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.08) 100%),
     var(--bm-surface);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.14),
-    inset -1.5px 0 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1.5px 0 rgba(255, 255, 255, 0.1),
-    0 18px 36px -16px rgba(0, 0, 0, 0.75);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -16px rgba(0, 0, 0, 0.7);
 }
 
 /* circular album art inside a glass ring */
 .glass-ring {
   border-radius: 9999px;
   padding: 10px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.35));
-  backdrop-filter: blur(calc(var(--bm-blur) - 2px)) saturate(170%);
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) - 2px)) saturate(170%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.3));
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -8px 18px rgba(255, 255, 255, 0.25),
-    0 24px 48px -18px rgba(20, 30, 50, 0.45);
+    inset 0 -8px 18px rgba(255, 255, 255, 0.2),
+    0 24px 48px -18px rgba(20, 30, 50, 0.4);
 }
 
-/* glossy coloured glass for primary buttons, CTAs, mini player, play button */
+/* coloured glossy buttons (play, CTA, pills): keep the colour, add glass rim and sheen */
 .bg-bm-primary,
 .bg-bm-pill,
 .bg-bm-cta,
@@ -451,29 +458,29 @@
 .bg-bm-nav,
 .bg-bm-ctrl,
 .bg-bm-mini-btn {
-  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0) 58%, rgba(0, 0, 0, 0.1) 100%);
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.1) 40%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.08) 100%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.16),
-    0 12px 26px -12px rgba(20, 30, 50, 0.45);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.14),
+    0 10px 22px -10px rgba(20, 30, 50, 0.42);
 }
 .bg-bm-hero,
 .bg-bm-mini {
-  backdrop-filter: blur(var(--bm-blur)) saturate(170%);
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
-/* water-droplet sheen over glass */
+/* water-droplet sheen over every glass surface */
 .glass::after {
   content: '';
   position: absolute;
   inset: 1px 1px auto 1px;
-  height: 50%;
+  height: 48%;
   border-radius: inherit;
   border-bottom-left-radius: 50% 100%;
   border-bottom-right-radius: 50% 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.26) 55%, rgba(255, 255, 255, 0.03) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.24) 55%, rgba(255, 255, 255, 0.02) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -484,7 +491,7 @@
 
 /* glass slider knob */
 .glass-thumb {
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.75) 45%, rgba(210, 220, 235, 0.9) 100%);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 1),
@@ -520,7 +527,7 @@ input[type='range']::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.75) 45%, rgba(210, 220, 235, 0.9) 100%);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 1),
@@ -530,7 +537,7 @@ input[type='range']::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.75) 45%, rgba(210, 220, 235, 0.9) 100%);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.78) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 12px rgba(20, 30, 50, 0.35);
 }
@@ -586,7 +593,7 @@ body[data-player-open] .bm-mini-player {
   display: none;
 }
 
-/* Glass off: solid cards, no background tint, no blur (minimal look) */
+/* Glass off: solid cards, no tint, no blur (minimal look) */
 html[data-glass='off'] .glass,
 html[data-glass='off'] .glass-strong,
 html[data-glass='off'] .glass-ring,
