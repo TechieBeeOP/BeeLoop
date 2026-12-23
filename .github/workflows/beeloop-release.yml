@@ -11,7 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_NAME: 1.1.${{ github.run_number }}
-      VERSION_CODE: ${{ 1100 + github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,7 +53,10 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
       - name: Set version
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
+          export VERSION_CODE=$((1100 + RUN_NUMBER))
           python3 - <<'PY'
           import os, re
           p = 'android/app/build.gradle'
