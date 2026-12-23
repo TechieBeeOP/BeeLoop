@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm install --ignore-scripts
-          npm install @capacitor/core @capacitor/android
+          npm install @capacitor/core @capacitor/android @capacitor/app@^7.1.2 @capgo/capacitor-media-session@^7.3.0 @odion-cloud/capacitor-mediastore@^1.0.21 --legacy-peer-deps
           npm install -D @capacitor/cli
       - name: Prepare BeeLoop config
         run: |
@@ -42,6 +42,9 @@ jobs:
             appId: 'com.beeloop.app',
             appName: 'BeeLoop',
             webDir: 'out',
+            plugins: {
+              MediaSession: { foregroundService: 'always' },
+            },
           }
           export default config
           EOF
@@ -51,6 +54,29 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+      - name: Patch Android manifest
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          if 'xmlns:tools' not in s:
+              s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          perms = '''
+              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+          '''
+          if 'READ_MEDIA_AUDIO' not in s:
+              s = s.replace('<application', perms + '    <application', 1)
+          open(p, 'w').write(s)
+          print('manifest patched')
+          PY
       - name: Set version
         env:
           RUN_NUMBER: ${{ github.run_number }}
@@ -65,6 +91,16 @@ jobs:
           open(p, 'w').write(s)
           print('version', os.environ['VERSION_NAME'], os.environ['VERSION_CODE'])
           PY
+      - name: Prepare fixed signing key
+        run: |
+          mkdir -p ~/.android
+          if [ -n "${{ secrets.BEE_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.BEE_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
+            echo "Using BEE_KEYSTORE_BASE64 from repository secrets."
+          else
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeeLoop,OU=Bee,O=TechieBeeOP,L=Rajshahi,S=Rajshahi,C=BD"
+            echo "Generated fallback debug.keystore."
+          fi
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
