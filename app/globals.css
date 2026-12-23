@@ -563,3 +563,8 @@ input[type='range']::-moz-range-thumb {
     animation: none;
   }
 }
+
+/* hide the floating mini player while the full player screen is open */
+body[data-player-open] .bm-mini-player {
+  display: none;
+}
