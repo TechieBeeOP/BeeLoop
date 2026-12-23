@@ -3,10 +3,12 @@
 import { cn } from '@/lib/utils'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import { openFilePicker, useBee } from '@/lib/bee/store'
-import { Check, ChevronRight, FolderPlus, History, Info, ListMusic, Moon, Music, RotateCcw, SlidersHorizontal, Sun, Timer } from 'lucide-react'
+import { GLASS_DEFAULTS, useGlass } from '@/lib/bee/glass'
+import { Check, ChevronLeft, ChevronRight, Droplets, FolderPlus, History, Info, ListMusic, Moon, Music, RotateCcw, SlidersHorizontal, Sun, Timer } from 'lucide-react'
 import { scanDeviceMusic } from '@/lib/bee/native'
-import type { ReactNode } from 'react'
-import { ScreenHeader } from './primitives'
+import { useState, type ReactNode } from 'react'
+import { GlassBtn, IconBtn, ScreenHeader } from './primitives'
+import { Bar } from './seek'
 
 function Row({ icon, title, detail, onClick, right, danger }: { icon: ReactNode; title: string; detail?: string; onClick?: () => void; right?: ReactNode; danger?: boolean }) {
   return (
@@ -18,6 +20,92 @@ function Row({ icon, title, detail, onClick, right, danger }: { icon: ReactNode;
       </span>
       {right ?? <ChevronRight className="size-4 text-bm-muted" />}
     </button>
+  )
+}
+
+function Switch({ on }: { on: boolean }) {
+  return (
+    <span role="switch" aria-checked={on} className={cn('flex h-6 w-10 items-center rounded-full p-0.5 transition', on ? 'bg-bm-primary' : 'bg-bm-wave-rest')}>
+      <span className={cn('size-5 rounded-full bg-white shadow transition', on && 'translate-x-4')} />
+    </span>
+  )
+}
+
+function SliderRow({ title, value, min, max, unit, def, onChange }: { title: string; value: number; min: number; max: number; unit: string; def: number; onChange: (n: number) => void }) {
+  const ratio = (value - min) / (max - min)
+  const fromRatio = (r: number) => onChange(Math.round(min + Math.min(1, Math.max(0, r)) * (max - min)))
+  return (
+    <div className="glass flex flex-col gap-3 rounded-3xl p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[15px] font-semibold text-bm-fg">{title}</span>
+        <span className="flex items-center gap-1 rounded-full bg-bm-badge px-2.5 py-1 text-xs font-semibold tabular-nums text-bm-badge-fg">
+          {Math.round(value)}
+          {unit}
+          <IconBtn label={`Reset ${title}`} onClick={() => onChange(def)} className="size-5">
+            <RotateCcw className="size-3" />
+          </IconBtn>
+        </span>
+      </div>
+      <Bar value={ratio} thick label={title} onChange={fromRatio} />
+    </div>
+  )
+}
+
+function GlassScreen({ onBack }: { onBack: () => void }) {
+  const v = useGlass()
+  const update = useGlass((s) => s.update)
+  const reset = useGlass((s) => s.reset)
+  const showToast = useBee((s) => s.showToast)
+  const now = new Date()
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <GlassBtn label="Back" onClick={onBack}>
+          <ChevronLeft className="size-4" />
+        </GlassBtn>
+        <h1 className="text-lg font-bold tracking-tight text-bm-fg">Glass and blur</h1>
+      </div>
+
+      <div className="relative h-44 overflow-hidden rounded-3xl">
+        <img src="/art/featured-terracotta.png" alt="" className="absolute inset-0 size-full object-cover" />
+        <div className="absolute inset-x-4 bottom-4 top-6">
+          <div className="glass flex h-full items-center rounded-3xl px-5">
+            <span className="text-4xl font-semibold tabular-nums text-bm-fg">{clock}</span>
+          </div>
+        </div>
+      </div>
+
+      <section className="glass overflow-hidden rounded-3xl">
+        <Row
+          icon={<Droplets className="size-4" />}
+          title="Glass effect"
+          detail={v.enabled ? 'On' : 'Off (solid cards)'}
+          onClick={() => update({ enabled: !v.enabled })}
+          right={<Switch on={v.enabled} />}
+        />
+      </section>
+
+      <h2 className="px-1 text-sm font-semibold text-bm-primary">Widgets</h2>
+      <SliderRow title="Blur" value={v.blur} min={0} max={24} unit="px" def={GLASS_DEFAULTS.blur} onChange={(n) => update({ blur: n })} />
+      <SliderRow title="Tint" value={v.tint} min={0} max={60} unit="%" def={GLASS_DEFAULTS.tint} onChange={(n) => update({ tint: n })} />
+
+      <h2 className="px-1 text-sm font-semibold text-bm-primary">Advanced</h2>
+      <SliderRow title="Refraction" value={v.refraction} min={0} max={300} unit="%" def={GLASS_DEFAULTS.refraction} onChange={(n) => update({ refraction: n })} />
+      <SliderRow title="Depth" value={v.depth} min={0} max={200} unit="%" def={GLASS_DEFAULTS.depth} onChange={(n) => update({ depth: n })} />
+
+      <button
+        type="button"
+        onClick={() => {
+          reset()
+          showToast('Glass settings reset')
+        }}
+        className="glass rounded-full py-2.5 text-center text-sm font-semibold text-bm-fg"
+      >
+        Reset all
+      </button>
+    </div>
   )
 }
 
@@ -37,6 +125,12 @@ export function SettingsScreen() {
   const importing = useBee((s) => s.importing)
   const go = useBee((s) => s.go)
   const showToast = useBee((s) => s.showToast)
+  const [view, setView] = useState<'main' | 'glass'>('main')
+  const glassOn = useGlass((s) => s.enabled)
+  const glassBlur = useGlass((s) => s.blur)
+  const glassTint = useGlass((s) => s.tint)
+
+  if (view === 'glass') return <GlassScreen onBack={() => setView('main')} />
 
   const sleepDetail = sleep.mode === 'end' ? 'Stops at end of song' : sleep.mode === 'timer' && sleep.endsAt ? `Stops at ${new Date(sleep.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Off'
 
@@ -105,17 +199,22 @@ export function SettingsScreen() {
         </div>
       </section>
 
+      <section className="glass overflow-hidden rounded-3xl" aria-label="Appearance">
+        <Row
+          icon={<Droplets className="size-4" />}
+          title="Glass and blur"
+          detail={glassOn ? `Blur ${glassBlur}px • Tint ${glassTint}%` : 'Off'}
+          onClick={() => setView('glass')}
+        />
+      </section>
+
       <section className="glass divide-y divide-bm-line overflow-hidden rounded-3xl" aria-label="Playback">
         <Row
           icon={mode === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
           title="Dark mode"
           detail={mode === 'dark' ? 'Dark' : 'Day'}
           onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
-          right={
-            <span role="switch" aria-checked={mode === 'dark'} className={cn('flex h-6 w-10 items-center rounded-full p-0.5 transition', mode === 'dark' ? 'bg-bm-primary' : 'bg-bm-wave-rest')}>
-              <span className={cn('size-5 rounded-full bg-white shadow transition', mode === 'dark' && 'translate-x-4')} />
-            </span>
-          }
+          right={<Switch on={mode === 'dark'} />}
         />
         <Row icon={<SlidersHorizontal className="size-4" />} title="Equalizer" detail={eq.enabled ? `On • ${eq.preset}` : 'Off'} onClick={() => openOverlay({ name: 'equalizer' })} />
         <Row icon={<Timer className="size-4" />} title="Sleep Timer" detail={sleepDetail} onClick={() => openSheet({ type: 'sleep' })} />
