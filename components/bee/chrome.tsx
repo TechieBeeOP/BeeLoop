@@ -5,7 +5,25 @@ import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
 import type { TabName } from '@/lib/bee/types'
 import { fmtTime } from '@/lib/bee/format'
 import type { MouseEvent as ReactMouseEvent, CSSProperties } from 'react'
-import { Bookmark, Cast, Compass, Folder, Heart, Home, LayoutGrid, ListMusic, Mic, Music, Pause, Play, Search, Settings, SkipBack, SkipForward, User } from 'lucide-react'
+import {
+  Bookmark,
+  Cast,
+  Compass,
+  Folder,
+  Heart,
+  Home,
+  LayoutGrid,
+  ListMusic,
+  Mic,
+  Music,
+  Pause,
+  Play,
+  Search,
+  Settings,
+  SkipBack,
+  SkipForward,
+  User,
+} from 'lucide-react'
 import { useTheme, Cover, IconBtn } from './primitives'
 import { Bar } from './seek'
 import { focusSearch } from './home-parts'
@@ -42,13 +60,18 @@ export function MiniPlayer() {
       aria-label={`Open player: ${song.title}`}
       onClick={() => openOverlay({ name: 'player' })}
       onKeyDown={(e) => e.key === 'Enter' && openOverlay({ name: 'player' })}
-      className="bm-mini-player glass flex cursor-pointer items-center gap-2.5 rounded-full p-2 pr-3 text-bm-fg shadow-xl"
+      className="bm-mini-player glass flex cursor-pointer items-center gap-2.5 rounded-full p-2 pr-3 text-bm-fg shadow-lg"
     >
-      <Cover song={song} className="size-11" rounded="rounded-full" />
+      <Cover song={song} className="size-11 ring-1 ring-white/55" rounded="rounded-full" />
 
       <div className="min-w-0 flex-1">
         {(theme.id === 'terracotta' || theme.id === 'teal') && (
-          <p className={cn('text-[9px] font-medium opacity-80', theme.id === 'teal' && 'text-bm-primary opacity-100')}>
+          <p
+            className={cn(
+              'text-[9px] font-medium opacity-80',
+              theme.id === 'teal' && 'text-bm-primary opacity-100',
+            )}
+          >
             Now Playing
           </p>
         )}
@@ -57,7 +80,7 @@ export function MiniPlayer() {
           {song.artist}
           {theme.id === 'lime' && ` • ${fmtTime(t)} / ${fmtTime(d)}`}
         </p>
-        <div className="mt-1 [--bm-wave-rest:rgba(127,127,127,0.35)]" style={limeMeta}>
+        <div className="mt-1 [--bm-wave-rest:rgba(127,127,127,0.3)]" style={limeMeta}>
           <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" thumb={false} className="h-2" />
         </div>
       </div>
@@ -68,9 +91,13 @@ export function MiniPlayer() {
       <IconBtn
         label={isPlaying ? 'Pause' : 'Play'}
         onClick={stop(() => void togglePlay())}
-        className="glass size-10 text-bm-fg shadow-md"
+        className="glass size-10 text-bm-fg shadow-md ring-1 ring-white/55"
       >
-        {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
+        {isPlaying ? (
+          <Pause className="size-4 fill-current" />
+        ) : (
+          <Play className="ml-0.5 size-4 fill-current" />
+        )}
       </IconBtn>
       <IconBtn label="Next" onClick={stop(() => void next())} className="size-8">
         <SkipForward className="size-4 fill-current" />
@@ -86,7 +113,11 @@ export function MiniPlayer() {
         </IconBtn>
       )}
       {(theme.id === 'navy' || theme.id === 'minimal') && (
-        <IconBtn label="Open queue" onClick={stop(() => openOverlay({ name: 'queue' }))} className="size-8">
+        <IconBtn
+          label="Open queue"
+          onClick={stop(() => openOverlay({ name: 'queue' }))}
+          className="size-8"
+        >
           <ListMusic className="size-4" />
         </IconBtn>
       )}
@@ -94,7 +125,7 @@ export function MiniPlayer() {
         <IconBtn
           label="Output device"
           onClick={stop(() => openSheet({ type: 'output' }))}
-          className="size-8 rounded-full border border-current/30"
+          className="size-8 rounded-full border border-current/25"
         >
           <Cast className="size-3.5" />
         </IconBtn>
@@ -166,18 +197,20 @@ export function BottomNav() {
         onClick={() => go(it.tab)}
         className={cn(
           'relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-medium transition-colors',
-          on ? 'bg-bm-nav text-bm-nav-fg shadow-md' : 'text-bm-muted',
+          on ? 'bg-bm-nav text-bm-nav-fg shadow-md ring-1 ring-white/45' : 'text-bm-muted',
         )}
       >
         <Icon className={cn('size-5', on && 'stroke-[2.5]')} />
         {it.label}
-        {on && theme.id === 'teal' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-alt" />}
+        {on && theme.id === 'teal' && (
+          <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-alt" />
+        )}
       </button>
     )
   }
 
   return (
-    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-xl">
+    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-lg">
       {theme.micCenter ? (
         <>
           {items.slice(0, 2).map(render)}
@@ -185,7 +218,7 @@ export function BottomNav() {
             type="button"
             aria-label="Voice search"
             onClick={voiceSearch}
-            className="-mt-6 flex size-14 shrink-0 items-center justify-center rounded-full bg-bm-alt text-bm-alt-fg shadow-lg ring-4 ring-bm-bg"
+            className="-mt-6 flex size-14 shrink-0 items-center justify-center rounded-full bg-bm-alt text-bm-alt-fg shadow-lg ring-4 ring-white/70"
           >
             <Mic className="size-6" />
           </button>
