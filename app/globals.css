@@ -54,15 +54,24 @@
   --color-bm-alt-fg: var(--bm-alt-fg);
 }
 
+/* Glass controls. Blur kept very low so the glass stays crystal clear. */
+:root {
+  --bm-blur: 0.5px;
+  --bm-tint: 3%;
+  --bm-refraction: 1.93;
+  --bm-depth: 1.22;
+}
+
 :root,
 [data-theme='teal'] {
   --bm-bg: #f3f1e8;
-  --bm-glow-1: rgba(20, 154, 146, 0.82);
-  --bm-glow-2: rgba(247, 207, 46, 0.82);
+  --bm-glow-1: rgba(20, 154, 146, 0.9);
+  --bm-glow-2: rgba(247, 207, 46, 0.9);
   --bm-fg: #10253a;
   --bm-muted: #5a6a74;
-  --bm-surface: rgba(255, 255, 255, 0.24);
-  --bm-surface-2: rgba(255, 255, 255, 0.4);
+  --bm-surface: rgba(255, 255, 255, 0.18);
+  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface-solid: #ffffff;
   --bm-line: rgba(16, 37, 58, 0.09);
   --bm-primary: #149a92;
   --bm-primary-fg: #ffffff;
@@ -99,12 +108,13 @@
 
 [data-theme='lime'] {
   --bm-bg: #eef1ea;
-  --bm-glow-1: rgba(200, 240, 49, 0.82);
-  --bm-glow-2: rgba(190, 196, 255, 0.82);
+  --bm-glow-1: rgba(200, 240, 49, 0.9);
+  --bm-glow-2: rgba(190, 196, 255, 0.9);
   --bm-fg: #141614;
   --bm-muted: #5d645c;
-  --bm-surface: rgba(255, 255, 255, 0.24);
-  --bm-surface-2: rgba(255, 255, 255, 0.4);
+  --bm-surface: rgba(255, 255, 255, 0.18);
+  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface-solid: #ffffff;
   --bm-line: rgba(20, 22, 20, 0.08);
   --bm-primary: #c8f031;
   --bm-primary-fg: #141614;
@@ -141,12 +151,13 @@
 
 [data-theme='terracotta'] {
   --bm-bg: #fbf0e6;
-  --bm-glow-1: rgba(212, 87, 46, 0.82);
-  --bm-glow-2: rgba(242, 160, 124, 0.82);
+  --bm-glow-1: rgba(212, 87, 46, 0.9);
+  --bm-glow-2: rgba(242, 160, 124, 0.9);
   --bm-fg: #4a1d10;
   --bm-muted: #8b5a47;
-  --bm-surface: rgba(255, 250, 245, 0.24);
-  --bm-surface-2: rgba(255, 250, 245, 0.4);
+  --bm-surface: rgba(255, 250, 245, 0.18);
+  --bm-surface-2: rgba(255, 250, 245, 0.3);
+  --bm-surface-solid: #fffaf5;
   --bm-line: rgba(74, 29, 16, 0.1);
   --bm-primary: #d4572e;
   --bm-primary-fg: #fff6ef;
@@ -183,12 +194,13 @@
 
 [data-theme='navy'] {
   --bm-bg: #f8efe6;
-  --bm-glow-1: rgba(31, 47, 115, 0.82);
-  --bm-glow-2: rgba(242, 107, 69, 0.82);
+  --bm-glow-1: rgba(31, 47, 115, 0.9);
+  --bm-glow-2: rgba(242, 107, 69, 0.9);
   --bm-fg: #1b2a66;
   --bm-muted: #5f6688;
-  --bm-surface: rgba(255, 252, 248, 0.24);
-  --bm-surface-2: rgba(255, 252, 248, 0.4);
+  --bm-surface: rgba(255, 252, 248, 0.18);
+  --bm-surface-2: rgba(255, 252, 248, 0.3);
+  --bm-surface-solid: #fffcf8;
   --bm-line: rgba(27, 42, 102, 0.1);
   --bm-primary: #1f2f73;
   --bm-primary-fg: #ffffff;
@@ -225,12 +237,13 @@
 
 [data-theme='minimal'] {
   --bm-bg: #f5f5f7;
-  --bm-glow-1: rgba(170, 180, 255, 0.82);
-  --bm-glow-2: rgba(255, 205, 220, 0.82);
+  --bm-glow-1: rgba(170, 180, 255, 0.9);
+  --bm-glow-2: rgba(255, 205, 220, 0.9);
   --bm-fg: #111113;
   --bm-muted: #6b6b72;
-  --bm-surface: rgba(255, 255, 255, 0.24);
-  --bm-surface-2: rgba(255, 255, 255, 0.4);
+  --bm-surface: rgba(255, 255, 255, 0.18);
+  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface-solid: #ffffff;
   --bm-line: rgba(0, 0, 0, 0.07);
   --bm-primary: #141414;
   --bm-primary-fg: #ffffff;
@@ -266,8 +279,9 @@
 }
 
 [data-mode='dark'] {
-  --bm-surface: rgba(255, 255, 255, 0.24);
-  --bm-surface-2: rgba(255, 255, 255, 0.4);
+  --bm-surface: rgba(255, 255, 255, 0.18);
+  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface-solid: #1c1c1f;
   --bm-line: rgba(255, 255, 255, 0.09);
   --bm-ctrl: rgba(255, 255, 255, 0.1);
   --bm-ctrl-fg: #f5f5f5;
@@ -340,61 +354,117 @@
   * {
     @apply border-bm-line;
   }
-  html,
-  body {
+  html {
     background-color: var(--bm-bg);
     color: var(--bm-fg);
-    transition: background-color 0.3s ease;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    color: var(--bm-fg);
   }
   button {
     cursor: pointer;
   }
 }
 
-/* ===== Liquid glass (iOS 26 style) =====
-   Translucent surfaces over vivid ambient colour, bright specular rim,
-   diagonal sheen, soft floating shadows. Applies to every theme. */
-.bm-backdrop {
-  background:
-    radial-gradient(circle at 112% -4%, var(--bm-glow-1) 0 26%, transparent 26.5%),
-    radial-gradient(circle at -14% 30%, var(--bm-glow-2) 0 22%, transparent 22.5%),
-    radial-gradient(circle at 110% 82%, var(--bm-glow-2) 0 24%, transparent 24.5%),
-    radial-gradient(circle at -12% 104%, var(--bm-glow-1) 0 22%, transparent 22.5%),
-    var(--bm-bg);
-  background-attachment: fixed;
+/* ===== Performance ===== */
+
+html,
+body {
+  overscroll-behavior-y: none;
 }
 
+button,
+[role='tab'],
+[role='switch'] {
+  transition-property: transform, opacity, background-color, color;
+  transition-duration: 0.18s;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+button:active {
+  transform: scale(0.96);
+}
+
+/* ===== Liquid glass ===== */
+
+/* Transparent backdrop so underlying view stays clear */
+.bm-backdrop {
+  background: transparent;
+}
+
+/* Main glass panel: crystal clear, with a bright white rim and a glossy top sheen. */
 .glass {
   position: relative;
+  isolation: isolate;
+  contain: layout paint;
   background:
-    linear-gradient(150deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.28) 30%, rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.20) 82%, rgba(255,255,255,0.48) 100%),
-    color-mix(in srgb, var(--bm-surface) 55%, transparent);
-  backdrop-filter: blur(0px) saturate(170%) brightness(1.05);
-  -webkit-backdrop-filter: blur(0px) saturate(170%) brightness(1.05);
-  border: 1px solid rgba(255,255,255,0.85);
+    linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.08) 84%, rgba(255, 255, 255, 0.24) 100%),
+    color-mix(in srgb, var(--bm-surface-solid) var(--bm-tint), transparent);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%)) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%)) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    inset 0 2px 1px rgba(255,255,255,1),
-    inset 2px 0 2px rgba(255,255,255,0.65),
-    inset -2px 0 3px rgba(255,255,255,0.35),
-    inset 0 -3px 4px rgba(255,255,255,0.55),
-    inset 0 0 22px rgba(255,255,255,0.35),
-    0 20px 40px -18px rgba(20,30,50,0.42),
-    0 6px 16px -8px rgba(20,30,50,0.22);
-}
-[data-mode='dark'] .glass {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.1) 100%),
-    var(--bm-surface);
-  border-color: rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.14),
-    inset -1.5px 0 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1.5px 0 rgba(255, 255, 255, 0.1),
-    0 18px 36px -16px rgba(0, 0, 0, 0.75);
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.4),
+    inset 2px 0 3px rgba(255, 255, 255, 0.3),
+    inset -2px 0 3px rgba(255, 255, 255, 0.24),
+    0 16px 32px -16px rgba(20, 30, 50, 0.26),
+    0 4px 12px -6px rgba(20, 30, 50, 0.1);
 }
 
-/* Glossy coloured glass: pills, CTAs, hero, mini player, play buttons */
+/* Featured / hero glass: same clarity, slightly deeper shadow and brighter rim. */
+.glass-strong {
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.18) 100%);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 65%)) brightness(1.06);
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 65%)) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -3px 6px rgba(255, 255, 255, 0.2),
+    0 22px 40px -18px rgba(20, 30, 50, 0.3);
+}
+
+/* fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.88);
+  }
+}
+
+[data-mode='dark'] .glass {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05) 100%),
+    var(--bm-surface);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -16px rgba(0, 0, 0, 0.7);
+}
+
+/* circular album art inside a glass ring */
+.glass-ring {
+  border-radius: 9999px;
+  padding: 10px;
+  contain: layout paint;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.24));
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -8px 18px rgba(255, 255, 255, 0.16),
+    0 24px 48px -18px rgba(20, 30, 50, 0.3);
+}
+
+/* coloured glossy buttons: colour kept, glass rim and sheen added */
 .bg-bm-primary,
 .bg-bm-pill,
 .bg-bm-cta,
@@ -408,42 +478,55 @@
 .bg-bm-nav,
 .bg-bm-ctrl,
 .bg-bm-mini-btn {
-  background-image: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(255, 255, 255, 0.12) 38%,
-    rgba(255, 255, 255, 0) 58%,
-    rgba(0, 0, 0, 0.1) 100%
-  );
+  background-image: linear-gradient(165deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, 0.08) 100%);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.16),
-    0 12px 26px -12px rgba(20, 30, 50, 0.45);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.14),
+    0 10px 22px -10px rgba(20, 30, 50, 0.4);
 }
 .bg-bm-hero,
 .bg-bm-mini {
-  backdrop-filter: blur(0px) saturate(170%);
-  -webkit-backdrop-filter: blur(0px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
+  border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
-/* Liquid press feel */
-button {
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
-  -webkit-tap-highlight-color: transparent;
+/* water-droplet sheen: bright glossy top highlight, GPU-only */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 1px 1px auto 1px;
+  height: 46%;
+  border-radius: inherit;
+  border-bottom-left-radius: 50% 100%;
+  border-bottom-right-radius: 50% 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 0;
 }
-button:active {
-  transform: scale(0.96);
+.glass > * {
+  position: relative;
+  z-index: 1;
 }
 
-/* Glossy artwork */
+/* glass slider knob */
+.glass-thumb {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 1),
+    0 4px 12px rgba(20, 30, 50, 0.3);
+  will-change: transform;
+}
+
+/* artwork */
 img {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 10px 22px -12px rgba(20, 30, 50, 0.45);
+    0 8px 16px -10px rgba(20, 30, 50, 0.35);
 }
 
-/* Glass slider thumb */
+/* range inputs */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
@@ -454,19 +537,19 @@ input[type='range']::-webkit-slider-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.75) 45%, rgba(210, 220, 235, 0.9) 100%);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 1),
-    0 4px 12px rgba(20, 30, 50, 0.35);
+    0 4px 12px rgba(20, 30, 50, 0.3);
 }
 input[type='range']::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.75) 45%, rgba(210, 220, 235, 0.9) 100%);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 12px rgba(20, 30, 50, 0.35);
+  box-shadow: 0 4px 12px rgba(20, 30, 50, 0.3);
 }
 
 .glow-play {
@@ -489,6 +572,7 @@ input[type='range']::-moz-range-thumb {
 }
 .bm-spin {
   animation: bm-spin 24s linear infinite;
+  will-change: transform;
 }
 .bm-paused {
   animation-play-state: paused;
@@ -506,6 +590,7 @@ input[type='range']::-moz-range-thumb {
 .bm-eq-bar {
   transform-origin: bottom;
   animation: bm-eq 0.9s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -515,16 +600,25 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* water-droplet white sheen over every glass surface */
-.glass::after {
-  content: "";
-  position: absolute;
-  inset: 1px 1px auto 1px;
-  height: 52%;
-  border-radius: inherit;
-  border-bottom-left-radius: 50% 100%;
-  border-bottom-right-radius: 50% 100%;
-  background: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.38) 55%, rgba(255,255,255,0.05) 100%);
-  pointer-events: none;
+/* hide the floating mini player while the full player screen is open */
+body[data-player-open] .bm-mini-player {
+  display: none;
 }
-.glass > * { position: relative; z-index: 1; }
+
+/* Glass off: solid cards, no tint, no blur (minimal look). */
+html[data-glass='off'] .glass,
+html[data-glass='off'] .glass-strong,
+html[data-glass='off'] .glass-ring,
+html[data-glass='off'] .bg-bm-hero,
+html[data-glass='off'] .bg-bm-mini {
+  background: var(--bm-surface-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 4px 14px -6px rgba(20, 30, 50, 0.18);
+}
+html[data-glass='off'] .glass::after {
+  display: none;
+}
+html[data-glass='off'] .bm-backdrop {
+  background: transparent;
+}
