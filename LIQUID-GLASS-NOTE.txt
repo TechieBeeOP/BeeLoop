@@ -1,0 +1,17 @@
+BeeMusic - Liquid Glass design update (2026-12-23)
+====================================================
+Only ONE file changed: app/globals.css
+Everything else (all screens, themes, player, equalizer, lyrics) is untouched.
+
+How to use:
+1. Extract this ZIP over your original bee-music-offline-player project
+   (the one WITH the public folder). Your public folder stays as it is.
+2. Or simply replace app/globals.css in the original project with this one.
+3. Deploy again (Vercel / GitHub) and the liquid glass design will show.
+
+What changed:
+- Translucent glass cards with bright specular rim and diagonal sheen
+- Vivid ambient colour blobs behind the glass (per theme)
+- Glossy gradient pills, buttons, hero card and mini player
+- Glass slider thumb, soft floating shadows, liquid press animation
+- Works in all 5 themes, Day and Dark

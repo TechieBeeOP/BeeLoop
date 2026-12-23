@@ -1,0 +1,160 @@
+'use client'
+
+import { cn } from '@/lib/utils'
+import { fmtTime } from '@/lib/bee/format'
+import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
+import type { TabName } from '@/lib/bee/types'
+import { Compass, Heart, Home, LayoutGrid, Library, ListMusic, Mic, Music, Pause, Play, Search, Settings, SkipBack, SkipForward, User, Bookmark, Folder, Cast } from 'lucide-react'
+import { Cover, IconBtn, useTheme } from './primitives'
+import { Bar } from './seek'
+import { focusSearch } from './home-parts'
+
+export function MiniPlayer() {
+  const theme = useTheme()
+  const song = useCurrentSong()
+  const isPlaying = useBee((s) => s.isPlaying)
+  const togglePlay = useBee((s) => s.togglePlay)
+  const next = useBee((s) => s.next)
+  const prev = useBee((s) => s.prev)
+  const seek = useBee((s) => s.seek)
+  const openOverlay = useBee((s) => s.openOverlay)
+  const toggleFavourite = useBee((s) => s.toggleFavourite)
+  const openSheet = useBee((s) => s.openSheet)
+  const fav = useBee((s) => (song ? s.favourites.includes(song.id) : false))
+  const t = useClock((s) => s.currentTime)
+  const d = useClock((s) => s.duration) || song?.duration || 0
+  if (!song) return null
+  const p = d ? t / d : 0
+  const solid = theme.id !== 'minimal'
+  const stop = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    fn()
+  }
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Open player: ${song.title}`}
+      onClick={() => openOverlay({ name: 'player' })}
+      onKeyDown={(e) => e.key === 'Enter' && openOverlay({ name: 'player' })}
+      className={cn('flex cursor-pointer items-center gap-2.5 rounded-2xl p-2 pr-2.5 shadow-xl backdrop-blur-xl', solid ? 'bg-bm-mini text-bm-mini-fg' : 'glass text-bm-mini-fg')}
+    >
+      <Cover song={song} className="size-11" rounded={theme.id === 'terracotta' ? 'rounded-xl' : 'rounded-xl'} />
+      <div className="min-w-0 flex-1">
+        {(theme.id === 'terracotta' || theme.id === 'teal') && <p className={cn('text-[9px] font-medium opacity-80', theme.id === 'teal' && 'text-bm-alt opacity-100')}>Now Playing</p>}
+        <p className="truncate text-[13px] font-semibold">{song.title}</p>
+        <p className="truncate text-[11px] opacity-75">
+          {song.artist}
+          {theme.id === 'lime' && ` • ${fmtTime(t)} / ${fmtTime(d)}`}
+        </p>
+        <div className="mt-1 [--bm-wave-rest:rgba(127,127,127,0.35)]" style={theme.id === 'lime' ? ({ '--bm-wave': 'var(--bm-primary)' } as React.CSSProperties) : theme.id !== 'minimal' ? ({ '--bm-wave': 'var(--bm-mini-fg)' } as React.CSSProperties) : undefined}>
+          <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" thumb={false} className="h-2" />
+        </div>
+      </div>
+      <IconBtn label="Previous" onClick={stop(() => void prev())} className="size-8">
+        <SkipBack className="size-4 fill-current" />
+      </IconBtn>
+      <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={stop(() => void togglePlay())} className="size-10 bg-bm-mini-btn text-bm-mini-btn-fg shadow-md">
+        {isPlaying ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
+      </IconBtn>
+      <IconBtn label="Next" onClick={stop(() => void next())} className="size-8">
+        <SkipForward className="size-4 fill-current" />
+      </IconBtn>
+      {theme.id === 'terracotta' && (
+        <IconBtn label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={stop(() => toggleFavourite(song.id))} className="size-8">
+          <Heart className={cn('size-4', fav && 'fill-current')} />
+        </IconBtn>
+      )}
+      {(theme.id === 'navy' || theme.id === 'minimal') && (
+        <IconBtn label="Open queue" onClick={stop(() => openOverlay({ name: 'queue' }))} className="size-8">
+          <ListMusic className="size-4" />
+        </IconBtn>
+      )}
+      {theme.id === 'teal' && (
+        <IconBtn label="Output device" onClick={stop(() => openSheet({ type: 'output' }))} className="size-8 rounded-full border border-current/30">
+          <Cast className="size-3.5" />
+        </IconBtn>
+      )}
+    </div>
+  )
+}
+
+const ICONS: Record<TabName, Record<string, typeof Home>> = {
+  home: { default: Home },
+  browse: { default: LayoutGrid, terracotta: Compass, navy: Compass, teal: Search },
+  library: { default: Bookmark, terracotta: Folder },
+  playlists: { default: ListMusic },
+  favourites: { default: Heart },
+  songs: { default: Music },
+  settings: { default: User, minimal: Settings },
+}
+
+export function BottomNav() {
+  const theme = useTheme()
+  const routes = useBee((s) => s.routes)
+  const go = useBee((s) => s.go)
+  const showToast = useBee((s) => s.showToast)
+  const active = routes[0].name
+  const items = theme.nav
+  const voiceSearch = () => {
+    const W = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }
+    const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition
+    if (!Ctor) {
+      showToast('Voice search is not supported in this browser. Type in the search bar instead.')
+      go('home')
+      setTimeout(focusSearch, 50)
+      return
+    }
+    const rec = new Ctor()
+    rec.lang = 'en-US'
+    rec.onresult = (e) => {
+      const text = e.results[0][0].transcript
+      go('home')
+      useBee.getState().setQuery(text)
+      showToast(`Searching “${text}”`)
+    }
+    rec.onerror = () => showToast('Could not hear you. Check microphone permission.')
+    rec.start()
+    showToast('Listening…')
+  }
+  const render = (it: (typeof items)[number]) => {
+    const Icon = ICONS[it.tab][theme.id] ?? ICONS[it.tab].default
+    const on = active === it.tab
+    const filled = theme.id === 'lime' || theme.id === 'terracotta'
+    return (
+      <button
+        key={it.tab}
+        type="button"
+        aria-current={on ? 'page' : undefined}
+        onClick={() => go(it.tab)}
+        className={cn('relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-medium transition', on ? (filled ? 'bg-bm-nav text-bm-nav-fg shadow-md' : 'bg-bm-nav text-bm-nav-fg') : 'text-bm-muted')}
+      >
+        <Icon className={cn('size-5', on && 'fill-current/20')} />
+        {it.label}
+        {on && theme.id === 'teal' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-alt" />}
+      </button>
+    )
+  }
+  return (
+    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-xl" style={{ background: 'var(--bm-surface-2)' }}>
+      {theme.micCenter ? (
+        <>
+          {items.slice(0, 2).map(render)}
+          <button type="button" aria-label="Voice search" onClick={voiceSearch} className="-mt-6 flex size-14 shrink-0 items-center justify-center rounded-full bg-bm-alt text-bm-alt-fg shadow-lg ring-4 ring-bm-bg">
+            <Mic className="size-6" />
+          </button>
+          {items.slice(2).map(render)}
+        </>
+      ) : (
+        items.map(render)
+      )}
+    </nav>
+  )
+}
+
+interface SpeechRecognitionLike {
+  lang: string
+  onresult: (e: { results: { 0: { 0: { transcript: string } } } }) => void
+  onerror: () => void
+  start: () => void
+}
