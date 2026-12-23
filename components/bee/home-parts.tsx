@@ -26,11 +26,11 @@ export function HomeHeader() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs text-bm-muted">{todayLabel()}</p>
-          <h1 className="text-2xl font-bold tracking-tight text-bm-fg">{g}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-bm-fg">{g}</h1>
           <p className="text-xs text-bm-muted">Bee Music • Your Library</p>
         </div>
         <div className="flex items-center gap-2">
-          <GlassBtn label="Search" className="size-10" onClick={focusSearch}>
+          <GlassBtn label="Search" className="size-9" onClick={focusSearch}>
             <Search className="size-4" />
           </GlassBtn>
           <Avatar />
@@ -41,11 +41,11 @@ export function HomeHeader() {
 
   if (theme.id === 'navy') {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <BeeLogo />
           <div className="flex items-center gap-2">
-            <GlassBtn label="Search" className="size-10" onClick={focusSearch}>
+            <GlassBtn label="Search" className="size-9" onClick={focusSearch}>
               <Search className="size-4" />
             </GlassBtn>
             <BellBtn />
@@ -54,19 +54,19 @@ export function HomeHeader() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-bm-accent">{todayLabel()}</p>
-            <h1 className="text-balance text-xl font-bold leading-tight tracking-tight text-bm-fg">
+            <h1 className="text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
               {g}, <br />
               let&apos;s <span className="text-bm-accent">listen.</span>
             </h1>
           </div>
-          <Avatar className="size-14" />
+          <Avatar className="size-12" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <BeeLogo />
         <div className="flex items-center gap-2">
@@ -74,10 +74,12 @@ export function HomeHeader() {
           <Avatar />
         </div>
       </div>
-      {theme.id === 'terracotta' ? <TerracottaGreeting greet={g} /> : (
+      {theme.id === 'terracotta' ? (
+        <TerracottaGreeting greet={g} />
+      ) : (
         <div>
           <p className="text-xs text-bm-muted">{g},</p>
-          <h1 className="text-balance text-xl font-bold tracking-tight text-bm-fg">
+          <h1 className="text-balance text-lg font-bold tracking-tight text-bm-fg">
             {theme.id === 'teal' ? (
               <>
                 What will you <span className="underline decoration-bm-alt decoration-2 underline-offset-4">listen</span> to today?
@@ -101,15 +103,15 @@ function TerracottaGreeting({ greet }: { greet: string }) {
         <p className="flex items-center gap-1 text-xs font-medium text-bm-primary">
           {greet} <Headphones className="size-3.5" />
         </p>
-        <h1 className="text-balance text-xl font-bold leading-tight tracking-tight text-bm-fg">
+        <h1 className="text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
           Feel the <span className="underline decoration-bm-primary decoration-2 underline-offset-4">music,</span>
           <br />
           every day.
         </h1>
-        <p className="mt-1 text-xs text-bm-muted">Your favourite songs in one place.</p>
+        <p className="mt-0.5 text-xs text-bm-muted">Your favourite songs in one place.</p>
       </div>
-      <button type="button" onClick={() => go('favourites')} className="flex shrink-0 items-center gap-2 rounded-2xl bg-bm-primary px-3 py-2 text-left text-bm-primary-fg shadow-lg shadow-bm-primary/30">
-        <Heart className="size-5 fill-current" />
+      <button type="button" onClick={() => go('favourites')} className="glass flex shrink-0 items-center gap-2 rounded-2xl bg-bm-primary px-3 py-1.5 text-left text-bm-primary-fg shadow-lg shadow-bm-primary/30">
+        <Heart className="size-4 fill-current" />
         <span className="leading-tight">
           <span className="block text-sm font-bold">{favCount}</span>
           <span className="block text-[10px] opacity-90">Liked songs</span>
@@ -124,11 +126,18 @@ export function SearchBar() {
   const query = useBee((s) => s.query)
   const setQuery = useBee((s) => s.setQuery)
   const openSheet = useBee((s) => s.openSheet)
-  const placeholder = theme.id === 'terracotta' ? 'Search songs, artists, playlists...' : theme.id === 'teal' ? 'Search songs, playlists, artists...' : theme.id === 'navy' ? 'Search songs, artists...' : 'Search songs, artists, albums...'
+  const placeholder =
+    theme.id === 'terracotta'
+      ? 'Search songs, artists, playlists...'
+      : theme.id === 'teal'
+        ? 'Search songs, playlists, artists...'
+        : theme.id === 'navy'
+          ? 'Search songs, artists...'
+          : 'Search songs, artists, albums...'
   const inner = theme.id === 'teal'
   return (
     <div className="flex items-center gap-2">
-      <label className="glass relative flex h-10 flex-1 items-center gap-2 rounded-full pl-3.5 pr-1">
+      <label className="glass relative flex h-9 flex-1 items-center gap-2 rounded-full pl-3.5 pr-1">
         <Search className="size-4 shrink-0 text-bm-muted" aria-hidden />
         <span className="sr-only">Search</span>
         <input
@@ -144,8 +153,8 @@ export function SearchBar() {
           </button>
         )}
         {inner && (
-          <button type="button" aria-label="Sort and filter" onClick={() => openSheet({ type: 'sort-filter' })} className="flex size-8 items-center justify-center rounded-full bg-bm-filter text-bm-filter-fg">
-            <SlidersHorizontal className="size-4" />
+          <button type="button" aria-label="Sort and filter" onClick={() => openSheet({ type: 'sort-filter' })} className="flex size-7 items-center justify-center rounded-full bg-bm-filter text-bm-filter-fg">
+            <SlidersHorizontal className="size-3.5" />
           </button>
         )}
       </label>
@@ -154,7 +163,7 @@ export function SearchBar() {
           type="button"
           aria-label="Sort and filter"
           onClick={() => openSheet({ type: 'sort-filter' })}
-          className={cn('flex size-10 shrink-0 items-center justify-center bg-bm-filter text-bm-filter-fg shadow-md', theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl')}
+          className={cn('flex size-9 shrink-0 items-center justify-center bg-bm-filter text-bm-filter-fg shadow-md', theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl')}
         >
           <SlidersHorizontal className="size-4" />
         </button>
@@ -197,7 +206,7 @@ export function Pills() {
             aria-selected={active}
             onClick={() => setPill(p)}
             className={cn(
-              'flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
+              'flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
               active ? 'bg-bm-pill text-bm-pill-fg shadow-md' : 'glass text-bm-fg',
             )}
           >
@@ -218,13 +227,13 @@ export function ActionRow() {
   const push = useBee((s) => s.push)
   return (
     <div className="grid grid-cols-[1fr_1.1fr_1fr] gap-2">
-      <button type="button" onClick={() => void shuffleAll()} className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-black/10">
+      <button type="button" onClick={() => void shuffleAll()} className="flex h-9 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-black/10">
         <Shuffle className="size-4" /> Shuffle All
       </button>
-      <button type="button" onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })} className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
+      <button type="button" onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })} className="glass flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
         <TrendingUp className="size-4" /> Most Played
       </button>
-      <button type="button" onClick={() => push({ name: 'list', kind: 'history', title: 'History' })} className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
+      <button type="button" onClick={() => push({ name: 'list', kind: 'history', title: 'History' })} className="glass flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
         <History className="size-4" /> History
       </button>
     </div>
@@ -248,12 +257,12 @@ export function GroupList({ songs, by }: { songs: Song[]; by: 'artist' | 'album'
   const Icon = by === 'artist' ? User : by === 'album' ? Disc3 : by === 'genre' ? Globe : Folder
   if (!groups.length) return <EmptyState icon={<Icon className="size-5" />} title="Nothing here yet" body="Add songs to see them grouped here." />
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       {groups.map(([name, list]) => (
-        <div key={name} className="glass flex items-center gap-3 rounded-2xl p-2">
+        <div key={name} className="glass flex items-center gap-3 rounded-2xl p-1.5">
           <button type="button" onClick={() => push({ name: 'list', kind: 'group', title: name, ids: list.map((s) => s.id) })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-bm-badge text-bm-badge-fg">
-              <Icon className="size-5" />
+            <div className="flex size-9 items-center justify-center rounded-xl bg-bm-badge text-bm-badge-fg">
+              <Icon className="size-4" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-bm-fg">{name}</p>
@@ -304,7 +313,7 @@ export function FilteredContent() {
   } else if (p === 'songs') title = query ? title : 'Songs'
   const matchedPlaylists = query ? playlists.filter((pl) => pl.name.toLowerCase().includes(query.trim().toLowerCase())) : []
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <SectionHeader title={`${title} · ${list.length}`} />
       {list.length ? <SongList songs={list} /> : <EmptyState icon={<Search className="size-5" />} title="No songs found" body="Try another search, a different category, or add songs from your device." />}
       {matchedPlaylists.length > 0 && (
