@@ -77,6 +77,60 @@ jobs:
           open(p, 'w').write(s)
           print('manifest patched')
           PY
+      - name: Add system volume plugin
+        run: |
+          DIR=android/app/src/main/java/com/beeloop/app
+          mkdir -p "$DIR"
+          cat > "$DIR/BeeVolumePlugin.java" <<'EOF'
+          package com.beeloop.app;
+
+          import android.content.Context;
+          import android.media.AudioManager;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "BeeVolume")
+          public class BeeVolumePlugin extends Plugin {
+              private AudioManager audio() {
+                  return (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+              }
+
+              @PluginMethod
+              public void get(PluginCall call) {
+                  AudioManager am = audio();
+                  JSObject result = new JSObject();
+                  result.put("value", (double) am.getStreamVolume(AudioManager.STREAM_MUSIC)
+                          / am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                  call.resolve(result);
+              }
+
+              @PluginMethod
+              public void set(PluginCall call) {
+                  AudioManager am = audio();
+                  double value = call.getDouble("value", 0.5);
+                  int level = (int) Math.round(value * am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                  am.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0);
+                  call.resolve();
+              }
+          }
+          EOF
+          cat > "$DIR/MainActivity.java" <<'EOF'
+          package com.beeloop.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(BeeVolumePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
       - name: Set version
         env:
           RUN_NUMBER: ${{ github.run_number }}
