@@ -53,47 +53,26 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
-      - name: Set version and signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      - name: Set version
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/beeloop-release.keystore
           python3 - <<'PY'
           import os, re
           p = 'android/app/build.gradle'
           s = open(p).read()
           s = re.sub(r'versionCode \d+', f"versionCode {os.environ['VERSION_CODE']}", s)
           s = re.sub(r'versionName "[^"]*"', f'versionName "{os.environ["VERSION_NAME"]}"', s)
-          if 'signingConfigs' not in s:
-              signing = '''
-              signingConfigs {
-                  release {
-                      storeFile file('../beeloop-release.keystore')
-                      storePassword System.getenv('KEYSTORE_PASSWORD')
-                      keyAlias System.getenv('KEY_ALIAS')
-                      keyPassword System.getenv('KEY_PASSWORD')
-                      storeType 'PKCS12'
-                  }
-              }
-          '''
-              s = s.replace('buildTypes {', signing + '    buildTypes {', 1)
-              s = s.replace('release {', 'release {\n            signingConfig signingConfigs.release', 1)
           open(p, 'w').write(s)
           print('version', os.environ['VERSION_NAME'], os.environ['VERSION_CODE'])
           PY
-      - name: Build signed APK
+      - name: Build APK
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleDebug
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk BeeLoop-v${{ env.VERSION_NAME }}.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk BeeLoop-v${{ env.VERSION_NAME }}.apk
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ env.VERSION_NAME }}" "BeeLoop-v${{ env.VERSION_NAME }}.apk" \
             --title "BeeLoop v${{ env.VERSION_NAME }}" \
-            --notes "BeeLoop version ${{ env.VERSION_NAME }}. Install over the previous version, no uninstall needed."
+            --notes "BeeLoop test build version ${{ env.VERSION_NAME }}."
