@@ -133,7 +133,7 @@ export function VolumeBar() {
   const volume = useBee((s) => s.volume)
   const setVolume = useBee((s) => s.setVolume)
   return (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-2 text-bm-fg">
+    <div className="glass flex items-center gap-3 rounded-full px-4 py-1.5 text-bm-fg">
       <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
         <Volume1 className="size-4" />
       </IconBtn>
@@ -155,9 +155,9 @@ function Seek() {
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
   return (
-    <div className="flex flex-col gap-1 px-1">
+    <div className="flex flex-col gap-0.5 px-1">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={44} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={38} />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
@@ -218,7 +218,7 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass-strong flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-2 text-bm-fg',
+              'glass-strong flex min-h-[58px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
@@ -251,7 +251,7 @@ function UpNextCard() {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'queue' })}
-      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-2 text-left"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-bm-fg">Up Next</p>
@@ -260,7 +260,7 @@ function UpNextCard() {
       </div>
       <div className="flex -space-x-1">
         {upcoming.map((s) => (
-          <Cover key={s!.id} song={s!} className="size-9 ring-2 ring-white/50" rounded="rounded-lg" />
+          <Cover key={s!.id} song={s!} className="size-8 ring-2 ring-white/50" rounded="rounded-lg" />
         ))}
       </div>
       <ChevronRight className="size-4 text-bm-fg" />
@@ -357,7 +357,7 @@ export function PlayerScreen() {
 
   return (
     <div
-      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between overflow-hidden px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-[max(0.6rem,env(safe-area-inset-top))]"
+      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between gap-2 overflow-hidden px-4 pb-[max(0.95rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))]"
       {...screenSwipe}
     >
       {/* Top Bar */}
@@ -384,10 +384,10 @@ export function PlayerScreen() {
         </IconBtn>
       </div>
 
-      {/* Album Art (flex-shrinkable so bottom controls never clip) */}
-      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center py-1" {...artSwipe}>
+      {/* Album Art (larger plate with balanced fit) */}
+      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center py-0.5" {...artSwipe}>
         {cfg.art === 'circle' ? (
-          <div className="glass-ring aspect-square max-h-full w-[min(74vw,clamp(11.5rem,31dvh,19rem))]">
+          <div className="glass-ring aspect-square max-h-full w-[min(78vw,clamp(13rem,33dvh,20.5rem))]">
             <Cover
               song={song}
               className={cn('h-full w-full bm-spin', !isPlaying && 'bm-paused')}
@@ -397,19 +397,19 @@ export function PlayerScreen() {
         ) : (
           <Cover
             song={song}
-            className="aspect-square max-h-full w-[min(74vw,clamp(11.5rem,31dvh,19rem))] shadow-2xl"
+            className="aspect-square max-h-full w-[min(78vw,clamp(13rem,33dvh,20.5rem))] shadow-2xl"
             rounded="rounded-3xl"
           />
         )}
       </div>
 
       {/* Bottom Stack */}
-      <div className="flex shrink-0 flex-col gap-2.5">
+      <div className="flex shrink-0 flex-col gap-2">
         <div className={cn('flex items-start gap-2', center && 'text-center')}>
           {center && <span className="size-10 shrink-0" aria-hidden />}
           <div className="min-w-0 flex-1">
             {theme.id === 'lime' && (
-              <span className="glass mb-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
+              <span className="glass mb-0.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
                 NOW PLAYING
               </span>
             )}
@@ -426,7 +426,7 @@ export function PlayerScreen() {
               {albumName && (
                 <>
                   <span aria-hidden>•</span>
-                  <span className="max-w-[14rem] truncate">{albumName}</span>
+                  <span className="max-w-[13rem] truncate">{albumName}</span>
                 </>
               )}
               <span aria-hidden>•</span>
