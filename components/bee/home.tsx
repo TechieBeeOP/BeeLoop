@@ -39,7 +39,7 @@ function FeaturedCard() {
   return (
     <div
       onClick={open}
-      className="relative h-[170px] shrink-0 cursor-pointer overflow-hidden rounded-3xl bg-[#111410] text-white shadow-lg"
+      className="relative h-[170px] shrink-0 cursor-pointer overflow-hidden rounded-3xl bm-card text-white"
     >
       <img
         src={f.art || '/placeholder.svg'}
@@ -200,10 +200,8 @@ function HomeSections() {
       </>
     )
   }
-  // minimal theme: it had no featured card before, so one is added here.
   return (
     <>
-      <FeaturedCard />
       <SectionHeader title="Recently Played" onSeeAll={seeHistory} />
       <div className="flex flex-col gap-1.5">
         {recent.map((r, i) => (
