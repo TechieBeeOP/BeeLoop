@@ -92,19 +92,24 @@ export function Waveform({
         return (
           <span
             key={i}
-            className={cn('w-[3px] rounded-full transition-colors duration-200', played ? 'bg-bm-wave' : 'bg-bm-wave-rest')}
+            className={cn(
+              'w-[3px] rounded-full transition-colors duration-200',
+              played ? 'bg-bm-wave' : 'bg-bm-wave-rest',
+            )}
             style={{
-              height: `${Math.max(12, h * 100)}%`,
-              boxShadow: played ? '0 0 6px color-mix(in srgb, var(--bm-wave) 45%, transparent)' : undefined,
+              height: `${Math.max(14, h * 100)}%`,
+              boxShadow: played
+                ? '0 0 8px color-mix(in srgb, var(--bm-wave) 38%, transparent)'
+                : undefined,
             }}
           />
         )
       })}
       <span
-        className="glass-thumb pointer-events-none absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
+        className="glass-thumb pointer-events-none absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ring-1 ring-white/75"
         style={{ left: `${p * 100}%` }}
       >
-        <span className="size-2 rounded-full bg-bm-wave" />
+        <span className="size-2 rounded-full bg-bm-wave shadow-sm" />
       </span>
     </div>
   )
@@ -154,11 +159,17 @@ export function Bar({
       className={cn('relative flex h-5 w-full cursor-pointer touch-none select-none items-center outline-none', className)}
     >
       <div className={cn('w-full overflow-hidden rounded-full bg-bm-wave-rest', thick ? 'h-1.5' : 'h-1')}>
-        <div className="h-full rounded-full bg-bm-wave" style={{ width: `${v * 100}%` }} />
+        <div
+          className="h-full rounded-full bg-bm-wave"
+          style={{
+            width: `${v * 100}%`,
+            boxShadow: '0 0 6px color-mix(in srgb, var(--bm-wave) 35%, transparent)',
+          }}
+        />
       </div>
       {thumb && (
         <span
-          className="glass-thumb pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          className="glass-thumb pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-white/75"
           style={{ left: `${v * 100}%` }}
         />
       )}
@@ -233,7 +244,7 @@ export function VerticalBand({
         />
       </div>
       <span
-        className="glass-thumb pointer-events-none absolute left-1/2 size-4 -translate-x-1/2 translate-y-1/2 rounded-full"
+        className="glass-thumb pointer-events-none absolute left-1/2 size-4 -translate-x-1/2 translate-y-1/2 rounded-full ring-1 ring-white/75"
         style={{ bottom: `${ratio * 100}%` }}
       />
     </div>
