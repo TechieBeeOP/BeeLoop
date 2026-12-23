@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { fmtTime, parseLyrics } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
@@ -117,7 +118,7 @@ function Seek() {
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
   return (
-    <div className="glass flex flex-col gap-1 rounded-3xl px-4 pb-3 pt-4">
+    <div className="flex flex-col gap-1 px-1">
       {theme.player.waveform ? (
         <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
@@ -284,6 +285,11 @@ export function PlayerScreen() {
   const showToast = useBee((s) => s.showToast)
   const cfg = theme.player
 
+  useEffect(() => {
+    document.body.setAttribute('data-player-open', '')
+    return () => document.body.removeAttribute('data-player-open')
+  }, [])
+
   if (!song) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
@@ -354,7 +360,12 @@ export function PlayerScreen() {
           <h1 className="line-clamp-2 text-balance text-2xl font-bold leading-tight tracking-tight text-bm-fg">
             {song.title}
           </h1>
-          <div className={cn('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bm-muted', center && 'justify-center')}>
+          <div
+            className={cn(
+              'mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bm-muted',
+              center && 'justify-center',
+            )}
+          >
             <span>{song.artist}</span>
             {albumName && (
               <>
