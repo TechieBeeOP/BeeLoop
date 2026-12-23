@@ -100,7 +100,7 @@ export function Transport({ big }: { big?: boolean }) {
     square && theme.id === 'teal' ? 'size-[72px] rounded-2xl' : 'size-[72px] rounded-full',
   )
   const toggleCls = (on: boolean) =>
-    cn('relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
+    cn('glass relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
 
   return (
     <div className="flex items-center justify-between">
@@ -160,7 +160,7 @@ function Seek() {
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
   return (
-    <div className="flex flex-col gap-1 px-1">
+    <div className="glass-strong flex flex-col gap-1 rounded-3xl px-4 pb-3 pt-4">
       {theme.player.waveform ? (
         <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
@@ -223,7 +223,7 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass flex flex-col items-center gap-1.5 rounded-3xl py-3.5 text-bm-fg',
+              'glass-strong flex flex-col items-center gap-1.5 rounded-3xl py-3.5 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
@@ -256,7 +256,7 @@ function UpNextCard() {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'queue' })}
-      className="glass flex items-center gap-3 rounded-2xl p-3 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-3 text-left"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-bm-fg">Up Next</p>
@@ -291,7 +291,7 @@ function LyricsCard({ pill }: { pill?: boolean }) {
       <button
         type="button"
         onClick={() => openOverlay({ name: 'lyrics' })}
-        className="glass mx-auto flex h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg"
+        className="glass-strong mx-auto flex h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg"
       >
         <Music className="size-4" /> Lyrics <ChevronRight className="size-3.5 text-bm-accent" />
       </button>
@@ -302,7 +302,7 @@ function LyricsCard({ pill }: { pill?: boolean }) {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'lyrics' })}
-      className="glass flex items-center gap-3 rounded-2xl p-2.5 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
     >
       <span className="flex size-10 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
         <AudioLines className="size-5" />
@@ -372,7 +372,7 @@ export function PlayerScreen() {
         <button
           type="button"
           onClick={() => openSheet({ type: 'output' })}
-          className="glass flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg"
+          className="glass-strong flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg"
         >
           {theme.id === 'teal' && <span className="text-[9px] font-bold tracking-wider text-bm-primary">NOW PLAYING</span>}
           <span className="flex items-center gap-1.5">
@@ -439,7 +439,7 @@ export function PlayerScreen() {
           {theme.id === 'teal' && (
             <div className="mt-2 flex justify-center gap-1.5 text-[11px]">
               {song.genre && !/unknown/i.test(song.genre) && (
-                <span className="rounded-full bg-bm-primary px-2.5 py-0.5 font-medium text-bm-primary-fg">{song.genre}</span>
+                <span className="glass-strong rounded-full px-2.5 py-0.5 font-medium text-bm-primary">{song.genre}</span>
               )}
               <span className="glass rounded-full px-2.5 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
             </div>
@@ -464,7 +464,7 @@ export function PlayerScreen() {
             label={fav ? 'Remove from favourites' : 'Add to favourites'}
             aria-pressed={fav}
             onClick={() => toggleFavourite(song.id)}
-            className="glass size-11 shrink-0 text-bm-accent"
+            className="glass-strong size-11 shrink-0 text-bm-accent"
           >
             <Heart className={cn('size-5', fav ? 'fill-current' : 'text-bm-fg')} />
           </IconBtn>
