@@ -41,11 +41,6 @@ type SwipeHandlers = {
   onDown?: () => void
 }
 
-/**
- * Pointer-based swipe detection.
- * - Horizontal swipe (left/right) fires onLeft / onRight.
- * - Downward swipe fires onDown, only if the gesture started within `downMaxStartY` px from the top.
- */
 function useSwipe({ onLeft, onRight, onDown }: SwipeHandlers, downMaxStartY = Infinity) {
   const start = useRef<{ x: number; y: number } | null>(null)
 
@@ -93,32 +88,32 @@ export function Transport({ big }: { big?: boolean }) {
 
   const ctrl = cn(
     'glass flex items-center justify-center text-bm-fg',
-    square ? 'size-14 rounded-2xl' : pill ? 'h-12 w-16 rounded-full' : 'size-14 rounded-full',
+    square ? 'size-14 rounded-2xl sm:size-16' : pill ? 'h-12 w-16 rounded-full sm:h-14 sm:w-20' : 'size-14 rounded-full sm:size-16',
   )
   const main = cn(
     'glow-play flex items-center justify-center bg-bm-play text-bm-play-fg',
-    square && theme.id === 'teal' ? 'size-16 rounded-2xl' : 'size-16 rounded-full',
+    square && theme.id === 'teal' ? 'size-16 rounded-2xl sm:size-20' : 'size-16 rounded-full sm:size-20',
   )
   const toggleCls = (on: boolean) =>
-    cn('glass relative flex size-9 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
+    cn('glass relative flex size-10 items-center justify-center rounded-full sm:size-11', on ? 'text-bm-accent' : 'text-bm-fg')
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between px-1">
       <IconBtn label={shuffle ? 'Shuffle on' : 'Shuffle off'} aria-pressed={shuffle} onClick={toggleShuffle} className={toggleCls(shuffle)}>
         <Shuffle className="size-4" />
         {shuffle && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
 
       <IconBtn label="Previous" onClick={() => void prev()} className={ctrl}>
-        <SkipBack className="size-4 fill-current" />
+        <SkipBack className="size-5 fill-current" />
       </IconBtn>
 
       <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={() => void togglePlay()} className={main}>
-        {isPlaying ? <Pause className="size-6 fill-current" /> : <Play className="ml-1 size-6 fill-current" />}
+        {isPlaying ? <Pause className="size-7 fill-current" /> : <Play className="ml-1 size-7 fill-current" />}
       </IconBtn>
 
       <IconBtn label="Next" onClick={() => void next()} className={ctrl}>
-        <SkipForward className="size-4 fill-current" />
+        <SkipForward className="size-5 fill-current" />
       </IconBtn>
 
       <IconBtn
@@ -138,7 +133,7 @@ export function VolumeBar() {
   const volume = useBee((s) => s.volume)
   const setVolume = useBee((s) => s.setVolume)
   return (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-2 text-bm-fg">
+    <div className="glass flex items-center gap-3 rounded-full px-4 py-2.5 text-bm-fg">
       <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
         <Volume1 className="size-4" />
       </IconBtn>
@@ -159,15 +154,14 @@ function Seek() {
   const p = d ? t / d : 0
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
-  // No extra glass panel here: the waveform sits directly on the background, like the reference.
   return (
-    <div className="flex flex-col gap-0.5 px-1">
+    <div className="flex flex-col gap-1.5 px-1">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={44} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
-      <div className="flex justify-between text-[11px] tabular-nums text-bm-muted">
+      <div className="flex justify-between text-xs tabular-nums text-bm-muted">
         <span>{fmtTime(t)}</span>
         <span>{right}</span>
       </div>
@@ -214,7 +208,7 @@ function ActionButtons() {
   }
 
   return (
-    <div className="grid grid-cols-4 gap-2">
+    <div className="grid grid-cols-4 gap-2.5">
       {theme.player.actions.map((a) => {
         const m = meta[a]
         const Icon = m.icon
@@ -224,14 +218,14 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass-strong flex flex-col items-center gap-1 rounded-2xl py-2.5 text-bm-fg',
+              'glass-strong flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
-            <Icon className={cn('size-4', m.active && 'text-bm-accent')} />
-            <span className="text-[11px] font-medium">{m.label}</span>
+            <Icon className={cn('size-5', m.active && 'text-bm-accent')} />
+            <span className="text-xs font-medium">{m.label}</span>
             {theme.player.actionStatus && (
-              <span className={cn('-mt-0.5 text-[10px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
+              <span className={cn('text-[11px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
                 {m.status}
               </span>
             )}
@@ -257,7 +251,7 @@ function UpNextCard() {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'queue' })}
-      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-3 text-left"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-bm-fg">Up Next</p>
@@ -292,9 +286,9 @@ function LyricsCard({ pill }: { pill?: boolean }) {
       <button
         type="button"
         onClick={() => openOverlay({ name: 'lyrics' })}
-        className="glass-strong mx-auto flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg"
+        className="glass-strong mx-auto flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-bm-fg"
       >
-        <Music className="size-4" /> Lyrics <ChevronRight className="size-3.5 text-bm-accent" />
+        <Music className="size-4" /> Lyrics <ChevronRight className="size-4 text-bm-accent" />
       </button>
     )
   }
@@ -303,9 +297,9 @@ function LyricsCard({ pill }: { pill?: boolean }) {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'lyrics' })}
-      className="glass-strong flex items-center gap-3 rounded-2xl p-2 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
     >
-      <span className="flex size-9 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
         <AudioLines className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -335,9 +329,7 @@ export function PlayerScreen() {
     return () => document.body.removeAttribute('data-player-open')
   }, [])
 
-  // Swipe down (started near the top) closes the full player and reveals the mini player.
   const screenSwipe = useSwipe({ onDown: closeOverlay }, 220)
-  // Swipe left / right on the album art changes the song.
   const artSwipe = useSwipe({
     onLeft: () => void next(),
     onRight: () => void prev(),
@@ -345,7 +337,7 @@ export function PlayerScreen() {
 
   if (!song) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 text-center">
         <p className="text-sm text-bm-muted">Nothing is playing.</p>
         <button
           type="button"
@@ -364,16 +356,20 @@ export function PlayerScreen() {
   const badge = song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'
 
   return (
-    <div className="touch-pan-x flex flex-col gap-3" {...screenSwipe}>
+    <div
+      className="flex min-h-dvh touch-pan-x flex-col justify-between gap-4 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
+      {...screenSwipe}
+    >
+      {/* Top Bar */}
       <div className="flex items-center justify-between">
-        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-10 text-bm-fg">
+        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-11 text-bm-fg">
           <BackIcon className="size-4" />
         </IconBtn>
 
         <button
           type="button"
           onClick={() => openSheet({ type: 'output' })}
-          className="glass-strong flex flex-col items-center rounded-full px-3.5 py-1 text-xs font-medium text-bm-fg"
+          className="glass-strong flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg"
         >
           {theme.id === 'teal' && <span className="text-[9px] font-bold tracking-wider text-bm-primary">NOW PLAYING</span>}
           <span className="flex items-center gap-1.5">
@@ -383,14 +379,15 @@ export function PlayerScreen() {
           </span>
         </button>
 
-        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-10 text-bm-fg">
+        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-11 text-bm-fg">
           <MoreHorizontal className="size-4" />
         </IconBtn>
       </div>
 
-      <div className="flex touch-pan-y justify-center py-1" {...artSwipe}>
+      {/* Album Art */}
+      <div className="flex flex-1 touch-pan-y items-center justify-center py-2" {...artSwipe}>
         {cfg.art === 'circle' ? (
-          <div className="glass-ring w-[70%] max-w-[15rem] sm:max-w-[17rem]">
+          <div className="glass-ring w-[82%] max-w-[20rem] sm:max-w-[22rem]">
             <Cover
               song={song}
               className={cn('aspect-square w-full bm-spin', !isPlaying && 'bm-paused')}
@@ -398,89 +395,91 @@ export function PlayerScreen() {
             />
           </div>
         ) : (
-          <Cover song={song} className="aspect-square w-[70%] max-w-[15rem] shadow-2xl" rounded="rounded-2xl" />
+          <Cover song={song} className="aspect-square w-[82%] max-w-[20rem] shadow-2xl sm:max-w-[22rem]" rounded="rounded-3xl" />
         )}
       </div>
 
-      {/* Fixed-height info block: long titles or album names are clamped, so controls never move. */}
-      <div className={cn('flex h-[76px] items-start gap-2 overflow-hidden', center && 'text-center')}>
-        {center && <span className="size-10 shrink-0" aria-hidden />}
-        <div className="min-w-0 flex-1">
-          {theme.id === 'lime' && (
-            <span className="glass mb-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
-              NOW PLAYING
-            </span>
-          )}
-          <h1 className="line-clamp-2 text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
-            {song.title}
-          </h1>
-          <div
-            className={cn(
-              'mt-0.5 line-clamp-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-bm-muted',
-              center && 'justify-center',
+      {/* Bottom Stack (Info + Controls + Extras) */}
+      <div className="flex flex-col gap-3.5">
+        <div className={cn('flex min-h-[76px] items-start gap-2', center && 'text-center')}>
+          {center && <span className="size-10 shrink-0" aria-hidden />}
+          <div className="min-w-0 flex-1">
+            {theme.id === 'lime' && (
+              <span className="glass mb-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
+                NOW PLAYING
+              </span>
             )}
-          >
-            <span className="max-w-full truncate">{song.artist}</span>
-            {albumName && (
-              <>
-                <span aria-hidden>•</span>
-                <span className="max-w-full truncate">{albumName}</span>
-              </>
-            )}
-            <span aria-hidden>•</span>
-            <span
+            <h1 className="line-clamp-2 text-balance text-xl font-bold leading-tight tracking-tight text-bm-fg">
+              {song.title}
+            </h1>
+            <div
               className={cn(
-                theme.id === 'lime'
-                  ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg'
-                  : 'font-medium',
+                'mt-1 line-clamp-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-bm-muted',
+                center && 'justify-center',
               )}
             >
-              {badge}
-            </span>
-          </div>
-          {theme.id === 'teal' && (
-            <div className="mt-1 flex justify-center gap-1.5 text-[11px]">
-              {song.genre && !/unknown/i.test(song.genre) && (
-                <span className="glass-strong rounded-full px-2.5 py-0.5 font-medium text-bm-primary">{song.genre}</span>
+              <span className="max-w-full truncate">{song.artist}</span>
+              {albumName && (
+                <>
+                  <span aria-hidden>•</span>
+                  <span className="max-w-full truncate">{albumName}</span>
+                </>
               )}
-              <span className="glass rounded-full px-2.5 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
+              <span aria-hidden>•</span>
+              <span
+                className={cn(
+                  theme.id === 'lime'
+                    ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg'
+                    : 'font-medium',
+                )}
+              >
+                {badge}
+              </span>
             </div>
+            {theme.id === 'teal' && (
+              <div className="mt-1 flex justify-center gap-1.5 text-[11px]">
+                {song.genre && !/unknown/i.test(song.genre) && (
+                  <span className="glass-strong rounded-full px-2.5 py-0.5 font-medium text-bm-primary">{song.genre}</span>
+                )}
+                <span className="glass rounded-full px-2.5 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
+              </div>
+            )}
+          </div>
+
+          {theme.id === 'minimal' ? (
+            <div className="flex gap-2">
+              <IconBtn
+                label="Add to playlist"
+                onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })}
+                className="glass size-10 text-bm-fg"
+              >
+                <Plus className="size-4" />
+              </IconBtn>
+              <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-10 text-bm-fg">
+                <Share className="size-4" />
+              </IconBtn>
+            </div>
+          ) : (
+            <IconBtn
+              label={fav ? 'Remove from favourites' : 'Add to favourites'}
+              aria-pressed={fav}
+              onClick={() => toggleFavourite(song.id)}
+              className="glass-strong size-10 shrink-0 text-bm-accent"
+            >
+              <Heart className={cn('size-4', fav ? 'fill-current' : 'text-bm-fg')} />
+            </IconBtn>
           )}
         </div>
 
-        {theme.id === 'minimal' ? (
-          <div className="flex gap-2">
-            <IconBtn
-              label="Add to playlist"
-              onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })}
-              className="glass size-10 text-bm-fg"
-            >
-              <Plus className="size-4" />
-            </IconBtn>
-            <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-10 text-bm-fg">
-              <Share className="size-4" />
-            </IconBtn>
-          </div>
-        ) : (
-          <IconBtn
-            label={fav ? 'Remove from favourites' : 'Add to favourites'}
-            aria-pressed={fav}
-            onClick={() => toggleFavourite(song.id)}
-            className="glass-strong size-10 shrink-0 text-bm-accent"
-          >
-            <Heart className={cn('size-4', fav ? 'fill-current' : 'text-bm-fg')} />
-          </IconBtn>
-        )}
+        <Seek />
+        {cfg.volume === 'above' && <VolumeBar />}
+        <Transport />
+        {cfg.volume === 'below' && <VolumeBar />}
+        {cfg.actions.length > 0 && <ActionButtons />}
+        {cfg.extra === 'up-next' && <UpNextCard />}
+        {cfg.extra === 'lyrics-card' && <LyricsCard />}
+        {cfg.extra === 'lyrics-pill' && <LyricsCard pill />}
       </div>
-
-      <Seek />
-      {cfg.volume === 'above' && <VolumeBar />}
-      <Transport />
-      {cfg.volume === 'below' && <VolumeBar />}
-      {cfg.actions.length > 0 && <ActionButtons />}
-      {cfg.extra === 'up-next' && <UpNextCard />}
-      {cfg.extra === 'lyrics-card' && <LyricsCard />}
-      {cfg.extra === 'lyrics-pill' && <LyricsCard pill />}
     </div>
   )
 }
