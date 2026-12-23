@@ -4,7 +4,32 @@ import { cn } from '@/lib/utils'
 import { fmtTime, parseLyrics } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
 import type { PlayerAction } from '@/lib/bee/themes'
-import { AudioLines, ChevronDown, ChevronLeft, ChevronRight, Heart, ListMusic, Mic2, Moon, MoreHorizontal, Music, Pause, Play, Plus, Repeat, Repeat1, Share, Share2, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Smartphone, Volume1, Volume2 } from 'lucide-react'
+import {
+  AudioLines,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ListMusic,
+  Mic2,
+  Moon,
+  MoreHorizontal,
+  Music,
+  Pause,
+  Play,
+  Plus,
+  Repeat,
+  Repeat1,
+  Share,
+  Share2,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  SlidersHorizontal,
+  Smartphone,
+  Volume1,
+  Volume2,
+} from 'lucide-react'
 import { Cover, IconBtn, useTheme } from './primitives'
 import { Bar, Waveform } from './seek'
 import { shareSong } from './share'
@@ -19,27 +44,46 @@ export function Transport({ big }: { big?: boolean }) {
   const prev = useBee((s) => s.prev)
   const toggleShuffle = useBee((s) => s.toggleShuffle)
   const cycleRepeat = useBee((s) => s.cycleRepeat)
+
   const square = theme.id === 'teal' || theme.id === 'navy'
   const pill = theme.id === 'terracotta'
-  const ctrl = cn('glass flex items-center justify-center text-bm-fg', square ? 'size-16 rounded-2xl glass' : pill ? 'h-14 w-[72px] rounded-full glass' : 'size-16 rounded-full glass', theme.id === 'minimal' && 'glass')
-  const main = cn('glow-play flex items-center justify-center bg-bm-play text-bm-play-fg', square && theme.id === 'teal' ? 'size-[72px] rounded-2xl' : 'size-[72px] rounded-full')
-  const toggleCls = (on: boolean) => cn('relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
+
+  const ctrl = cn(
+    'glass flex items-center justify-center text-bm-fg',
+    square ? 'size-16 rounded-2xl' : pill ? 'h-14 w-[72px] rounded-full' : 'size-16 rounded-full',
+  )
+  const main = cn(
+    'glow-play flex items-center justify-center bg-bm-play text-bm-play-fg',
+    square && theme.id === 'teal' ? 'size-[72px] rounded-2xl' : 'size-[72px] rounded-full',
+  )
+  const toggleCls = (on: boolean) =>
+    cn('relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
+
   return (
     <div className="flex items-center justify-between">
       <IconBtn label={shuffle ? 'Shuffle on' : 'Shuffle off'} aria-pressed={shuffle} onClick={toggleShuffle} className={toggleCls(shuffle)}>
         <Shuffle className="size-5" />
         {shuffle && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
+
       <IconBtn label="Previous" onClick={() => void prev()} className={ctrl}>
         <SkipBack className="size-5 fill-current" />
       </IconBtn>
+
       <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={() => void togglePlay()} className={main}>
         {isPlaying ? <Pause className="size-7 fill-current" /> : <Play className="ml-1 size-7 fill-current" />}
       </IconBtn>
+
       <IconBtn label="Next" onClick={() => void next()} className={ctrl}>
         <SkipForward className="size-5 fill-current" />
       </IconBtn>
-      <IconBtn label={`Repeat ${repeat}`} aria-pressed={repeat !== 'off'} onClick={cycleRepeat} className={toggleCls(repeat !== 'off')}>
+
+      <IconBtn
+        label={`Repeat ${repeat}`}
+        aria-pressed={repeat !== 'off'}
+        onClick={cycleRepeat}
+        className={toggleCls(repeat !== 'off')}
+      >
         {repeat === 'one' ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
         {repeat !== 'off' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
@@ -51,7 +95,7 @@ export function VolumeBar() {
   const volume = useBee((s) => s.volume)
   const setVolume = useBee((s) => s.setVolume)
   return (
-    <div className="flex items-center gap-3 text-bm-fg">
+    <div className="glass flex items-center gap-3 rounded-full px-4 py-2.5 text-bm-fg">
       <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
         <Volume1 className="size-4" />
       </IconBtn>
@@ -71,8 +115,9 @@ function Seek() {
   const seek = useBee((s) => s.seek)
   const p = d ? t / d : 0
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
+
   return (
-    <div className="flex flex-col gap-1">
+    <div className="glass flex flex-col gap-1 rounded-3xl px-4 pb-3 pt-4">
       {theme.player.waveform ? (
         <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
@@ -95,23 +140,57 @@ function ActionButtons() {
   const eq = useBee((s) => s.eq)
   const queueLen = useBee((s) => s.queue.length)
   const showToast = useBee((s) => s.showToast)
-  const meta: Record<PlayerAction, { icon: typeof Moon; label: string; status: string; on: () => void; active?: boolean }> = {
-    sleep: { icon: Moon, label: 'Sleep', status: sleep.mode === 'off' ? 'Off' : sleep.mode === 'end' ? 'End' : `${sleep.minutes}m`, on: () => openSheet({ type: 'sleep' }), active: sleep.mode !== 'off' },
-    equalizer: { icon: SlidersHorizontal, label: 'Equalizer', status: eq.enabled ? 'On' : 'Off', on: () => openOverlay({ name: 'equalizer' }), active: eq.enabled && eq.preset !== 'Flat' },
+
+  const meta: Record<
+    PlayerAction,
+    { icon: typeof Moon; label: string; status: string; on: () => void; active?: boolean }
+  > = {
+    sleep: {
+      icon: Moon,
+      label: 'Sleep',
+      status: sleep.mode === 'off' ? 'Off' : sleep.mode === 'end' ? 'End' : `${sleep.minutes}m`,
+      on: () => openSheet({ type: 'sleep' }),
+      active: sleep.mode !== 'off',
+    },
+    equalizer: {
+      icon: SlidersHorizontal,
+      label: 'Equalizer',
+      status: eq.enabled ? 'On' : 'Off',
+      on: () => openOverlay({ name: 'equalizer' }),
+      active: eq.enabled && eq.preset !== 'Flat',
+    },
     lyrics: { icon: Mic2, label: 'Lyrics', status: 'View', on: () => openOverlay({ name: 'lyrics' }) },
     queue: { icon: ListMusic, label: 'Queue', status: `${queueLen} songs`, on: () => openOverlay({ name: 'queue' }) },
-    share: { icon: theme.id === 'terracotta' ? Share : Share2, label: 'Share', status: 'Send', on: () => song && void shareSong(song, showToast) },
+    share: {
+      icon: theme.id === 'terracotta' ? Share : Share2,
+      label: 'Share',
+      status: 'Send',
+      on: () => song && void shareSong(song, showToast),
+    },
   }
+
   return (
     <div className="grid grid-cols-4 gap-2">
       {theme.player.actions.map((a) => {
         const m = meta[a]
         const Icon = m.icon
         return (
-          <button key={a} type="button" onClick={m.on} className={cn('glass flex flex-col items-center gap-1.5 rounded-3xl py-3.5 text-bm-fg', m.active && 'ring-1 ring-bm-accent')}>
+          <button
+            key={a}
+            type="button"
+            onClick={m.on}
+            className={cn(
+              'glass flex flex-col items-center gap-1.5 rounded-3xl py-3.5 text-bm-fg',
+              m.active && 'ring-1 ring-bm-accent',
+            )}
+          >
             <Icon className={cn('size-5', m.active && 'text-bm-accent')} />
             <span className="text-[11px] font-medium">{m.label}</span>
-            {theme.player.actionStatus && <span className={cn('-mt-1 text-[10px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>{m.status}</span>}
+            {theme.player.actionStatus && (
+              <span className={cn('-mt-1 text-[10px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
+                {m.status}
+              </span>
+            )}
           </button>
         )
       })}
@@ -124,10 +203,18 @@ function UpNextCard() {
   const qi = useBee((s) => s.queueIndex)
   const songs = useBee((s) => s.songs)
   const openOverlay = useBee((s) => s.openOverlay)
-  const upcoming = queue.slice(qi + 1, qi + 4).map((id) => songs.find((s) => s.id === id)).filter(Boolean)
+  const upcoming = queue
+    .slice(qi + 1, qi + 4)
+    .map((id) => songs.find((s) => s.id === id))
+    .filter(Boolean)
   const first = upcoming[0]
+
   return (
-    <button type="button" onClick={() => openOverlay({ name: 'queue' })} className="glass flex items-center gap-3 rounded-2xl p-3 text-left">
+    <button
+      type="button"
+      onClick={() => openOverlay({ name: 'queue' })}
+      className="glass flex items-center gap-3 rounded-2xl p-3 text-left"
+    >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-bm-fg">Up Next</p>
         <p className="truncate text-xs text-bm-primary">{first?.title ?? 'End of queue'}</p>
@@ -135,7 +222,7 @@ function UpNextCard() {
       </div>
       <div className="flex -space-x-1">
         {upcoming.map((s) => (
-          <Cover key={s!.id} song={s!} className="size-10 ring-2 ring-bm-surface-2" rounded="rounded-lg" />
+          <Cover key={s!.id} song={s!} className="size-10 ring-2 ring-white/50" rounded="rounded-lg" />
         ))}
       </div>
       <ChevronRight className="size-4 text-bm-fg" />
@@ -148,21 +235,32 @@ function LyricsCard({ pill }: { pill?: boolean }) {
   const lyrics = useBee((s) => (song ? s.lyrics[song.id] : undefined))
   const openOverlay = useBee((s) => s.openOverlay)
   const t = useClock((s) => s.currentTime)
+
   let preview = 'No lyrics yet — tap to add'
   if (lyrics) {
     const { lines, timed } = parseLyrics(lyrics)
     const cur = timed ? [...lines].reverse().find((l) => (l.time ?? 0) <= t) ?? lines[0] : lines[0]
     preview = cur?.text || lines.find((l) => l.text)?.text || preview
   }
+
   if (pill) {
     return (
-      <button type="button" onClick={() => openOverlay({ name: 'lyrics' })} className="glass mx-auto flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg">
+      <button
+        type="button"
+        onClick={() => openOverlay({ name: 'lyrics' })}
+        className="glass mx-auto flex h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg"
+      >
         <Music className="size-4" /> Lyrics <ChevronRight className="size-3.5 text-bm-accent" />
       </button>
     )
   }
+
   return (
-    <button type="button" onClick={() => openOverlay({ name: 'lyrics' })} className="glass flex items-center gap-3 rounded-2xl p-2.5 text-left">
+    <button
+      type="button"
+      onClick={() => openOverlay({ name: 'lyrics' })}
+      className="glass flex items-center gap-3 rounded-2xl p-2.5 text-left"
+    >
       <span className="flex size-10 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
         <AudioLines className="size-5" />
       </span>
@@ -185,41 +283,60 @@ export function PlayerScreen() {
   const openSheet = useBee((s) => s.openSheet)
   const showToast = useBee((s) => s.showToast)
   const cfg = theme.player
+
   if (!song) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
         <p className="text-sm text-bm-muted">Nothing is playing.</p>
-        <button type="button" onClick={closeOverlay} className="rounded-full bg-bm-primary px-4 py-2 text-xs font-semibold text-bm-primary-fg">
+        <button
+          type="button"
+          onClick={closeOverlay}
+          className="rounded-full bg-bm-primary px-4 py-2 text-xs font-semibold text-bm-primary-fg"
+        >
           Back to Home
         </button>
       </div>
     )
   }
+
   const BackIcon = theme.id === 'terracotta' ? ChevronLeft : ChevronDown
   const center = theme.id !== 'lime' && theme.id !== 'minimal'
+  const albumName = song.album && !/unknown/i.test(song.album) ? song.album : null
+  const badge = song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-10 text-bm-fg">
+        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-11 text-bm-fg">
           <BackIcon className="size-5" />
         </IconBtn>
-        <button type="button" onClick={() => openSheet({ type: 'output' })} className="glass flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg">
+
+        <button
+          type="button"
+          onClick={() => openSheet({ type: 'output' })}
+          className="glass flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg"
+        >
           {theme.id === 'teal' && <span className="text-[9px] font-bold tracking-wider text-bm-primary">NOW PLAYING</span>}
           <span className="flex items-center gap-1.5">
-            {theme.id === 'lime' || theme.id === 'minimal' ? <Smartphone className="size-3.5" /> : <Volume2 className="size-3.5" />} Phone speaker
+            {theme.id === 'lime' || theme.id === 'minimal' ? <Smartphone className="size-3.5" /> : <Volume2 className="size-3.5" />}
+            Phone speaker
             {theme.id === 'lime' && <ChevronDown className="size-3" />}
           </span>
         </button>
-        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-10 text-bm-fg">
+
+        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-11 text-bm-fg">
           <MoreHorizontal className="size-5" />
         </IconBtn>
       </div>
 
-      <div className="flex justify-center py-1">
+      <div className="flex justify-center py-2">
         {cfg.art === 'circle' ? (
-          <div className="rounded-full p-2 shadow-2xl ring-1 ring-white/60 backdrop-blur-xl" style={{ background: 'linear-gradient(150deg, rgba(255,255,255,0.5), rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.3))', boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -8px 18px rgba(255,255,255,0.25), 0 24px 48px -18px rgba(20,30,50,0.45)' }}>
-            <Cover song={song} className={cn('size-64 sm:size-72 bm-spin', !isPlaying && 'bm-paused')} rounded="rounded-full" />
+          <div className="glass-ring w-[78%] max-w-[18rem] sm:max-w-[20rem]">
+            <Cover
+              song={song}
+              className={cn('aspect-square w-full bm-spin', !isPlaying && 'bm-paused')}
+              rounded="rounded-full"
+            />
           </div>
         ) : (
           <Cover song={song} className="aspect-square w-full shadow-2xl" rounded="rounded-2xl" />
@@ -227,32 +344,65 @@ export function PlayerScreen() {
       </div>
 
       <div className={cn('flex items-start gap-3', center && 'text-center')}>
-        {center && <span className="size-10 shrink-0" aria-hidden />}
+        {center && <span className="size-11 shrink-0" aria-hidden />}
         <div className="min-w-0 flex-1">
-          {theme.id === 'lime' && <span className="glass mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">NOW PLAYING</span>}
-          <h1 className="line-clamp-2 text-balance text-2xl font-bold leading-tight tracking-tight text-bm-fg">{song.title}</h1>
-          <p className={cn('mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-bm-muted', center && 'justify-center')}>
-            <span>{song.artist}</span>{song.album && !/unknown/i.test(song.album) && <>•<span>{song.album}</span></>}•
-            <span className={cn(theme.id === 'lime' ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg' : 'font-medium')}>{song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'}</span>
-          </p>
+          {theme.id === 'lime' && (
+            <span className="glass mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
+              NOW PLAYING
+            </span>
+          )}
+          <h1 className="line-clamp-2 text-balance text-2xl font-bold leading-tight tracking-tight text-bm-fg">
+            {song.title}
+          </h1>
+          <div className={cn('mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bm-muted', center && 'justify-center')}>
+            <span>{song.artist}</span>
+            {albumName && (
+              <>
+                <span aria-hidden>•</span>
+                <span>{albumName}</span>
+              </>
+            )}
+            <span aria-hidden>•</span>
+            <span
+              className={cn(
+                theme.id === 'lime'
+                  ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg'
+                  : 'font-medium',
+              )}
+            >
+              {badge}
+            </span>
+          </div>
           {theme.id === 'teal' && (
             <div className="mt-2 flex justify-center gap-1.5 text-[11px]">
-              {song.genre && !/unknown/i.test(song.genre) && <span className="rounded-full bg-bm-primary px-2.5 py-0.5 font-medium text-bm-primary-fg">{song.genre}</span>}
+              {song.genre && !/unknown/i.test(song.genre) && (
+                <span className="rounded-full bg-bm-primary px-2.5 py-0.5 font-medium text-bm-primary-fg">{song.genre}</span>
+              )}
               <span className="glass rounded-full px-2.5 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
             </div>
           )}
         </div>
+
         {theme.id === 'minimal' ? (
           <div className="flex gap-2">
-            <IconBtn label="Add to playlist" onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })} className="glass size-10 text-bm-fg">
+            <IconBtn
+              label="Add to playlist"
+              onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })}
+              className="glass size-11 text-bm-fg"
+            >
               <Plus className="size-4" />
             </IconBtn>
-            <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-10 text-bm-fg">
+            <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-11 text-bm-fg">
               <Share className="size-4" />
             </IconBtn>
           </div>
         ) : (
-          <IconBtn label={fav ? 'Remove from favourites' : 'Add to favourites'} aria-pressed={fav} onClick={() => toggleFavourite(song.id)} className="glass size-10 shrink-0 text-bm-accent">
+          <IconBtn
+            label={fav ? 'Remove from favourites' : 'Add to favourites'}
+            aria-pressed={fav}
+            onClick={() => toggleFavourite(song.id)}
+            className="glass size-11 shrink-0 text-bm-accent"
+          >
             <Heart className={cn('size-5', fav ? 'fill-current' : 'text-bm-fg')} />
           </IconBtn>
         )}
