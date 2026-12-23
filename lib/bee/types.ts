@@ -14,6 +14,7 @@ export interface Song {
   cover?: string
   hasStoredCover?: boolean
   fileName?: string
+  deviceUri?: string
   sampleSeed?: number
 }
 

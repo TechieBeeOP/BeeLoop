@@ -38,9 +38,9 @@ export function MiniPlayer() {
       onClick={() => openOverlay({ name: 'player' })}
       onKeyDown={(e) => e.key === 'Enter' && openOverlay({ name: 'player' })}
       style={solid ? { background: 'color-mix(in srgb, var(--bm-mini) 74%, transparent)', border: '1px solid rgba(255,255,255,0.45)' } : undefined}
-      className={cn('flex cursor-pointer items-center gap-2.5 rounded-3xl p-2 pr-2.5 shadow-xl backdrop-blur-2xl backdrop-saturate-150', solid ? 'text-bm-mini-fg' : 'glass text-bm-fg')}
+      className={cn('flex cursor-pointer items-center gap-2.5 rounded-full p-2 pr-3 shadow-xl backdrop-blur-2xl backdrop-saturate-150', solid ? 'text-bm-mini-fg' : 'glass text-bm-fg')}
     >
-      <Cover song={song} className="size-11" rounded={theme.id === 'terracotta' ? 'rounded-xl' : 'rounded-xl'} />
+      <Cover song={song} className="size-11" rounded="rounded-full" />
       <div className="min-w-0 flex-1">
         {(theme.id === 'terracotta' || theme.id === 'teal') && <p className={cn('text-[9px] font-medium opacity-80', theme.id === 'teal' && 'text-bm-primary opacity-100')}>Now Playing</p>}
         <p className="truncate text-[13px] font-semibold">{song.title}</p>
@@ -95,8 +95,8 @@ export function BottomNav() {
   const routes = useBee((s) => s.routes)
   const go = useBee((s) => s.go)
   const showToast = useBee((s) => s.showToast)
-  const active = routes[0].name
   const items = theme.nav
+  const active = [...routes].reverse().find((r) => items.some((it) => it.tab === r.name))?.name ?? routes[routes.length - 1].name
   const voiceSearch = () => {
     const W = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition

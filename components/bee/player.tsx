@@ -21,8 +21,8 @@ export function Transport({ big }: { big?: boolean }) {
   const cycleRepeat = useBee((s) => s.cycleRepeat)
   const square = theme.id === 'teal' || theme.id === 'navy'
   const pill = theme.id === 'terracotta'
-  const ctrl = cn('flex items-center justify-center bg-bm-ctrl text-bm-ctrl-fg shadow-md', square ? 'size-14 rounded-2xl glass' : pill ? 'h-12 w-16 rounded-full glass' : 'size-14 rounded-full', theme.id === 'minimal' && 'glass')
-  const main = cn('glow-play flex items-center justify-center bg-bm-play text-bm-play-fg', square && theme.id === 'teal' ? 'size-16 rounded-2xl' : 'size-16 rounded-full', big && 'size-[72px]')
+  const ctrl = cn('flex items-center justify-center bg-bm-ctrl text-bm-ctrl-fg shadow-md', square ? 'size-16 rounded-2xl glass' : pill ? 'h-14 w-[72px] rounded-full glass' : 'size-16 rounded-full glass', theme.id === 'minimal' && 'glass')
+  const main = cn('glow-play flex items-center justify-center bg-bm-play text-bm-play-fg', square && theme.id === 'teal' ? 'size-[72px] rounded-2xl' : 'size-[72px] rounded-full')
   const toggleCls = (on: boolean) => cn('relative flex size-10 items-center justify-center rounded-full', on ? 'text-bm-accent' : 'text-bm-fg')
   return (
     <div className="flex items-center justify-between">
@@ -74,7 +74,7 @@ function Seek() {
   return (
     <div className="flex flex-col gap-1">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={60} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
@@ -108,7 +108,7 @@ function ActionButtons() {
         const m = meta[a]
         const Icon = m.icon
         return (
-          <button key={a} type="button" onClick={m.on} className={cn('glass flex flex-col items-center gap-1 rounded-2xl py-2.5 text-bm-fg', m.active && 'ring-1 ring-bm-accent')}>
+          <button key={a} type="button" onClick={m.on} className={cn('glass flex flex-col items-center gap-1.5 rounded-3xl py-3.5 text-bm-fg', m.active && 'ring-1 ring-bm-accent')}>
             <Icon className={cn('size-5', m.active && 'text-bm-accent')} />
             <span className="text-[11px] font-medium">{m.label}</span>
             {theme.player.actionStatus && <span className={cn('-mt-1 text-[10px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>{m.status}</span>}
@@ -218,8 +218,8 @@ export function PlayerScreen() {
 
       <div className="flex justify-center py-1">
         {cfg.art === 'circle' ? (
-          <div className="glass rounded-full p-3 shadow-2xl ring-1 ring-white/70">
-            <Cover song={song} className={cn('size-56 sm:size-60 bm-spin', !isPlaying && 'bm-paused')} rounded="rounded-full" />
+          <div className="rounded-full p-2 shadow-2xl ring-1 ring-white/60 backdrop-blur-xl" style={{ background: 'linear-gradient(150deg, rgba(255,255,255,0.5), rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.3))', boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -8px 18px rgba(255,255,255,0.25), 0 24px 48px -18px rgba(20,30,50,0.45)' }}>
+            <Cover song={song} className={cn('size-64 sm:size-72 bm-spin', !isPlaying && 'bm-paused')} rounded="rounded-full" />
           </div>
         ) : (
           <Cover song={song} className="aspect-square w-full shadow-2xl" rounded="rounded-2xl" />
@@ -230,7 +230,7 @@ export function PlayerScreen() {
         {center && <span className="size-10 shrink-0" aria-hidden />}
         <div className="min-w-0 flex-1">
           {theme.id === 'lime' && <span className="glass mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">NOW PLAYING</span>}
-          <h1 className="line-clamp-2 text-balance text-[22px] font-bold leading-tight tracking-tight text-bm-fg">{song.title}</h1>
+          <h1 className="line-clamp-2 text-balance text-2xl font-bold leading-tight tracking-tight text-bm-fg">{song.title}</h1>
           <p className={cn('mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-bm-muted', center && 'justify-center')}>
             <span>{song.artist}</span>{song.album && !/unknown/i.test(song.album) && <>•<span>{song.album}</span></>}•
             <span className={cn(theme.id === 'lime' ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg' : 'font-medium')}>{song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'}</span>

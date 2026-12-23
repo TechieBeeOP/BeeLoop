@@ -1,0 +1,94 @@
+import { Capacitor } from '@capacitor/core'
+import type { Song } from './types'
+import { useBee, useClock } from './store'
+
+export const isNative = () => Capacitor.isNativePlatform()
+
+let started = false
+
+export async function scanDeviceMusic(manual = false) {
+  if (!isNative()) {
+    if (manual) useBee.getState().showToast('Device scan works in the Android app.')
+    return
+  }
+  try {
+    const { CapacitorMediaStore } = await import('@odion-cloud/capacitor-mediastore')
+    const perm = await CapacitorMediaStore.requestPermissions({ types: ['audio'] })
+    const granted = Object.values(perm as unknown as Record<string, string>).some((v) => v === 'granted')
+    if (!granted && manual) {
+      useBee.getState().showToast('Music permission was not granted.')
+    }
+    const res = await CapacitorMediaStore.getMediasByType({ mediaType: 'audio' as never, includeExternal: true, limit: 3000, sortBy: 'TITLE', sortOrder: 'ASC' })
+    const deviceSongs: Song[] = (res.media ?? [])
+      .filter((m) => m.uri && (m.duration ?? 0) > 10000)
+      .map((m) => ({
+        id: `device-${m.id}`,
+        title: m.title || m.displayName?.replace(/\.[^.]+$/, '') || 'Unknown Title',
+        artist: m.artist && m.artist !== '<unknown>' ? m.artist : 'Unknown Artist',
+        album: m.album && m.album !== '<unknown>' ? m.album : 'Unknown Album',
+        genre: m.genre || 'Unknown',
+        duration: Math.round((m.duration ?? 0) / 1000),
+        addedAt: m.dateAdded ? m.dateAdded * 1000 : Date.now(),
+        isSample: false,
+        folder: 'Device Music',
+        fileName: m.displayName,
+        deviceUri: m.uri,
+        cover: m.albumArtUri ? Capacitor.convertFileSrc(m.albumArtUri) : undefined,
+      }))
+    if (!deviceSongs.length) {
+      if (manual) useBee.getState().showToast('No music found on this device.')
+      return
+    }
+    useBee.setState((s) => ({
+      songs: [...deviceSongs, ...s.songs.filter((x) => !x.id.startsWith('device-'))],
+    }))
+    if (manual) useBee.getState().showToast(`Found ${deviceSongs.length} songs on your device`)
+  } catch {
+    if (manual) useBee.getState().showToast('Could not scan device music.')
+  }
+}
+
+async function initBackButton() {
+  const { App } = await import('@capacitor/app')
+  await App.addListener('backButton', () => {
+    const s = useBee.getState()
+    if (s.sheet) return s.closeSheet()
+    if (s.overlays.length) return s.closeOverlay()
+    if (s.routes.length > 1) return s.back()
+    void App.minimizeApp()
+  })
+}
+
+async function initMediaSession() {
+  const { MediaSession } = await import('@capgo/capacitor-media-session')
+  const act = (fn: (s: ReturnType<typeof useBee.getState>) => void) => () => fn(useBee.getState())
+  await MediaSession.setActionHandler({ action: 'play' }, act((s) => { if (!s.isPlaying) void s.togglePlay() }))
+  await MediaSession.setActionHandler({ action: 'pause' }, act((s) => { if (s.isPlaying) void s.togglePlay() }))
+  await MediaSession.setActionHandler({ action: 'nexttrack' }, act((s) => void s.next()))
+  await MediaSession.setActionHandler({ action: 'previoustrack' }, act((s) => void s.prev()))
+  await MediaSession.setActionHandler({ action: 'seekto' }, (d) => { if (d.seekTime != null) useBee.getState().seek(d.seekTime) })
+  await MediaSession.setActionHandler({ action: 'seekforward' }, act((s) => s.seek(Math.min(useClock.getState().duration || 0, useClock.getState().currentTime + 10))))
+  await MediaSession.setActionHandler({ action: 'seekbackward' }, act((s) => s.seek(Math.max(0, useClock.getState().currentTime - 10))))
+  let lastKey = ''
+  const sync = () => {
+    const s = useBee.getState()
+    const song = s.songs.find((x) => x.id === s.currentId)
+    const key = `${song?.id ?? ''}|${s.isPlaying}`
+    if (key === lastKey) return
+    lastKey = key
+    if (song) {
+      void MediaSession.setMetadata({ title: song.title, artist: song.artist, album: song.album }).catch(() => {})
+    }
+    void MediaSession.setPlaybackState({ playbackState: song ? (s.isPlaying ? 'playing' : 'paused') : 'none' }).catch(() => {})
+  }
+  useBee.subscribe(sync)
+  sync()
+}
+
+export function initNative() {
+  if (started || !isNative()) return
+  started = true
+  void initBackButton().catch(() => {})
+  void initMediaSession().catch(() => {})
+  void scanDeviceMusic(false)
+}

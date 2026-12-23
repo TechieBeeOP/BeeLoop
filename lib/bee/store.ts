@@ -657,7 +657,12 @@ export const useBee = create<BeeState>()(
           }
         },
 
-        go: (tab) => set({ routes: [{ name: tab }], overlays: [], sheet: null }),
+        go: (tab) =>
+          set((s) => {
+            const cur = s.routes[s.routes.length - 1]
+            if (cur.name === tab) return { overlays: [], sheet: null }
+            return { routes: [...s.routes.slice(-19), { name: tab }], overlays: [], sheet: null }
+          }),
         push: (r) => set((s) => ({ routes: [...s.routes, r], overlays: [], sheet: null })),
         back: () => set((s) => ({ routes: s.routes.length > 1 ? s.routes.slice(0, -1) : [{ name: 'home' }] })),
         openOverlay: (o) => set((s) => ({ overlays: [...s.overlays.filter((x) => x.name !== o.name), o], sheet: null })),

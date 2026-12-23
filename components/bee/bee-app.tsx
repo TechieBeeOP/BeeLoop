@@ -12,6 +12,7 @@ import { QueueScreen } from './queue'
 import { BrowseScreen, FavouritesScreen, LibraryScreen, ListScreen, PlaylistScreen, PlaylistsScreen, SongsScreen } from './screens'
 import { SettingsScreen } from './settings'
 import { SheetHost } from './sheets'
+import { initNative } from '@/lib/bee/native'
 
 function RouteView() {
   const route = useBee((s) => s.routes[s.routes.length - 1])
@@ -80,6 +81,7 @@ export function BeeApp() {
 
   useEffect(() => {
     void useBee.getState().hydrate()
+    initNative()
   }, [])
 
   useEffect(() => {

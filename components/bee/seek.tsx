@@ -63,14 +63,16 @@ export function Waveform({ seed, progress, onSeek, bars = 56, height = 44, label
       {heights.map((h, i) => (
         <span
           key={i}
-          className={cn('w-[2px] rounded-full transition-colors', i / bars < p ? 'bg-bm-wave' : 'bg-bm-wave-rest')}
+          className={cn('w-[3px] rounded-full transition-colors', i / bars < p ? 'bg-bm-wave' : 'bg-bm-wave-rest')}
           style={{ height: `${h * 100}%` }}
         />
       ))}
       <span
-        className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bm-surface-2 bg-bm-fg shadow-md"
+        className="pointer-events-none absolute top-1/2 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-bm-wave bg-white/40 shadow-md backdrop-blur-md"
         style={{ left: `${p * 100}%` }}
-      />
+      >
+        <span className="size-1.5 rounded-full bg-bm-wave" />
+      </span>
     </div>
   )
 }

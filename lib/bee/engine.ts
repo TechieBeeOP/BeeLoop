@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { getAudio } from './db'
 import { synthTrack } from './synth'
 import type { EqState, Song } from './types'
@@ -105,6 +106,11 @@ class AudioEngine {
   async resolveUrl(song: Song): Promise<string | null> {
     const cached = this.urls.get(song.id)
     if (cached) return cached
+    if (song.deviceUri) {
+      const url = Capacitor.convertFileSrc(song.deviceUri)
+      this.urls.set(song.id, url)
+      return url
+    }
     let blob: Blob | undefined
     if (song.isSample) blob = synthTrack(song.sampleSeed ?? 1, song.duration || 40)
     else blob = await getAudio(song.id)

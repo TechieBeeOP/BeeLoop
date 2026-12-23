@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import { openFilePicker, useBee } from '@/lib/bee/store'
 import { Check, ChevronRight, FolderPlus, History, Info, ListMusic, Moon, Music, RotateCcw, SlidersHorizontal, Sun, Timer } from 'lucide-react'
+import { scanDeviceMusic } from '@/lib/bee/native'
 import type { ReactNode } from 'react'
 import { ScreenHeader } from './primitives'
 
@@ -121,6 +122,7 @@ export function SettingsScreen() {
       </section>
 
       <section className="glass divide-y divide-bm-line overflow-hidden rounded-3xl" aria-label="Library">
+        <Row icon={<Music className="size-4" />} title="Scan Device Music" detail="Find all songs on your phone automatically" onClick={() => void scanDeviceMusic(true)} />
         <Row icon={<Music className="size-4" />} title={importing ? `Importing ${importing} songs…` : 'Add Songs'} detail="Pick audio files from your device" onClick={() => openFilePicker()} />
         <Row icon={<FolderPlus className="size-4" />} title="Add Folder" detail="Import a whole music folder" onClick={() => openFilePicker(true)} />
         <Row icon={<ListMusic className="size-4" />} title="Manage Library" detail={`${songs.length} songs • ${songs.filter((s) => !s.isSample).length} imported`} onClick={() => go('library')} />
