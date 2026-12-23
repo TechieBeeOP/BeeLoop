@@ -22,9 +22,9 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: |
-          npm install --ignore-scripts
+          npm install --ignore-scripts --legacy-peer-deps
           npm install @capacitor/core @capacitor/android @capacitor/app@^7.1.2 @capgo/capacitor-media-session@^7.3.0 @odion-cloud/capacitor-mediastore@^1.0.21 --legacy-peer-deps
-          npm install -D @capacitor/cli
+          npm install -D @capacitor/cli --legacy-peer-deps
       - name: Prepare BeeLoop config
         run: |
           cat > next.config.mjs <<'EOF'
@@ -100,6 +100,51 @@ jobs:
           else
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeeLoop,OU=Bee,O=TechieBeeOP,L=Rajshahi,S=Rajshahi,C=BD"
             echo "Generated fallback debug.keystore."
+          fi
+      - name: Generate app icon
+        run: |
+          if [ -f "logo.jpg" ]; then
+            python3 -m pip install --quiet pillow
+            python3 - <<'PYEOF'
+          from PIL import Image
+          import os
+          src = Image.open("logo.jpg").convert("RGBA")
+          w, h = src.size
+          side = min(w, h)
+          src = src.crop(((w-side)//2, (h-side)//2, (w+side)//2, (h+side)//2))
+          sample = src.getpixel((max(0,int(side*0.08)), max(0,int(side*0.08))))
+          bg_hex = f"#{sample[0]:02X}{sample[1]:02X}{sample[2]:02X}"
+          canvas = 432
+          inner = int(canvas*0.82)
+          fg = src.resize((inner, inner), Image.Resampling.LANCZOS)
+          bg = Image.new("RGBA", (canvas, canvas), (sample[0], sample[1], sample[2], 255))
+          off = (canvas-inner)//2
+          bg.paste(fg, (off, off), fg)
+          for folder, size in {"mipmap-mdpi":108,"mipmap-hdpi":162,"mipmap-xhdpi":216,"mipmap-xxhdpi":324,"mipmap-xxxhdpi":432}.items():
+              d = f"android/app/src/main/res/{folder}"
+              os.makedirs(d, exist_ok=True)
+              bg.resize((size,size), Image.Resampling.LANCZOS).save(f"{d}/ic_launcher_foreground.png")
+          for folder, size in {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}.items():
+              d = f"android/app/src/main/res/{folder}"
+              os.makedirs(d, exist_ok=True)
+              img = bg.resize((size,size), Image.Resampling.LANCZOS)
+              img.save(f"{d}/ic_launcher.png")
+              img.save(f"{d}/ic_launcher_round.png")
+          os.makedirs("android/app/src/main/res/drawable", exist_ok=True)
+          open("android/app/src/main/res/drawable/ic_launcher_background.xml","w").write(
+              '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">'
+              f'<path android:fillColor="{bg_hex}" android:pathData="M0,0h108v108h-108z" /></vector>')
+          os.makedirs("android/app/src/main/res/mipmap-anydpi-v26", exist_ok=True)
+          xml = ('<?xml version="1.0" encoding="utf-8"?>'
+                 '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
+                 '<background android:drawable="@drawable/ic_launcher_background" />'
+                 '<foreground android:drawable="@mipmap/ic_launcher_foreground" /></adaptive-icon>')
+          for f in ("ic_launcher.xml","ic_launcher_round.xml"):
+              open(f"android/app/src/main/res/mipmap-anydpi-v26/{f}","w").write(xml)
+          print("Icon generated", bg_hex)
+          PYEOF
+          else
+            echo "logo.jpg not found, keeping default icon."
           fi
       - name: Build APK
         working-directory: android
