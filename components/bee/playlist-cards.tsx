@@ -22,16 +22,16 @@ export function PlaylistCard({ pl, index, grid }: { pl: Playlist; index: number;
   const push = useBee((s) => s.push)
   const { count, total, cover } = usePlaylistInfo(pl)
   const open = () => push({ name: 'playlist', id: pl.id })
-  const w = grid ? 'w-full' : 'w-28 shrink-0'
+  const w = grid ? 'w-full' : 'w-32 shrink-0'
 
   if (theme.id === 'terracotta') {
-    const tone = ['bg-bm-primary text-bm-primary-fg', 'bg-bm-alt text-bm-alt-fg', 'bg-[#f2a07c] text-[#4a1d10]'][index % 3]
+    const tone = ['bg-bm-primary/80 text-bm-primary-fg', 'bg-bm-alt/80 text-bm-alt-fg', 'bg-[#f2a07c]/80 text-[#4a1d10]'][index % 3]
     return (
-      <button type="button" onClick={open} className={cn('flex flex-col overflow-hidden rounded-2xl text-left shadow-md', tone, w)}>
+      <button type="button" onClick={open} className={cn('glass-strong flex flex-col overflow-hidden rounded-2xl text-left', w)}>
         <div className="h-12 w-full overflow-hidden">
           {cover ? <img src={cover || '/placeholder.svg'} alt="" className="size-full object-cover opacity-80 mix-blend-luminosity" /> : null}
         </div>
-        <div className="px-2.5 py-1.5">
+        <div className={cn('px-2.5 py-1.5 backdrop-blur-sm', tone)}>
           <p className="truncate text-[13px] font-semibold">{pl.name}</p>
           <p className="text-[11px] opacity-80">{count} songs</p>
         </div>
@@ -42,8 +42,8 @@ export function PlaylistCard({ pl, index, grid }: { pl: Playlist; index: number;
   if (theme.id === 'teal') {
     const tile = ['bg-bm-primary text-bm-primary-fg', 'bg-bm-alt text-bm-alt-fg', 'bg-bm-badge text-bm-badge-fg'][index % 3]
     return (
-      <button type="button" onClick={open} className={cn('glass flex flex-col gap-1.5 rounded-2xl p-2 text-left', grid ? 'w-full' : 'w-32 shrink-0')}>
-        <div className={cn('flex size-8 items-center justify-center overflow-hidden rounded-xl', tile)}>
+      <button type="button" onClick={open} className={cn('glass-strong flex flex-col gap-2 rounded-2xl p-2.5 text-left', grid ? 'w-full' : 'w-32 shrink-0')}>
+        <div className={cn('flex size-9 items-center justify-center overflow-hidden rounded-xl shadow-md', tile)}>
           {cover ? <img src={cover || '/placeholder.svg'} alt="" className="size-full object-cover" /> : <ListMusic className="size-4" />}
         </div>
         <div>
@@ -58,7 +58,7 @@ export function PlaylistCard({ pl, index, grid }: { pl: Playlist; index: number;
 
   return (
     <button type="button" onClick={open} className={cn('flex flex-col gap-1 text-left', w)}>
-      <div className={cn('aspect-[16/10] w-full overflow-hidden rounded-2xl', theme.id === 'lime' && index === 1 ? 'bg-bm-alt' : 'glass p-1')}>
+      <div className="glass aspect-[16/10] w-full overflow-hidden rounded-2xl p-1">
         {cover ? (
           <img src={cover || '/placeholder.svg'} alt="" className="size-full rounded-xl object-cover" />
         ) : (
@@ -115,9 +115,9 @@ export function SmartPlaylists() {
   const played = useBee((s) => Object.keys(s.playCounts).length)
   const total = useBee((s) => s.songs.length)
   const items = [
-    { key: 'favourites' as const, title: 'Favourites', count: favs, icon: <Heart className="size-6 fill-[#e5484d] text-[#e5484d]" />, cls: 'glass' },
-    { key: 'most-played' as const, title: 'Most Played', count: played, icon: <img src="/covers/golden-hour-vibes.png" alt="" className="size-full object-cover" />, cls: 'overflow-hidden' },
-    { key: 'recently-added' as const, title: 'Recently Added', count: Math.min(total, 24), icon: <Music className="size-6 text-bm-fg" />, cls: 'glass' },
+    { key: 'favourites' as const, title: 'Favourites', count: favs, icon: <Heart className="size-6 fill-[#e5484d] text-[#e5484d]" />, cls: 'glass-strong' },
+    { key: 'most-played' as const, title: 'Most Played', count: played, icon: <img src="/covers/golden-hour-vibes.png" alt="" className="size-full object-cover" />, cls: 'glass-strong overflow-hidden' },
+    { key: 'recently-added' as const, title: 'Recently Added', count: Math.min(total, 24), icon: <Music className="size-6 text-bm-fg" />, cls: 'glass-strong' },
   ]
   return (
     <div className="grid grid-cols-3 gap-2">
