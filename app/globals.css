@@ -54,11 +54,11 @@
   --color-bm-alt-fg: var(--bm-alt-fg);
 }
 
-/* Glass controls. Blur kept very low so the glass stays crystal clear. */
+/* Glass controls. Blur kept low so the light-mode glass stays crystal clear. */
 :root {
-  --bm-blur: 0.5px;
-  --bm-tint: 3%;
-  --bm-refraction: 1.93;
+  --bm-blur: 4px;
+  --bm-tint: 2%;
+  --bm-refraction: 1.75;
   --bm-depth: 1.22;
 }
 
@@ -69,8 +69,8 @@
   --bm-glow-2: rgba(247, 207, 46, 0.9);
   --bm-fg: #10253a;
   --bm-muted: #5a6a74;
-  --bm-surface: rgba(255, 255, 255, 0.18);
-  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface: rgba(255, 255, 255, 0.14);
+  --bm-surface-2: rgba(255, 255, 255, 0.24);
   --bm-surface-solid: #ffffff;
   --bm-line: rgba(16, 37, 58, 0.09);
   --bm-primary: #149a92;
@@ -112,8 +112,8 @@
   --bm-glow-2: rgba(190, 196, 255, 0.9);
   --bm-fg: #141614;
   --bm-muted: #5d645c;
-  --bm-surface: rgba(255, 255, 255, 0.18);
-  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface: rgba(255, 255, 255, 0.14);
+  --bm-surface-2: rgba(255, 255, 255, 0.24);
   --bm-surface-solid: #ffffff;
   --bm-line: rgba(20, 22, 20, 0.08);
   --bm-primary: #c8f031;
@@ -155,8 +155,8 @@
   --bm-glow-2: rgba(242, 160, 124, 0.9);
   --bm-fg: #4a1d10;
   --bm-muted: #8b5a47;
-  --bm-surface: rgba(255, 250, 245, 0.18);
-  --bm-surface-2: rgba(255, 250, 245, 0.3);
+  --bm-surface: rgba(255, 250, 245, 0.14);
+  --bm-surface-2: rgba(255, 250, 245, 0.24);
   --bm-surface-solid: #fffaf5;
   --bm-line: rgba(74, 29, 16, 0.1);
   --bm-primary: #d4572e;
@@ -198,8 +198,8 @@
   --bm-glow-2: rgba(242, 107, 69, 0.9);
   --bm-fg: #1b2a66;
   --bm-muted: #5f6688;
-  --bm-surface: rgba(255, 252, 248, 0.18);
-  --bm-surface-2: rgba(255, 252, 248, 0.3);
+  --bm-surface: rgba(255, 252, 248, 0.14);
+  --bm-surface-2: rgba(255, 252, 248, 0.24);
   --bm-surface-solid: #fffcf8;
   --bm-line: rgba(27, 42, 102, 0.1);
   --bm-primary: #1f2f73;
@@ -241,8 +241,8 @@
   --bm-glow-2: rgba(255, 205, 220, 0.9);
   --bm-fg: #111113;
   --bm-muted: #6b6b72;
-  --bm-surface: rgba(255, 255, 255, 0.18);
-  --bm-surface-2: rgba(255, 255, 255, 0.3);
+  --bm-surface: rgba(255, 255, 255, 0.14);
+  --bm-surface-2: rgba(255, 255, 255, 0.24);
   --bm-surface-solid: #ffffff;
   --bm-line: rgba(0, 0, 0, 0.07);
   --bm-primary: #141414;
@@ -386,19 +386,17 @@ button:active {
   transform: scale(0.96);
 }
 
-/* ===== Liquid glass (Bee Music Reference Look) ===== */
+/* ===== Liquid glass (Light-mode focused, crisp rim & sheen) ===== */
 
-/* Clean ambient color field: covers page behind overlay, gives glass something to refract */
 .bm-backdrop {
   background:
-    radial-gradient(60% 42% at 92% 6%, color-mix(in srgb, var(--bm-glow-2) 55%, transparent) 0%, transparent 72%),
-    radial-gradient(58% 40% at 4% 28%, color-mix(in srgb, var(--bm-glow-1) 50%, transparent) 0%, transparent 72%),
-    radial-gradient(55% 38% at 96% 84%, color-mix(in srgb, var(--bm-glow-1) 42%, transparent) 0%, transparent 74%),
-    radial-gradient(50% 34% at 6% 96%, color-mix(in srgb, var(--bm-glow-2) 38%, transparent) 0%, transparent 72%),
+    radial-gradient(62% 44% at 94% 6%, color-mix(in srgb, var(--bm-glow-2) 52%, transparent) 0%, transparent 72%),
+    radial-gradient(58% 42% at 4% 30%, color-mix(in srgb, var(--bm-glow-1) 48%, transparent) 0%, transparent 72%),
+    radial-gradient(54% 38% at 96% 84%, color-mix(in srgb, var(--bm-glow-1) 40%, transparent) 0%, transparent 74%),
+    radial-gradient(50% 34% at 6% 96%, color-mix(in srgb, var(--bm-glow-2) 34%, transparent) 0%, transparent 72%),
     var(--bm-bg);
 }
 
-/* Main glass panel: crisp transparent center, luminous white rim */
 .glass {
   position: relative;
   isolation: isolate;
@@ -406,24 +404,23 @@ button:active {
   background:
     linear-gradient(
       155deg,
-      rgba(255, 255, 255, 0.32) 0%,
-      rgba(255, 255, 255, 0.08) 38%,
-      rgba(255, 255, 255, 0.04) 68%,
-      rgba(255, 255, 255, 0.22) 100%
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.06) 40%,
+      rgba(255, 255, 255, 0.02) 70%,
+      rgba(255, 255, 255, 0.18) 100%
     ),
-    color-mix(in srgb, var(--bm-surface-solid) 18%, transparent);
-  backdrop-filter: blur(10px) saturate(145%) brightness(1.03);
-  -webkit-backdrop-filter: blur(10px) saturate(145%) brightness(1.03);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+    color-mix(in srgb, var(--bm-surface-solid) 12%, transparent);
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 45%)) brightness(1.02);
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 45%)) brightness(1.02);
+  border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.28),
-    inset 1.5px 0 2px rgba(255, 255, 255, 0.24),
-    0 12px 26px -14px rgba(16, 37, 58, 0.24),
-    0 3px 10px -5px rgba(16, 37, 58, 0.1);
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.26),
+    inset 1.5px 0 2px rgba(255, 255, 255, 0.22),
+    0 12px 26px -14px rgba(16, 37, 58, 0.22),
+    0 3px 10px -5px rgba(16, 37, 58, 0.09);
 }
 
-/* Featured cards / Action tiles / Lyrics bar */
 .glass-strong {
   position: relative;
   isolation: isolate;
@@ -431,22 +428,21 @@ button:active {
   background:
     linear-gradient(
       155deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.1) 42%,
-      rgba(255, 255, 255, 0.06) 72%,
-      rgba(255, 255, 255, 0.26) 100%
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.08) 44%,
+      rgba(255, 255, 255, 0.03) 74%,
+      rgba(255, 255, 255, 0.22) 100%
     ),
-    color-mix(in srgb, var(--bm-surface-solid) 24%, transparent);
-  backdrop-filter: blur(12px) saturate(155%) brightness(1.05);
-  -webkit-backdrop-filter: blur(12px) saturate(155%) brightness(1.05);
+    color-mix(in srgb, var(--bm-surface-solid) 16%, transparent);
+  backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 52%)) brightness(1.04);
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 52%)) brightness(1.04);
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.24),
-    0 16px 32px -16px rgba(16, 37, 58, 0.28);
+    inset 0 -2px 4px rgba(255, 255, 255, 0.22),
+    0 16px 32px -16px rgba(16, 37, 58, 0.26);
 }
 
-/* fallback for browsers without backdrop-filter */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .glass-strong {
@@ -454,51 +450,39 @@ button:active {
   }
 }
 
-/* Dark mode overrides for both glass & glass-strong */
 [data-mode='dark'] .glass {
   background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.07) 100%),
-    rgba(255, 255, 255, 0.06);
+    linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05) 100%),
+    var(--bm-surface);
   border-color: rgba(255, 255, 255, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 16px 32px -16px rgba(0, 0, 0, 0.65);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.08),
+    0 18px 36px -16px rgba(0, 0, 0, 0.7);
 }
 
-[data-mode='dark'] .glass-strong {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.09) 100%),
-    rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.26);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    0 18px 36px -16px rgba(0, 0, 0, 0.72);
-}
-
-/* Double-rim circular glass ring around album art */
 .glass-ring {
   border-radius: 9999px;
   padding: 10px;
   contain: layout paint;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.08) 48%,
-    rgba(255, 255, 255, 0.35) 100%
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.32) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px) saturate(140%);
-  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 1),
-    inset 0 -4px 12px rgba(255, 255, 255, 0.22),
+    inset 0 -5px 12px rgba(255, 255, 255, 0.2),
     0 22px 44px -16px rgba(16, 37, 58, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.35);
+    0 0 0 2px rgba(255, 255, 255, 0.38);
 }
 
-/* coloured glossy buttons: colour kept, glass rim and sheen added */
 .bg-bm-primary,
 .bg-bm-pill,
 .bg-bm-cta,
@@ -515,24 +499,24 @@ button:active {
   background-image: linear-gradient(
     165deg,
     rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0.13) 40%,
     rgba(255, 255, 255, 0) 60%,
-    rgba(0, 0, 0, 0.09) 100%
+    rgba(0, 0, 0, 0.08) 100%
   );
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
     inset 0 -2px 6px rgba(0, 0, 0, 0.14),
-    0 10px 22px -10px rgba(16, 37, 58, 0.38);
+    0 10px 22px -10px rgba(16, 37, 58, 0.36);
 }
 .bg-bm-hero,
 .bg-bm-mini {
-  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 60%));
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 50%));
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 50%));
   border: 1px solid rgba(255, 255, 255, 0.45);
 }
 
-/* Subtle liquid top sheen instead of a thick white veil */
-.glass::after {
+.glass::after,
+.glass-strong::after {
   content: '';
   position: absolute;
   inset: 1px 1px auto 1px;
@@ -540,19 +524,20 @@ button:active {
   border-radius: inherit;
   border-bottom-left-radius: 50% 100%;
   border-bottom-right-radius: 50% 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
   z-index: 0;
 }
-[data-mode='dark'] .glass::after {
+[data-mode='dark'] .glass::after,
+[data-mode='dark'] .glass-strong::after {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
 }
-.glass > * {
+.glass > *,
+.glass-strong > * {
   position: relative;
   z-index: 1;
 }
 
-/* glass slider knob */
 .glass-thumb {
   background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
@@ -562,14 +547,12 @@ button:active {
   will-change: transform;
 }
 
-/* artwork */
 img {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 8px 16px -10px rgba(20, 30, 50, 0.35);
 }
 
-/* range inputs */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
@@ -643,12 +626,10 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* hide the floating mini player while the full player screen is open */
 body[data-player-open] .bm-mini-player {
   display: none;
 }
 
-/* Glass off: solid cards, no tint, no blur (minimal look). */
 html[data-glass='off'] .glass,
 html[data-glass='off'] .glass-strong,
 html[data-glass='off'] .glass-ring,
@@ -659,7 +640,8 @@ html[data-glass='off'] .bg-bm-mini {
   -webkit-backdrop-filter: none;
   box-shadow: 0 4px 14px -6px rgba(20, 30, 50, 0.18);
 }
-html[data-glass='off'] .glass::after {
+html[data-glass='off'] .glass::after,
+html[data-glass='off'] .glass-strong::after {
   display: none;
 }
 html[data-glass='off'] .bm-backdrop,
