@@ -672,3 +672,46 @@ html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) 
     0 0 0 1px rgba(16, 37, 58, 0.07),
     0 10px 20px -8px rgba(16, 37, 58, 0.3);
 }
+
+/* ---- Theme looks from the design mockups (light mode) ---- */
+[data-theme='teal'] { --bm-card: #0f8f8c; }
+[data-theme='lime'] { --bm-card: #1c1f1b; }
+[data-theme='terracotta'] { --bm-card: #b9512f; }
+[data-theme='navy'] { --bm-card: #1b2c6b; }
+
+/* Glossy coloured buttons and cards */
+.bg-bm-pill, .bg-bm-cta, .bg-bm-play, .bg-bm-filter, .bm-card {
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.18),
+    0 10px 20px -8px rgba(16, 37, 58, 0.45);
+}
+.bm-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 42%), var(--bm-card);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Coloured glass mini player; the minimal theme stays clear */
+html[data-theme]:not([data-theme='minimal']):not([data-mode='dark']) .bm-mini-player.glass {
+  --bm-fg: #ffffff;
+  --bm-primary: #ffd9c2;
+  color: #ffffff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.02) 45%),
+    color-mix(in srgb, var(--bm-card) 88%, transparent);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+html[data-theme='lime']:not([data-mode='dark']) .bm-mini-player.glass { --bm-primary: #c6f500; }
+html[data-theme='teal']:not([data-mode='dark']) .bm-mini-player.glass { --bm-primary: #f7cf2e; }
+
+/* Round play button inside the mini player */
+html[data-theme]:not([data-theme='minimal']):not([data-mode='dark']) .bm-mini-player .glass {
+  background: #ffffff;
+  color: var(--bm-card);
+}
+html[data-theme='lime']:not([data-mode='dark']) .bm-mini-player .glass { background: #c6f500; color: #14170f; }
+
+/* Thicker glass bottom bar */
+html:not([data-mode='dark']):not([data-glass='off']) nav.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  border-radius: 9999px;
+}
