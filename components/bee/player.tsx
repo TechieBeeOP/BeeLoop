@@ -89,45 +89,43 @@ export function Transport({ big }: { big?: boolean }) {
   const ctrl = cn(
     'glass flex shrink-0 items-center justify-center text-bm-fg',
     square
-      ? 'size-12 rounded-2xl sm:size-14'
+      ? 'size-10 rounded-2xl'
       : pill
-        ? 'h-11 w-14 rounded-full sm:h-12 sm:w-16'
-        : 'size-12 rounded-full sm:size-14',
+        ? 'h-10 w-12 rounded-full'
+        : 'size-10 rounded-full',
   )
   const main = cn(
     'glow-play flex shrink-0 items-center justify-center bg-bm-play text-bm-play-fg',
-    square && theme.id === 'teal'
-      ? 'size-16 rounded-2xl sm:size-[4.5rem]'
-      : 'size-16 rounded-full sm:size-[4.5rem]',
+    square && theme.id === 'teal' ? 'size-13 rounded-2xl' : 'size-13 rounded-full',
   )
   const toggleCls = (on: boolean) =>
     cn(
-      'glass relative flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10',
+      'glass relative flex size-8 shrink-0 items-center justify-center rounded-full',
       on ? 'text-bm-accent' : 'text-bm-fg',
     )
 
   return (
-    <div className="flex items-center justify-between px-1">
+    <div className="flex items-center justify-between px-2">
       <IconBtn
         label={shuffle ? 'Shuffle on' : 'Shuffle off'}
         aria-pressed={shuffle}
         onClick={toggleShuffle}
         className={toggleCls(shuffle)}
       >
-        <Shuffle className="size-4" />
+        <Shuffle className="size-3.5" />
         {shuffle && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
 
       <IconBtn label="Previous" onClick={() => void prev()} className={ctrl}>
-        <SkipBack className="size-5 fill-current" />
+        <SkipBack className="size-4 fill-current" />
       </IconBtn>
 
       <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={() => void togglePlay()} className={main}>
-        {isPlaying ? <Pause className="size-7 fill-current" /> : <Play className="ml-1 size-7 fill-current" />}
+        {isPlaying ? <Pause className="size-5 fill-current" /> : <Play className="ml-0.5 size-5 fill-current" />}
       </IconBtn>
 
       <IconBtn label="Next" onClick={() => void next()} className={ctrl}>
-        <SkipForward className="size-5 fill-current" />
+        <SkipForward className="size-4 fill-current" />
       </IconBtn>
 
       <IconBtn
@@ -136,7 +134,7 @@ export function Transport({ big }: { big?: boolean }) {
         onClick={cycleRepeat}
         className={toggleCls(repeat !== 'off')}
       >
-        {repeat === 'one' ? <Repeat1 className="size-4" /> : <Repeat className="size-4" />}
+        {repeat === 'one' ? <Repeat1 className="size-3.5" /> : <Repeat className="size-3.5" />}
         {repeat !== 'off' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
     </div>
@@ -147,13 +145,13 @@ export function VolumeBar() {
   const volume = useBee((s) => s.volume)
   const setVolume = useBee((s) => s.setVolume)
   return (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-1 text-bm-fg">
-      <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
-        <Volume1 className="size-4" />
+    <div className="glass flex items-center gap-2.5 rounded-full px-3.5 py-1 text-bm-fg">
+      <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-5">
+        <Volume1 className="size-3.5" />
       </IconBtn>
       <Bar value={volume} onChange={setVolume} label="Volume" />
-      <IconBtn label="Volume up" onClick={() => setVolume(volume + 0.1)} className="size-6">
-        <Volume2 className="size-4" />
+      <IconBtn label="Volume up" onClick={() => setVolume(volume + 0.1)} className="size-5">
+        <Volume2 className="size-3.5" />
       </IconBtn>
     </div>
   )
@@ -171,7 +169,7 @@ function Seek() {
   return (
     <div className="flex flex-col gap-0.5 px-1">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={36} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={30} />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
@@ -232,14 +230,14 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass-strong flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 text-bm-fg',
+              'glass-strong flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
-            <Icon className={cn('size-4', m.active && 'text-bm-accent')} />
-            <span className="text-[11px] font-medium leading-tight">{m.label}</span>
+            <Icon className={cn('size-3.5', m.active && 'text-bm-accent')} />
+            <span className="text-[10.5px] font-medium leading-tight">{m.label}</span>
             {theme.player.actionStatus && (
-              <span className={cn('text-[10px] leading-tight', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
+              <span className={cn('text-[9.5px] leading-tight', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
                 {m.status}
               </span>
             )}
@@ -277,7 +275,7 @@ function UpNextCard() {
           <Cover key={s!.id} song={s!} className="size-7 ring-2 ring-white/50" rounded="rounded-lg" />
         ))}
       </div>
-      <ChevronRight className="size-4 text-bm-fg" />
+      <ChevronRight className="size-3.5 text-bm-fg" />
     </button>
   )
 }
@@ -313,14 +311,14 @@ function LyricsCard({ pill }: { pill?: boolean }) {
       onClick={() => openOverlay({ name: 'lyrics' })}
       className="glass-strong flex items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left"
     >
-      <span className="flex size-8 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
-        <AudioLines className="size-4" />
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
+        <AudioLines className="size-3.5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold text-bm-fg">Lyrics</span>
-        <span className="block truncate text-[11px] text-bm-muted">{preview}</span>
+        <span className="block text-xs font-semibold leading-tight text-bm-fg">Lyrics</span>
+        <span className="block truncate text-[11px] leading-tight text-bm-muted">{preview}</span>
       </span>
-      <ChevronRight className="size-4 text-bm-primary" />
+      <ChevronRight className="size-3.5 shrink-0 text-bm-primary" />
     </button>
   )
 }
@@ -371,12 +369,12 @@ export function PlayerScreen() {
 
   return (
     <div
-      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between gap-1.5 overflow-hidden px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-[max(0.45rem,env(safe-area-inset-top))]"
+      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between gap-1.5 overflow-hidden px-4 pb-[max(0.95rem,env(safe-area-inset-bottom))] pt-[max(0.45rem,env(safe-area-inset-top))]"
       {...screenSwipe}
     >
       {/* Top Bar */}
       <div className="flex shrink-0 items-center justify-between">
-        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-10 text-bm-fg">
+        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-9 text-bm-fg">
           <BackIcon className="size-4" />
         </IconBtn>
 
@@ -399,7 +397,7 @@ export function PlayerScreen() {
           </span>
         </button>
 
-        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-10 text-bm-fg">
+        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-9 text-bm-fg">
           <MoreHorizontal className="size-4" />
         </IconBtn>
       </div>
@@ -407,7 +405,7 @@ export function PlayerScreen() {
       {/* Album Art */}
       <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center py-0.5" {...artSwipe}>
         {cfg.art === 'circle' ? (
-          <div className="glass-ring aspect-square max-h-full w-[min(74vw,clamp(12.25rem,30dvh,18.5rem))]">
+          <div className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
               song={song}
               className={cn('h-full w-full bm-spin', !isPlaying && 'bm-paused')}
@@ -417,7 +415,7 @@ export function PlayerScreen() {
         ) : (
           <Cover
             song={song}
-            className="aspect-square max-h-full w-[min(74vw,clamp(12.25rem,30dvh,18.5rem))] shadow-2xl"
+            className="aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))] shadow-2xl"
             rounded="rounded-3xl"
           />
         )}
@@ -425,9 +423,14 @@ export function PlayerScreen() {
 
       {/* Bottom Stack */}
       <div className="flex shrink-0 flex-col gap-1.5">
-        <div className={cn('flex items-start gap-2', center && 'text-center')}>
-          {center && <span className="size-10 shrink-0" aria-hidden />}
-          <div className="min-w-0 flex-1">
+        <div
+          className={cn(
+            'grid items-center gap-2',
+            center ? 'grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] text-center' : 'flex items-start',
+          )}
+        >
+          {center && <span className="size-9 shrink-0" aria-hidden />}
+          <div className="min-w-0">
             {theme.id === 'lime' && (
               <span className="glass mb-0.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
                 NOW PLAYING
@@ -446,7 +449,7 @@ export function PlayerScreen() {
               {albumName && (
                 <>
                   <span aria-hidden>•</span>
-                  <span className="max-w-[13rem] truncate">{albumName}</span>
+                  <span className="max-w-[12rem] truncate">{albumName}</span>
                 </>
               )}
               <span aria-hidden>•</span>
@@ -461,28 +464,28 @@ export function PlayerScreen() {
               </span>
             </div>
             {theme.id === 'teal' && (
-              <div className="mt-1 flex justify-center gap-1.5 text-[11px]">
+              <div className="mt-0.5 flex justify-center gap-1.5 text-[10px]">
                 {song.genre && !/unknown/i.test(song.genre) && (
-                  <span className="glass-strong rounded-full px-2.5 py-0.5 font-medium text-bm-primary">
+                  <span className="glass-strong rounded-full px-2 py-0.5 font-medium text-bm-primary">
                     {song.genre}
                   </span>
                 )}
-                <span className="glass rounded-full px-2.5 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
+                <span className="glass rounded-full px-2 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
               </div>
             )}
           </div>
 
           {theme.id === 'minimal' ? (
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <IconBtn
                 label="Add to playlist"
                 onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })}
-                className="glass size-10 text-bm-fg"
+                className="glass size-9 text-bm-fg"
               >
-                <Plus className="size-4" />
+                <Plus className="size-3.5" />
               </IconBtn>
-              <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-10 text-bm-fg">
-                <Share className="size-4" />
+              <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-9 text-bm-fg">
+                <Share className="size-3.5" />
               </IconBtn>
             </div>
           ) : (
@@ -490,9 +493,9 @@ export function PlayerScreen() {
               label={fav ? 'Remove from favourites' : 'Add to favourites'}
               aria-pressed={fav}
               onClick={() => toggleFavourite(song.id)}
-              className="glass-strong size-10 shrink-0 text-bm-accent"
+              className="glass-strong size-9 shrink-0 justify-self-end text-bm-accent"
             >
-              <Heart className={cn('size-4', fav ? 'fill-current' : 'text-bm-fg')} />
+              <Heart className={cn('size-3.5', fav ? 'fill-current' : 'text-bm-fg')} />
             </IconBtn>
           )}
         </div>
