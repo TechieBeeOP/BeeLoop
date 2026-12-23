@@ -5,7 +5,7 @@ import { greeting, todayLabel } from '@/lib/bee/format'
 import { pillLabel } from '@/lib/bee/themes'
 import { searchSongs, sortFilter, useBee } from '@/lib/bee/store'
 import type { PillKey, Song } from '@/lib/bee/types'
-import { Disc3, Folder, Globe, Headphones, Heart, History, LayoutGrid, Leaf, ListMusic, Music, Mic2, Search, Shuffle, SlidersHorizontal, TrendingUp, User, X, Home as HomeIcon } from 'lucide-react'
+import { Clock, Disc3, Folder, Globe, Headphones, Heart, LayoutGrid, Leaf, ListMusic, Music, Mic2, Search, Shuffle, SlidersHorizontal, TrendingUp, User, X, Home as HomeIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Avatar, BeeLogo, BellBtn, EmptyState, GlassBtn, SectionHeader, useTheme } from './primitives'
 import { SongList } from './song-row'
@@ -226,15 +226,15 @@ export function ActionRow() {
   const shuffleAll = useBee((s) => s.shuffleAll)
   const push = useBee((s) => s.push)
   return (
-    <div className="grid grid-cols-[1fr_1.1fr_1fr] gap-2">
+    <div className="grid grid-cols-[1fr_1.1fr_1.1fr] gap-2">
       <button type="button" onClick={() => void shuffleAll()} className="flex h-9 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-black/10">
         <Shuffle className="size-4" /> Shuffle All
       </button>
       <button type="button" onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })} className="glass flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
         <TrendingUp className="size-4" /> Most Played
       </button>
-      <button type="button" onClick={() => push({ name: 'list', kind: 'history', title: 'History' })} className="glass flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
-        <History className="size-4" /> History
+      <button type="button" onClick={() => push({ name: 'list', kind: 'recently-added', title: 'Recently Added' })} className="glass flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
+        <Clock className="size-4" /> Last Added
       </button>
     </div>
   )
