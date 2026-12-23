@@ -433,7 +433,7 @@ export function PlayerScreen() {
       </div>
 
       {/* Album Art */}
-      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center pb-8" {...artSwipe}>
+      <div className="flex min-h-0 shrink touch-pan-y items-center justify-center pb-3 pt-[5dvh]" {...artSwipe}>
         {cfg.art === 'circle' ? (
           <div className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
@@ -452,7 +452,7 @@ export function PlayerScreen() {
       </div>
 
       {/* Bottom Stack */}
-      <div className="flex shrink-0 flex-col gap-3">
+      <div className="flex flex-1 shrink-0 flex-col justify-between gap-3">
         <div
           className={cn(
             'grid items-center gap-2',
