@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { fmtTime, parseLyrics } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
@@ -34,6 +34,48 @@ import {
 import { Cover, IconBtn, useTheme } from './primitives'
 import { Bar, Waveform } from './seek'
 import { shareSong } from './share'
+
+type SwipeHandlers = {
+  onLeft?: () => void
+  onRight?: () => void
+  onDown?: () => void
+}
+
+/**
+ * Pointer-based swipe detection.
+ * - Horizontal swipe (left/right) fires onLeft / onRight.
+ * - Downward swipe fires onDown, only if the gesture started within `downMaxStartY` px from the top.
+ */
+function useSwipe({ onLeft, onRight, onDown }: SwipeHandlers, downMaxStartY = Infinity) {
+  const start = useRef<{ x: number; y: number } | null>(null)
+
+  return {
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      start.current = { x: e.clientX, y: e.clientY }
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
+      const s = start.current
+      start.current = null
+      if (!s) return
+
+      const dx = e.clientX - s.x
+      const dy = e.clientY - s.y
+
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) onLeft?.()
+        else onRight?.()
+        return
+      }
+
+      if (dy > 90 && dy > Math.abs(dx) * 1.5 && s.y <= downMaxStartY) {
+        onDown?.()
+      }
+    },
+    onPointerCancel: () => {
+      start.current = null
+    },
+  }
+}
 
 export function Transport({ big }: { big?: boolean }) {
   const theme = useTheme()
@@ -283,12 +325,22 @@ export function PlayerScreen() {
   const closeOverlay = useBee((s) => s.closeOverlay)
   const openSheet = useBee((s) => s.openSheet)
   const showToast = useBee((s) => s.showToast)
+  const next = useBee((s) => s.next)
+  const prev = useBee((s) => s.prev)
   const cfg = theme.player
 
   useEffect(() => {
     document.body.setAttribute('data-player-open', '')
     return () => document.body.removeAttribute('data-player-open')
   }, [])
+
+  // Swipe down (started near the top) closes the full player and reveals the mini player.
+  const screenSwipe = useSwipe({ onDown: closeOverlay }, 220)
+  // Swipe left / right on the album art changes the song.
+  const artSwipe = useSwipe({
+    onLeft: () => void next(),
+    onRight: () => void prev(),
+  })
 
   if (!song) {
     return (
@@ -311,7 +363,7 @@ export function PlayerScreen() {
   const badge = song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="touch-pan-x flex flex-col gap-4" {...screenSwipe}>
       <div className="flex items-center justify-between">
         <IconBtn label="Close player" onClick={closeOverlay} className="glass size-11 text-bm-fg">
           <BackIcon className="size-5" />
@@ -335,7 +387,7 @@ export function PlayerScreen() {
         </IconBtn>
       </div>
 
-      <div className="flex justify-center py-2">
+      <div className="flex touch-pan-y justify-center py-2" {...artSwipe}>
         {cfg.art === 'circle' ? (
           <div className="glass-ring w-[78%] max-w-[18rem] sm:max-w-[20rem]">
             <Cover
