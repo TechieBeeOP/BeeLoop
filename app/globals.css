@@ -648,3 +648,27 @@ html[data-glass='off'] .bm-backdrop,
 html[data-glass='off'] body {
   background: var(--bm-bg);
 }
+
+/* ---- Visible glass (light mode) ----
+   Glass only reads when something with a clear edge sits behind it,
+   and when its own rim is darker than the page. */
+html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
+  background:
+    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) 92%, transparent) 0 17vw, transparent calc(17vw + 1px)),
+    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) 75%, transparent) 0 20vw, transparent calc(20vw + 1px)),
+    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) 65%, transparent) 0 15vw, transparent calc(15vw + 1px)),
+    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) 70%, transparent) 0 24vw, transparent calc(24vw + 1px)),
+    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 70%, transparent) 0 22vw, transparent calc(22vw + 1px)),
+    var(--bm-bg);
+}
+
+html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 70%, rgba(255, 255, 255, 0.38) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px 6px rgba(16, 37, 58, 0.1),
+    0 0 0 1px rgba(16, 37, 58, 0.07),
+    0 10px 20px -8px rgba(16, 37, 58, 0.3);
+}
