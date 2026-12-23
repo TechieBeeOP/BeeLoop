@@ -715,3 +715,26 @@ html:not([data-mode='dark']):not([data-glass='off']) nav.glass {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
   border-radius: 9999px;
 }
+
+/* ---- Light frosting: soften what sits behind, keep the glass rim ---- */
+html:not([data-glass='off']) :is(.glass, .glass-strong, .glass-ring) {
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(150%);
+  backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(150%);
+}
+
+/* The bottom bars sit over text, so they need a little more */
+html:not([data-glass='off']) :is(nav.glass, .bm-mini-player.glass) {
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 15px)) saturate(150%);
+  backdrop-filter: blur(calc(var(--bm-blur) + 15px)) saturate(150%);
+}
+
+/* Soft edges on the background shapes */
+html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
+  background:
+    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) 85%, transparent) 0 14vw, transparent 21vw),
+    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) 70%, transparent) 0 16vw, transparent 24vw),
+    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) 60%, transparent) 0 11vw, transparent 19vw),
+    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) 65%, transparent) 0 19vw, transparent 29vw),
+    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 65%, transparent) 0 18vw, transparent 27vw),
+    var(--bm-bg);
+}
