@@ -159,8 +159,9 @@ function Seek() {
   const p = d ? t / d : 0
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
+  // No extra glass panel here: the waveform sits directly on the background, like the reference.
   return (
-    <div className="glass-strong flex flex-col gap-1 rounded-3xl px-4 pb-3 pt-4">
+    <div className="flex flex-col gap-1 px-1">
       {theme.player.waveform ? (
         <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
       ) : (
@@ -401,28 +402,29 @@ export function PlayerScreen() {
         )}
       </div>
 
-      <div className={cn('flex items-start gap-3', center && 'text-center')}>
+      {/* Fixed-height info block: long titles or album names are clamped, so controls never move. */}
+      <div className={cn('flex h-[92px] items-start gap-3 overflow-hidden', center && 'text-center')}>
         {center && <span className="size-11 shrink-0" aria-hidden />}
         <div className="min-w-0 flex-1">
           {theme.id === 'lime' && (
-            <span className="glass mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
+            <span className="glass mb-1 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
               NOW PLAYING
             </span>
           )}
-          <h1 className="line-clamp-2 text-balance text-2xl font-bold leading-tight tracking-tight text-bm-fg">
+          <h1 className="line-clamp-2 text-balance text-xl font-bold leading-tight tracking-tight text-bm-fg">
             {song.title}
           </h1>
           <div
             className={cn(
-              'mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bm-muted',
+              'mt-1 line-clamp-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-bm-muted',
               center && 'justify-center',
             )}
           >
-            <span>{song.artist}</span>
+            <span className="max-w-full truncate">{song.artist}</span>
             {albumName && (
               <>
                 <span aria-hidden>•</span>
-                <span>{albumName}</span>
+                <span className="max-w-full truncate">{albumName}</span>
               </>
             )}
             <span aria-hidden>•</span>
@@ -437,7 +439,7 @@ export function PlayerScreen() {
             </span>
           </div>
           {theme.id === 'teal' && (
-            <div className="mt-2 flex justify-center gap-1.5 text-[11px]">
+            <div className="mt-1.5 flex justify-center gap-1.5 text-[11px]">
               {song.genre && !/unknown/i.test(song.genre) && (
                 <span className="glass-strong rounded-full px-2.5 py-0.5 font-medium text-bm-primary">{song.genre}</span>
               )}
