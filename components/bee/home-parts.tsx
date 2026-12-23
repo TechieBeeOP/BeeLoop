@@ -5,7 +5,26 @@ import { greeting, todayLabel } from '@/lib/bee/format'
 import { pillLabel } from '@/lib/bee/themes'
 import { searchSongs, sortFilter, useBee } from '@/lib/bee/store'
 import type { PillKey, Song } from '@/lib/bee/types'
-import { Clock, Disc3, Folder, Globe, Headphones, Heart, LayoutGrid, Leaf, ListMusic, Music, Mic2, Search, Shuffle, SlidersHorizontal, TrendingUp, User, X, Home as HomeIcon } from 'lucide-react'
+import {
+  Clock,
+  Disc3,
+  Folder,
+  Globe,
+  Headphones,
+  Heart,
+  Home as HomeIcon,
+  LayoutGrid,
+  Leaf,
+  ListMusic,
+  Mic2,
+  Music,
+  Search,
+  Shuffle,
+  SlidersHorizontal,
+  TrendingUp,
+  User,
+  X,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { Avatar, BeeLogo, BellBtn, EmptyState, GlassBtn, SectionHeader, useTheme } from './primitives'
 import { SongList } from './song-row'
@@ -110,7 +129,11 @@ function TerracottaGreeting({ greet }: { greet: string }) {
         </h1>
         <p className="mt-0.5 text-xs text-bm-muted">Your favourite songs in one place.</p>
       </div>
-      <button type="button" onClick={() => go('favourites')} className="glass flex shrink-0 items-center gap-2 rounded-2xl px-3 py-1.5 text-left text-bm-primary shadow-lg shadow-bm-primary/20">
+      <button
+        type="button"
+        onClick={() => go('favourites')}
+        className="glass flex shrink-0 items-center gap-2 rounded-2xl px-3 py-1.5 text-left text-bm-primary shadow-md shadow-bm-primary/15"
+      >
         <Heart className="size-4 fill-current" />
         <span className="leading-tight">
           <span className="block text-sm font-bold">{favCount}</span>
@@ -153,7 +176,12 @@ export function SearchBar() {
           </button>
         )}
         {inner && (
-          <button type="button" aria-label="Sort and filter" onClick={() => openSheet({ type: 'sort-filter' })} className="flex size-8 items-center justify-center rounded-full bg-bm-filter text-bm-filter-fg shadow-md">
+          <button
+            type="button"
+            aria-label="Sort and filter"
+            onClick={() => openSheet({ type: 'sort-filter' })}
+            className="flex size-8 items-center justify-center rounded-full bg-bm-filter text-bm-filter-fg shadow-md ring-1 ring-white/55"
+          >
             <SlidersHorizontal className="size-4" />
           </button>
         )}
@@ -163,7 +191,10 @@ export function SearchBar() {
           type="button"
           aria-label="Sort and filter"
           onClick={() => openSheet({ type: 'sort-filter' })}
-          className={cn('glass flex size-10 shrink-0 items-center justify-center text-bm-fg', theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl')}
+          className={cn(
+            'glass flex size-10 shrink-0 items-center justify-center text-bm-fg',
+            theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl',
+          )}
         >
           <SlidersHorizontal className="size-4" />
         </button>
@@ -207,7 +238,7 @@ export function Pills() {
             onClick={() => setPill(p)}
             className={cn(
               'flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition',
-              active ? 'bg-bm-pill text-bm-pill-fg shadow-md' : 'glass text-bm-fg',
+              active ? 'bg-bm-pill text-bm-pill-fg shadow-md ring-1 ring-white/45' : 'glass text-bm-fg',
             )}
           >
             {active && !showIcons && <span className="size-1.5 rounded-full bg-current" />}
@@ -227,13 +258,25 @@ export function ActionRow() {
   const push = useBee((s) => s.push)
   return (
     <div className="grid grid-cols-[1fr_1.1fr_1.1fr] gap-2">
-      <button type="button" onClick={() => void shuffleAll()} className="glass-strong flex h-10 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-bm-cta/30">
+      <button
+        type="button"
+        onClick={() => void shuffleAll()}
+        className="flex h-10 items-center justify-center gap-1.5 rounded-full bg-bm-cta text-xs font-semibold text-bm-cta-fg shadow-lg shadow-bm-cta/25 ring-1 ring-white/55"
+      >
         <Shuffle className="size-4" /> Shuffle All
       </button>
-      <button type="button" onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })} className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
+      <button
+        type="button"
+        onClick={() => push({ name: 'list', kind: 'most-played', title: 'Most Played' })}
+        className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg"
+      >
         <TrendingUp className="size-4" /> Most Played
       </button>
-      <button type="button" onClick={() => push({ name: 'list', kind: 'recently-added', title: 'Recently Added' })} className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg">
+      <button
+        type="button"
+        onClick={() => push({ name: 'list', kind: 'recently-added', title: 'Recently Added' })}
+        className="glass flex h-10 items-center justify-center gap-1.5 rounded-full text-xs font-semibold text-bm-fg"
+      >
         <Clock className="size-4" /> Last Added
       </button>
     </div>
@@ -255,12 +298,26 @@ export function GroupList({ songs, by }: { songs: Song[]; by: 'artist' | 'album'
   const playList = useBee((s) => s.playList)
   const groups = groupSongs(songs, by)
   const Icon = by === 'artist' ? User : by === 'album' ? Disc3 : by === 'genre' ? Globe : Folder
-  if (!groups.length) return <EmptyState icon={<Icon className="size-5" />} title="Nothing here yet" body="Add songs to see them grouped here." />
+  if (!groups.length) {
+    return (
+      <EmptyState
+        icon={<Icon className="size-5" />}
+        title="Nothing here yet"
+        body="Add songs to see them grouped here."
+      />
+    )
+  }
   return (
     <div className="flex flex-col gap-2">
       {groups.map(([name, list]) => (
         <div key={name} className="glass flex items-center gap-3 rounded-2xl p-2">
-          <button type="button" onClick={() => push({ name: 'list', kind: 'group', title: name, ids: list.map((s) => s.id) })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <button
+            type="button"
+            onClick={() =>
+              push({ name: 'list', kind: 'group', title: name, ids: list.map((s) => s.id) })
+            }
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
             <div className="flex size-10 items-center justify-center rounded-xl bg-bm-badge text-bm-badge-fg">
               <Icon className="size-4" />
             </div>
@@ -271,7 +328,11 @@ export function GroupList({ songs, by }: { songs: Song[]; by: 'artist' | 'album'
               </p>
             </div>
           </button>
-          <button type="button" onClick={() => void playList(list.map((s) => s.id))} className="rounded-full bg-bm-primary px-3 py-1.5 text-[11px] font-semibold text-bm-primary-fg shadow-md">
+          <button
+            type="button"
+            onClick={() => void playList(list.map((s) => s.id))}
+            className="rounded-full bg-bm-primary px-3 py-1.5 text-[11px] font-semibold text-bm-primary-fg shadow-md ring-1 ring-white/45"
+          >
             Play
           </button>
         </div>
@@ -290,7 +351,10 @@ export function FilteredContent() {
   const counts = useBee((s) => s.playCounts)
   const playlists = useBee((s) => s.playlists)
 
-  const base = useMemo(() => sortFilter(searchSongs(songs, query), sort, filter, favs, counts), [songs, query, sort, filter, favs, counts])
+  const base = useMemo(
+    () => sortFilter(searchSongs(songs, query), sort, filter, favs, counts),
+    [songs, query, sort, filter, favs, counts],
+  )
 
   const p: PillKey = pill
   if (p === 'playlists') {
@@ -311,11 +375,21 @@ export function FilteredContent() {
     list = base.filter((s) => s.genre.toLowerCase() === g)
     title = p.slice(6)
   } else if (p === 'songs') title = query ? title : 'Songs'
-  const matchedPlaylists = query ? playlists.filter((pl) => pl.name.toLowerCase().includes(query.trim().toLowerCase())) : []
+  const matchedPlaylists = query
+    ? playlists.filter((pl) => pl.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : []
   return (
     <div className="flex flex-col gap-2">
       <SectionHeader title={`${title} · ${list.length}`} />
-      {list.length ? <SongList songs={list} /> : <EmptyState icon={<Search className="size-5" />} title="No songs found" body="Try another search, a different category, or add songs from your device." />}
+      {list.length ? (
+        <SongList songs={list} />
+      ) : (
+        <EmptyState
+          icon={<Search className="size-5" />}
+          title="No songs found"
+          body="Try another search, a different category, or add songs from your device."
+        />
+      )}
       {matchedPlaylists.length > 0 && (
         <>
           <SectionHeader title="Playlists" />
