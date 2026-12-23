@@ -1,0 +1,46 @@
+name: Build BeeLoop APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip BeeLoop source
+        run: |
+          unzip -o BeeMusicLiquid.zip -d extracted
+          if [ -f extracted/package.json ]; then
+            cp -a extracted/. .
+          else
+            dir=$(find extracted -maxdepth 2 -name package.json | head -1 | xargs dirname)
+            cp -a "$dir"/. .
+          fi
+          ls
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+      - name: Build BeeLoop web app
+        run: npx next build
+      - name: Add Android platform
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+      - name: Build BeeLoop APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Upload BeeLoop APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BeeLoop-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
