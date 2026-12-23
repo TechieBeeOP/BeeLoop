@@ -87,15 +87,15 @@ export function Transport({ big }: { big?: boolean }) {
   const pill = theme.id === 'terracotta'
 
   const ctrl = cn(
-    'glass flex items-center justify-center text-bm-fg',
-    square ? 'size-14 rounded-2xl sm:size-16' : pill ? 'h-12 w-16 rounded-full sm:h-14 sm:w-20' : 'size-14 rounded-full sm:size-16',
+    'glass flex shrink-0 items-center justify-center text-bm-fg',
+    square ? 'size-12 rounded-2xl sm:size-14' : pill ? 'h-11 w-14 rounded-full sm:h-12 sm:w-16' : 'size-12 rounded-full sm:size-14',
   )
   const main = cn(
-    'glow-play flex items-center justify-center bg-bm-play text-bm-play-fg',
-    square && theme.id === 'teal' ? 'size-16 rounded-2xl sm:size-20' : 'size-16 rounded-full sm:size-20',
+    'glow-play flex shrink-0 items-center justify-center bg-bm-play text-bm-play-fg',
+    square && theme.id === 'teal' ? 'size-16 rounded-2xl sm:size-[4.5rem]' : 'size-16 rounded-full sm:size-[4.5rem]',
   )
   const toggleCls = (on: boolean) =>
-    cn('glass relative flex size-10 items-center justify-center rounded-full sm:size-11', on ? 'text-bm-accent' : 'text-bm-fg')
+    cn('glass relative flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10', on ? 'text-bm-accent' : 'text-bm-fg')
 
   return (
     <div className="flex items-center justify-between px-1">
@@ -133,7 +133,7 @@ export function VolumeBar() {
   const volume = useBee((s) => s.volume)
   const setVolume = useBee((s) => s.setVolume)
   return (
-    <div className="glass flex items-center gap-3 rounded-full px-4 py-2.5 text-bm-fg">
+    <div className="glass flex items-center gap-3 rounded-full px-4 py-2 text-bm-fg">
       <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
         <Volume1 className="size-4" />
       </IconBtn>
@@ -155,13 +155,13 @@ function Seek() {
   const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
 
   return (
-    <div className="flex flex-col gap-1.5 px-1">
+    <div className="flex flex-col gap-1 px-1">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={56} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={44} />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
-      <div className="flex justify-between text-xs tabular-nums text-bm-muted">
+      <div className="flex justify-between text-[11px] tabular-nums text-bm-muted">
         <span>{fmtTime(t)}</span>
         <span>{right}</span>
       </div>
@@ -208,7 +208,7 @@ function ActionButtons() {
   }
 
   return (
-    <div className="grid grid-cols-4 gap-2.5">
+    <div className="grid grid-cols-4 gap-2">
       {theme.player.actions.map((a) => {
         const m = meta[a]
         const Icon = m.icon
@@ -218,14 +218,14 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass-strong flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-bm-fg',
+              'glass-strong flex min-h-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-2 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
-            <Icon className={cn('size-5', m.active && 'text-bm-accent')} />
-            <span className="text-xs font-medium">{m.label}</span>
+            <Icon className={cn('size-4', m.active && 'text-bm-accent')} />
+            <span className="text-[11px] font-medium leading-tight">{m.label}</span>
             {theme.player.actionStatus && (
-              <span className={cn('text-[11px]', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
+              <span className={cn('text-[10px] leading-tight', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
                 {m.status}
               </span>
             )}
@@ -251,7 +251,7 @@ function UpNextCard() {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'queue' })}
-      className="glass-strong flex items-center gap-3 rounded-2xl p-3 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-bm-fg">Up Next</p>
@@ -286,9 +286,9 @@ function LyricsCard({ pill }: { pill?: boolean }) {
       <button
         type="button"
         onClick={() => openOverlay({ name: 'lyrics' })}
-        className="glass-strong mx-auto flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold text-bm-fg"
+        className="glass-strong mx-auto flex h-9 items-center gap-2 rounded-full px-4 text-xs font-semibold text-bm-fg"
       >
-        <Music className="size-4" /> Lyrics <ChevronRight className="size-4 text-bm-accent" />
+        <Music className="size-3.5" /> Lyrics <ChevronRight className="size-3.5 text-bm-accent" />
       </button>
     )
   }
@@ -297,9 +297,9 @@ function LyricsCard({ pill }: { pill?: boolean }) {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'lyrics' })}
-      className="glass-strong flex items-center gap-3 rounded-2xl p-2.5 text-left"
+      className="glass-strong flex items-center gap-3 rounded-2xl p-2 text-left"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
+      <span className="flex size-9 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
         <AudioLines className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -337,7 +337,7 @@ export function PlayerScreen() {
 
   if (!song) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 text-center">
+      <div className="flex h-dvh flex-col items-center justify-center gap-3 text-center">
         <p className="text-sm text-bm-muted">Nothing is playing.</p>
         <button
           type="button"
@@ -357,19 +357,19 @@ export function PlayerScreen() {
 
   return (
     <div
-      className="flex min-h-dvh touch-pan-x flex-col justify-between gap-4 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
+      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between overflow-hidden px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-[max(0.6rem,env(safe-area-inset-top))]"
       {...screenSwipe}
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
-        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-11 text-bm-fg">
+      <div className="flex shrink-0 items-center justify-between">
+        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-10 text-bm-fg">
           <BackIcon className="size-4" />
         </IconBtn>
 
         <button
           type="button"
           onClick={() => openSheet({ type: 'output' })}
-          className="glass-strong flex flex-col items-center rounded-full px-4 py-1.5 text-xs font-medium text-bm-fg"
+          className="glass-strong flex flex-col items-center rounded-full px-3.5 py-1 text-xs font-medium text-bm-fg"
         >
           {theme.id === 'teal' && <span className="text-[9px] font-bold tracking-wider text-bm-primary">NOW PLAYING</span>}
           <span className="flex items-center gap-1.5">
@@ -379,29 +379,33 @@ export function PlayerScreen() {
           </span>
         </button>
 
-        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-11 text-bm-fg">
+        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-10 text-bm-fg">
           <MoreHorizontal className="size-4" />
         </IconBtn>
       </div>
 
-      {/* Album Art */}
-      <div className="flex flex-1 touch-pan-y items-center justify-center py-2" {...artSwipe}>
+      {/* Album Art (flex-shrinkable so bottom controls never clip) */}
+      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center py-1" {...artSwipe}>
         {cfg.art === 'circle' ? (
-          <div className="glass-ring w-[82%] max-w-[20rem] sm:max-w-[22rem]">
+          <div className="glass-ring aspect-square max-h-full w-[min(74vw,clamp(11.5rem,31dvh,19rem))]">
             <Cover
               song={song}
-              className={cn('aspect-square w-full bm-spin', !isPlaying && 'bm-paused')}
+              className={cn('h-full w-full bm-spin', !isPlaying && 'bm-paused')}
               rounded="rounded-full"
             />
           </div>
         ) : (
-          <Cover song={song} className="aspect-square w-[82%] max-w-[20rem] shadow-2xl sm:max-w-[22rem]" rounded="rounded-3xl" />
+          <Cover
+            song={song}
+            className="aspect-square max-h-full w-[min(74vw,clamp(11.5rem,31dvh,19rem))] shadow-2xl"
+            rounded="rounded-3xl"
+          />
         )}
       </div>
 
-      {/* Bottom Stack (Info + Controls + Extras) */}
-      <div className="flex flex-col gap-3.5">
-        <div className={cn('flex min-h-[76px] items-start gap-2', center && 'text-center')}>
+      {/* Bottom Stack */}
+      <div className="flex shrink-0 flex-col gap-2.5">
+        <div className={cn('flex items-start gap-2', center && 'text-center')}>
           {center && <span className="size-10 shrink-0" aria-hidden />}
           <div className="min-w-0 flex-1">
             {theme.id === 'lime' && (
@@ -409,12 +413,12 @@ export function PlayerScreen() {
                 NOW PLAYING
               </span>
             )}
-            <h1 className="line-clamp-2 text-balance text-xl font-bold leading-tight tracking-tight text-bm-fg">
+            <h1 className="line-clamp-1 text-balance text-lg font-bold leading-tight tracking-tight text-bm-fg">
               {song.title}
             </h1>
             <div
               className={cn(
-                'mt-1 line-clamp-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-bm-muted',
+                'mt-0.5 line-clamp-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug text-bm-muted',
                 center && 'justify-center',
               )}
             >
@@ -422,14 +426,14 @@ export function PlayerScreen() {
               {albumName && (
                 <>
                   <span aria-hidden>•</span>
-                  <span className="max-w-full truncate">{albumName}</span>
+                  <span className="max-w-[14rem] truncate">{albumName}</span>
                 </>
               )}
               <span aria-hidden>•</span>
               <span
                 className={cn(
                   theme.id === 'lime'
-                    ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold text-bm-fg'
+                    ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold leading-none text-bm-fg'
                     : 'font-medium',
                 )}
               >
