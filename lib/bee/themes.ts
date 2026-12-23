@@ -57,7 +57,14 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       subtitle: 'Curated hits, fresh albums and top charts.',
       art: '/art/featured-lime.png',
     },
-    player: { art: 'circle', actions: ['sleep', 'equalizer', 'lyrics', 'queue'], volume: 'below', extra: 'none', waveform: true, actionStatus: false },
+    player: {
+      art: 'circle',
+      actions: ['sleep', 'equalizer', 'lyrics', 'queue'],
+      volume: 'below',
+      extra: 'none',
+      waveform: true,
+      actionStatus: true,
+    },
   },
   terracotta: {
     id: 'terracotta',
@@ -81,7 +88,14 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       subtitle: 'Relaxing beats for your night',
       art: '/art/featured-terracotta.png',
     },
-    player: { art: 'circle', actions: ['sleep', 'equalizer', 'lyrics', 'share'], volume: 'above', extra: 'up-next', waveform: true, actionStatus: false },
+    player: {
+      art: 'circle',
+      actions: ['sleep', 'equalizer', 'lyrics', 'share'],
+      volume: 'above',
+      extra: 'up-next',
+      waveform: true,
+      actionStatus: false,
+    },
   },
   teal: {
     id: 'teal',
@@ -105,7 +119,14 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       subtitle: 'Chill Beats for Your Day',
       art: '/covers/golden-hour-vibes.png',
     },
-    player: { art: 'circle', actions: ['sleep', 'equalizer', 'share', 'queue'], volume: 'below', extra: 'lyrics-card', waveform: true, actionStatus: false },
+    player: {
+      art: 'circle',
+      actions: ['sleep', 'equalizer', 'share', 'queue'],
+      volume: 'below',
+      extra: 'lyrics-card',
+      waveform: true,
+      actionStatus: true,
+    },
   },
   navy: {
     id: 'navy',
@@ -129,7 +150,14 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       subtitle: 'BeeMusic Picks',
       art: '/art/featured-navy.png',
     },
-    player: { art: 'circle', actions: ['sleep', 'equalizer', 'share', 'queue'], volume: 'above', extra: 'lyrics-pill', waveform: true, actionStatus: true },
+    player: {
+      art: 'circle',
+      actions: ['sleep', 'equalizer', 'share', 'queue'],
+      volume: 'above',
+      extra: 'lyrics-pill',
+      waveform: true,
+      actionStatus: true,
+    },
   },
   minimal: {
     id: 'minimal',
@@ -153,7 +181,14 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       subtitle: '',
       art: '/covers/golden-hour-vibes.png',
     },
-    player: { art: 'square', actions: [], volume: 'below', extra: 'none', waveform: false, actionStatus: false },
+    player: {
+      art: 'square',
+      actions: [],
+      volume: 'below',
+      extra: 'none',
+      waveform: false,
+      actionStatus: false,
+    },
   },
 }
 
