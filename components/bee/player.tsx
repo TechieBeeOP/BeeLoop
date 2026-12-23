@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { registerPlugin } from '@capacitor/core'
+import { isNative } from '@/lib/bee/native'
 import { cn } from '@/lib/utils'
 import { fmtTime, parseLyrics } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
@@ -89,43 +91,43 @@ export function Transport({ big }: { big?: boolean }) {
   const ctrl = cn(
     'glass flex shrink-0 items-center justify-center text-bm-fg',
     square
-      ? 'size-[52px] rounded-[20px]'
+      ? 'size-[66px] rounded-[24px]'
       : pill
-        ? 'h-[52px] w-[62px] rounded-full'
-        : 'size-[52px] rounded-full',
+        ? 'h-[66px] w-[72px] rounded-full'
+        : 'size-[66px] rounded-full',
   )
   const main = cn(
     'glow-play flex shrink-0 items-center justify-center bg-bm-play text-bm-play-fg',
-    square && theme.id === 'teal' ? 'size-[68px] rounded-[22px]' : 'size-[68px] rounded-full',
+    square && theme.id === 'teal' ? 'size-[88px] rounded-[28px]' : 'size-[88px] rounded-full',
   )
   const toggleCls = (on: boolean) =>
     cn(
-      'glass relative flex size-10 shrink-0 items-center justify-center rounded-full',
+      'glass relative flex size-12 shrink-0 items-center justify-center rounded-full',
       on ? 'text-bm-accent' : 'text-bm-fg',
     )
 
   return (
-    <div className="flex items-center justify-between px-2">
+    <div className="flex items-center justify-between">
       <IconBtn
         label={shuffle ? 'Shuffle on' : 'Shuffle off'}
         aria-pressed={shuffle}
         onClick={toggleShuffle}
         className={toggleCls(shuffle)}
       >
-        <Shuffle className="size-[18px]" />
+        <Shuffle className="size-6" />
         {shuffle && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
 
       <IconBtn label="Previous" onClick={() => void prev()} className={ctrl}>
-        <SkipBack className="size-5 fill-current" />
+        <SkipBack className="size-7 fill-current" />
       </IconBtn>
 
       <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={() => void togglePlay()} className={main}>
-        {isPlaying ? <Pause className="size-7 fill-current" /> : <Play className="ml-0.5 size-7 fill-current" />}
+        {isPlaying ? <Pause className="size-9 fill-current" /> : <Play className="ml-0.5 size-9 fill-current" />}
       </IconBtn>
 
       <IconBtn label="Next" onClick={() => void next()} className={ctrl}>
-        <SkipForward className="size-5 fill-current" />
+        <SkipForward className="size-7 fill-current" />
       </IconBtn>
 
       <IconBtn
@@ -134,16 +136,44 @@ export function Transport({ big }: { big?: boolean }) {
         onClick={cycleRepeat}
         className={toggleCls(repeat !== 'off')}
       >
-        {repeat === 'one' ? <Repeat1 className="size-[18px]" /> : <Repeat className="size-[18px]" />}
+        {repeat === 'one' ? <Repeat1 className="size-6" /> : <Repeat className="size-6" />}
         {repeat !== 'off' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
       </IconBtn>
     </div>
   )
 }
 
+// Native Android plugin, added to the APK by the release workflow.
+const SystemVolume = registerPlugin<{
+  get: () => Promise<{ value: number }>
+  set: (options: { value: number }) => Promise<void>
+}>('BeeVolume')
+
 export function VolumeBar() {
-  const volume = useBee((s) => s.volume)
-  const setVolume = useBee((s) => s.setVolume)
+  const appVolume = useBee((s) => s.volume)
+  const setAppVolume = useBee((s) => s.setVolume)
+  const [systemVolume, setSystemVolume] = useState(0.5)
+  const native = isNative()
+
+  useEffect(() => {
+    if (!native) return
+    // Keep the app at full level so the phone volume is the only control.
+    setAppVolume(1)
+    const read = () => void SystemVolume.get().then((r) => setSystemVolume(r.value)).catch(() => {})
+    read()
+    // Picks up changes made with the hardware volume keys.
+    const timer = setInterval(read, 800)
+    return () => clearInterval(timer)
+  }, [native, setAppVolume])
+
+  const volume = native ? systemVolume : appVolume
+  const setVolume = (v: number) => {
+    if (!native) return setAppVolume(v)
+    const value = Math.max(0, Math.min(1, v))
+    setSystemVolume(value)
+    void SystemVolume.set({ value }).catch(() => {})
+  }
+
   return (
     <div className="glass flex items-center gap-2.5 rounded-full px-3 py-2 text-bm-fg">
       <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
@@ -369,7 +399,7 @@ export function PlayerScreen() {
 
   return (
     <div
-      className="flex h-dvh max-h-dvh w-full touch-pan-x flex-col justify-between gap-2 overflow-hidden px-1 pb-[max(0.95rem,env(safe-area-inset-bottom))] pt-[max(0.45rem,env(safe-area-inset-top))]"
+      className="fixed inset-0 mx-auto flex w-full max-w-md touch-pan-x flex-col justify-between gap-2 overflow-hidden px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
       {...screenSwipe}
     >
       {/* Top Bar */}
@@ -403,7 +433,7 @@ export function PlayerScreen() {
       </div>
 
       {/* Album Art */}
-      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center py-0.5" {...artSwipe}>
+      <div className="flex min-h-0 flex-1 touch-pan-y items-center justify-center pb-8" {...artSwipe}>
         {cfg.art === 'circle' ? (
           <div className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
