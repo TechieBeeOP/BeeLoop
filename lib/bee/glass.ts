@@ -1,0 +1,58 @@
+'use client'
+
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export interface GlassValues {
+  enabled: boolean
+  blur: number // px
+  tint: number // %
+  refraction: number // %
+  depth: number // %
+}
+
+export const GLASS_DEFAULTS: GlassValues = {
+  enabled: true,
+  blur: 1,
+  tint: 12,
+  refraction: 193,
+  depth: 122,
+}
+
+export function applyGlass(v: GlassValues) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.dataset.glass = v.enabled ? 'on' : 'off'
+  root.style.setProperty('--bm-blur', `${v.blur}px`)
+  root.style.setProperty('--bm-tint', `${v.tint}%`)
+  root.style.setProperty('--bm-refraction', String(v.refraction / 100))
+  root.style.setProperty('--bm-depth', String(v.depth / 100))
+}
+
+interface GlassStore extends GlassValues {
+  update: (p: Partial<GlassValues>) => void
+  reset: () => void
+}
+
+export const useGlass = create<GlassStore>()(
+  persist(
+    (set) => ({
+      ...GLASS_DEFAULTS,
+      update: (p) => set(p),
+      reset: () => set({ ...GLASS_DEFAULTS }),
+    }),
+    {
+      name: 'beemusic-glass-v1',
+      partialize: (s): GlassValues => ({
+        enabled: s.enabled,
+        blur: s.blur,
+        tint: s.tint,
+        refraction: s.refraction,
+        depth: s.depth,
+      }),
+    },
+  ),
+)
+
+useGlass.subscribe((s) => applyGlass(s))
+applyGlass(useGlass.getState())
