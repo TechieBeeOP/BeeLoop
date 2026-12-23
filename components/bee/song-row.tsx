@@ -36,8 +36,8 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
 
   if (theme.id === 'terracotta') {
     return (
-      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5">
-        <Cover song={song} className="size-9" rounded="rounded-lg" />
+      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1">
+        <Cover song={song} className="size-8" rounded="rounded-lg" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-bm-fg">{song.title}</p>
           <p className="truncate text-[11px] text-bm-muted">{song.artist}</p>
@@ -56,24 +56,24 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
     const badge = index % 2 === 0 ? 'bg-bm-primary text-bm-primary-fg' : 'bg-bm-alt text-bm-alt-fg'
     const progress = song.duration ? Math.min(1, position / song.duration) : 0
     return (
-      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-3 rounded-2xl p-2">
-        <Cover song={song} className="size-14" rounded="rounded-xl" />
+      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-2.5 rounded-2xl p-1.5">
+        <Cover song={song} className="size-12" rounded="rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-bm-fg">{song.title}</p>
           <p className="truncate text-xs text-bm-muted">{song.artist}</p>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-bm-muted">
+          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-bm-muted">
             <span className={cn('rounded-md px-1.5 py-px font-medium tabular-nums', badge)}>{fmtTime(song.duration)}</span>
             <span>• {lastPlayed ? relativeDay(lastPlayed) : song.genre}</span>
           </div>
           {progress > 0.01 && (
-            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-bm-wave-rest">
+            <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-bm-wave-rest">
               <div className="h-full rounded-full bg-bm-primary" style={{ width: `${progress * 100}%` }} />
             </div>
           )}
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-0.5">
           <PlayButton playing={isPlaying} onClick={play} filled={isCurrent} className={cn(!isCurrent && 'border border-bm-fg/60')} />
-          <IconBtn label="More options" onClick={menu} className="h-5 w-8 text-bm-muted">
+          <IconBtn label="More options" onClick={menu} className="h-4 w-8 text-bm-muted">
             <MoreHorizontal className="size-4" />
           </IconBtn>
         </div>
@@ -83,8 +83,8 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
 
   if (theme.id === 'navy') {
     return (
-      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-3 rounded-2xl p-2">
-        <Cover song={song} className="size-14" rounded="rounded-xl" />
+      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-2.5 rounded-2xl p-1.5">
+        <Cover song={song} className="size-12" rounded="rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-bm-fg">{song.title}</p>
           <p className="truncate text-xs text-bm-muted">
@@ -104,8 +104,8 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
 
   if (theme.id === 'minimal') {
     return (
-      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-3 rounded-2xl p-1.5 pr-3">
-        <Cover song={song} className="size-[72px]" rounded="rounded-xl" />
+      <div onClick={openPlayer} className="glass flex cursor-pointer items-center gap-2.5 rounded-2xl p-1 pr-2.5">
+        <Cover song={song} className="size-14" rounded="rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-bm-muted">{song.album}</p>
           <p className="line-clamp-2 text-sm font-semibold leading-snug text-bm-fg">{song.title}</p>
@@ -113,9 +113,9 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
             {song.artist} • {fmtTime(song.duration)}
           </p>
         </div>
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-0.5">
           <PlayButton playing={isPlaying} onClick={play} filled={isCurrent} />
-          <IconBtn label="More options" onClick={menu} className="h-5 w-8 text-bm-muted">
+          <IconBtn label="More options" onClick={menu} className="h-4 w-8 text-bm-muted">
             <MoreHorizontal className="size-4" />
           </IconBtn>
         </div>
@@ -124,8 +124,8 @@ export function SongRow({ song, context, index = 0, playlistId, lastPlayed }: Pr
   }
 
   return (
-    <div onClick={openPlayer} className="flex cursor-pointer items-center gap-3 border-b border-bm-line py-2 last:border-0">
-      <Cover song={song} className="glass size-14 p-0.5" rounded="rounded-2xl" />
+    <div onClick={openPlayer} className="flex cursor-pointer items-center gap-2.5 border-b border-bm-line py-1.5 last:border-0">
+      <Cover song={song} className="glass size-12 p-0.5" rounded="rounded-2xl" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-bm-fg">{song.title}</p>
         <p className="truncate text-xs text-bm-muted">{song.artist}</p>
@@ -148,7 +148,7 @@ export function SongList({ songs, context, playlistId, gap }: { songs: Song[]; c
   const theme = useTheme()
   const ctx = context ?? songs.map((s) => s.id)
   return (
-    <div className={cn('flex flex-col', gap ?? (theme.id === 'lime' ? 'gap-0' : theme.id === 'terracotta' ? 'gap-1.5' : 'gap-2'))}>
+    <div className={cn('flex flex-col', gap ?? (theme.id === 'lime' ? 'gap-0' : theme.id === 'terracotta' ? 'gap-1' : 'gap-1.5'))}>
       {songs.map((s, i) => (
         <SongRow key={s.id} song={s} context={ctx} index={i} playlistId={playlistId} />
       ))}
