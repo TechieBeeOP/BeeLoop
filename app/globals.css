@@ -912,3 +912,23 @@ html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
     radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) calc(65% * var(--bm-bg-strength, 1)), transparent) 0 20.25vw, transparent 24.75vw),
     var(--bm-bg);
 }
+
+/* ===== Album art shape per theme (only lime stays round and spins) ===== */
+html .glass-ring[data-shape='teal'] { border-radius: 34%; }
+html .glass-ring[data-shape='terracotta'] { border-radius: 50% 50% 28px 28px; }
+html .glass-ring[data-shape='navy'] { border-radius: 46% 28px 46% 28px; }
+html[data-glass='off'] .glass-ring:not([data-shape='lime'])::before,
+html[data-glass='off'] .glass-ring:not([data-shape='lime'])::after { content: none !important; }
+html[data-glass='off'] .glass-ring[data-shape='lime'] { contain: none; }
+
+/* ===== Lime mini player: light green ===== */
+html[data-glass='on'][data-theme='lime']:not([data-mode='dark']) .bm-mini-player.glass {
+  --bm-fg: #14170f;
+  --bm-primary: #5f7d00;
+  color: #14170f;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 50%), rgba(220, 244, 120, 0.82);
+}
+html[data-glass='on'][data-theme='lime']:not([data-mode='dark']) .bm-mini-player .glass {
+  background: #1c1f1b;
+  color: #c6f500;
+}
