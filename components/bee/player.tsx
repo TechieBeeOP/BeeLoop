@@ -334,6 +334,8 @@ export function PlayerScreen() {
   const next = useBee((s) => s.next)
   const prev = useBee((s) => s.prev)
   const cfg = theme.player
+  // per-theme artwork style (only these three themes change)
+  const artStyle = theme.id === 'terracotta' ? 'bleed' : theme.id === 'teal' ? 'frame' : theme.id === 'navy' ? 'polaroid' : null
 
   useEffect(() => {
     document.body.setAttribute('data-player-open', '')
@@ -413,7 +415,23 @@ export function PlayerScreen() {
 
       {/* Album Art */}
       <div ref={artRef} className="flex min-h-0 shrink items-center justify-center pb-3 pt-[5dvh]">
-        {cfg.art === 'circle' ? (
+        {artStyle === 'bleed' ? (
+          // Terracotta: warm photo that fades into the background behind the controls
+          <div className="relative aspect-[4/5] w-[min(86vw,22rem)] max-h-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(black_72%,transparent)]">
+            <Cover song={song} className="size-full shadow-2xl" rounded="rounded-[28px]" />
+          </div>
+        ) : artStyle === 'frame' ? (
+          // Teal: square artwork inside a glass frame with a teal edge
+          <div className="rounded-[34px] border-[3px] border-[#14b8a6]/80 bg-white/55 p-2.5 shadow-[0_18px_40px_-14px_rgba(20,184,166,0.55)] backdrop-blur-md w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
+            <Cover song={song} className="aspect-square w-full shadow-lg" rounded="rounded-[24px]" />
+          </div>
+        ) : artStyle === 'polaroid' ? (
+          // Navy: tilted photo print with a navy tape strip on top
+          <div className="relative w-[min(66vw,clamp(10rem,25dvh,15.5rem))] -rotate-6 bg-white p-2.5 pb-8 shadow-[0_18px_36px_-12px_rgba(31,42,107,0.45)]">
+            <span aria-hidden className="absolute -top-3 left-3 h-6 w-24 -rotate-12 rounded-sm bg-[#1f2a6b]/90" />
+            <Cover song={song} className="aspect-square w-full" rounded="rounded-none" />
+          </div>
+        ) : cfg.art === 'circle' ? (
           <div data-shape={theme.id} className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
               song={song}
