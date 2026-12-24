@@ -48,6 +48,9 @@ function useDrag(onChange: (ratio: number) => void, onCommit?: (ratio: number) =
   }
 }
 
+// Ten even waves across a 400 x 40 box
+const WAVE_PATH = `M0 20 Q10 6 20 20 ${Array.from({ length: 19 }, (_, i) => `T${(i + 2) * 20} 20`).join(' ')}`
+
 export function Waveform({
   seed,
   progress,
@@ -55,7 +58,9 @@ export function Waveform({
   bars = 56,
   height = 44,
   label,
+  variant = 'bars',
 }: {
+  variant?: 'bars' | 'wave' | 'thick' | 'dots'
   seed: string
   progress: number
   onSeek: (r: number) => void
@@ -87,7 +92,47 @@ export function Waveform({
       className="relative flex w-full cursor-pointer touch-none select-none items-center justify-between outline-none"
       style={{ height }}
     >
-      {heights.map((h, i) => {
+      {variant === 'wave' && (
+        // Teal: one smooth wavy line
+        <>
+          {[false, true].map((played) => (
+            <svg
+              key={String(played)}
+              viewBox="0 0 400 40"
+              preserveAspectRatio="none"
+              className="absolute inset-0 size-full"
+              style={{ clipPath: played ? `inset(0 ${(1 - p) * 100}% 0 0)` : undefined }}
+              aria-hidden
+            >
+              <path
+                d={WAVE_PATH}
+                fill="none"
+                stroke={played ? 'var(--bm-wave)' : 'var(--bm-wave-rest)'}
+                strokeWidth={4}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          ))}
+        </>
+      )}
+      {variant === 'thick' && (
+        // Terracotta: a thick flat track
+        <div className="h-3 w-full overflow-hidden rounded-full bg-bm-wave-rest">
+          <div className="h-full rounded-full bg-bm-wave" style={{ width: `${p * 100}%` }} />
+        </div>
+      )}
+      {variant === 'dots' &&
+        // Navy: a row of beads that grow with the song's shape
+        heights.filter((_, i) => i % 2 === 0).map((h, i, all) => (
+          <span
+            key={i}
+            className={cn('rounded-full', i / all.length < p ? 'bg-bm-wave' : 'bg-bm-wave-rest')}
+            style={{ width: 4 + h * 5, height: 4 + h * 5 }}
+          />
+        ))}
+      {variant === 'bars' &&
+        heights.map((h, i) => {
         const played = i / bars < p
         return (
           <span
