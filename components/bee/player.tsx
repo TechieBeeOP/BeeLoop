@@ -39,6 +39,7 @@ import { shareSong } from './share'
 import { AuroraPlayer } from './aurora'
 import { MinimalPlayer } from './minimal'
 import { useGesture } from './gesture'
+import { BeeOpPlayer } from './beeop-player'
 
 export function Transport({ big }: { big?: boolean }) {
   const theme = useTheme()
@@ -372,6 +373,8 @@ export function PlayerScreen() {
   if (theme.id === 'aurora') return <AuroraPlayer />
 
   if (theme.id === 'minimal') return <MinimalPlayer />
+
+  if (theme.id === 'beeop') return <BeeOpPlayer />
 
   const BackIcon = theme.id === 'terracotta' ? ChevronLeft : ChevronDown
   const center = theme.id !== 'lime' && theme.id !== 'minimal'
