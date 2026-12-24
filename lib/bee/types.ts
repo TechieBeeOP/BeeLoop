@@ -1,4 +1,4 @@
-export type ThemeId = 'lime' | 'terracotta' | 'teal' | 'navy' | 'minimal'
+export type ThemeId = 'lime' | 'terracotta' | 'teal' | 'navy' | 'minimal' | 'aurora'
 export type Mode = 'light' | 'dark'
 
 export interface Song {
