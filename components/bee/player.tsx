@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { registerPlugin } from '@capacitor/core'
 import { isNative } from '@/lib/bee/native'
 import { cn } from '@/lib/utils'
@@ -38,43 +38,7 @@ import { Bar, Waveform } from './seek'
 import { shareSong } from './share'
 import { AuroraPlayer } from './aurora'
 import { MinimalPlayer } from './minimal'
-
-type SwipeHandlers = {
-  onLeft?: () => void
-  onRight?: () => void
-  onDown?: () => void
-}
-
-function useSwipe({ onLeft, onRight, onDown }: SwipeHandlers, downMaxStartY = Infinity) {
-  const start = useRef<{ x: number; y: number } | null>(null)
-
-  return {
-    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
-      start.current = { x: e.clientX, y: e.clientY }
-    },
-    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
-      const s = start.current
-      start.current = null
-      if (!s) return
-
-      const dx = e.clientX - s.x
-      const dy = e.clientY - s.y
-
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        if (dx < 0) onLeft?.()
-        else onRight?.()
-        return
-      }
-
-      if (dy > 90 && dy > Math.abs(dx) * 1.5 && s.y <= downMaxStartY) {
-        onDown?.()
-      }
-    },
-    onPointerCancel: () => {
-      start.current = null
-    },
-  }
-}
+import { useGesture } from './gesture'
 
 export function Transport({ big }: { big?: boolean }) {
   const theme = useTheme()
@@ -365,6 +329,7 @@ export function PlayerScreen() {
   const toggleFavourite = useBee((s) => s.toggleFavourite)
   const closeOverlay = useBee((s) => s.closeOverlay)
   const openSheet = useBee((s) => s.openSheet)
+  const openOverlay = useBee((s) => s.openOverlay)
   const showToast = useBee((s) => s.showToast)
   const next = useBee((s) => s.next)
   const prev = useBee((s) => s.prev)
@@ -375,11 +340,17 @@ export function PlayerScreen() {
     return () => document.body.removeAttribute('data-player-open')
   }, [])
 
-  const screenSwipe = useSwipe({ onDown: closeOverlay }, 220)
-  const artSwipe = useSwipe({
-    onLeft: () => void next(),
-    onRight: () => void prev(),
-  })
+  // swipe on the album art: left/right = prev/next, down = back to menu, up = queue
+  const artRef = useRef<HTMLDivElement>(null)
+  const gesture = useGesture(
+    {
+      onLeft: () => void next(),
+      onRight: () => void prev(),
+      onDown: closeOverlay,
+      onUp: () => openOverlay({ name: 'queue' }),
+    },
+    artRef,
+  )
 
   if (!song) {
     return (
@@ -407,8 +378,8 @@ export function PlayerScreen() {
 
   return (
     <div
-      className="fixed inset-0 mx-auto flex w-full max-w-md touch-pan-x flex-col justify-between gap-2 overflow-hidden px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
-      {...screenSwipe}
+      className="fixed inset-0 mx-auto flex w-full max-w-md touch-none flex-col justify-between gap-2 overflow-hidden px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
+      {...gesture}
     >
       {/* Top Bar */}
       <div className="flex shrink-0 items-center justify-between">
@@ -441,7 +412,7 @@ export function PlayerScreen() {
       </div>
 
       {/* Album Art */}
-      <div className="flex min-h-0 shrink touch-pan-y items-center justify-center pb-3 pt-[5dvh]" {...artSwipe}>
+      <div ref={artRef} className="flex min-h-0 shrink items-center justify-center pb-3 pt-[5dvh]">
         {cfg.art === 'circle' ? (
           <div data-shape={theme.id} className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
