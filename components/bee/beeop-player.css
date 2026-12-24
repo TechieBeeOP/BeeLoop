@@ -92,3 +92,100 @@ html[data-mode='dark'] .bo-player .bo-bg {
     radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 74%),
     linear-gradient(180deg, #0b1020 0%, #05070f 100%);
 }
+
+/* ============================================================
+   LIQUID LAYER: every player control (bubbles, play ball, bars)
+   - sheen: a soft light band slides over the glass
+   - jelly press: squash on touch, spring back with overshoot
+   - flow: the play ball's artwork colours move like liquid
+   - glow: the bar thumbs breathe, the fill has a moving shine
+   ============================================================ */
+
+/* shared base: each control is a positioned, clipped glass surface */
+.bo-player .bo-bubble,
+.bo-player .bo-play {
+  position: relative;
+  overflow: hidden;
+  transition: transform 380ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+.bo-player .bo-bubble > *,
+.bo-player .bo-play > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* sheen band that drifts across each control */
+.bo-player .bo-bubble::after,
+.bo-player .bo-play::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.8) 50%, transparent 62%);
+  transform: translateX(-60%) rotate(12deg);
+  animation: bo-sheen 5.2s ease-in-out infinite;
+}
+.bo-player .bo-bubble:nth-child(2n)::after { animation-duration: 6.4s; animation-delay: -2.1s; }
+.bo-player .bo-bubble:nth-child(3n)::after { animation-duration: 4.6s; animation-delay: -1.3s; }
+
+@keyframes bo-sheen {
+  0%   { transform: translateX(-70%) rotate(12deg); opacity: 0; }
+  12%  { opacity: 1; }
+  45%  { transform: translateX(70%) rotate(12deg); opacity: 1; }
+  60%, 100% { transform: translateX(70%) rotate(12deg); opacity: 0; }
+}
+
+/* jelly press: squash, then spring back */
+.bo-player .bo-bubble:active,
+.bo-player .bo-play:active {
+  transform: scale(0.88, 0.92);
+  transition-duration: 120ms;
+}
+.bo-player .bo-bubble:active { box-shadow: inset 0 6px 12px rgba(15,29,61,0.12), 0 6px 14px -10px rgba(15,29,61,0.4); }
+
+/* play ball: artwork colours flow inside, like liquid */
+.bo-player .bo-play {
+  background-image:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95) 0 9%, transparent 24%),
+    linear-gradient(120deg, var(--bo-a) 0%, var(--bo-b) 35%, var(--bo-c) 60%, var(--bo-a) 100%);
+  background-size: 100% 100%, 220% 220%;
+  background-position: 0 0, 0% 50%;
+  animation: bo-flow 7s ease-in-out infinite alternate;
+}
+@keyframes bo-flow {
+  0%   { background-position: 0 0, 0% 30%; }
+  50%  { background-position: 0 0, 100% 70%; }
+  100% { background-position: 0 0, 40% 0%; }
+}
+
+/* bars: moving shine on the fill, thumb breathes, bar thickens under the finger */
+.bo-player .bo-fill { position: relative; overflow: hidden; }
+.bo-player .bo-fill::after {
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+  animation: bo-shine 2.8s linear infinite;
+}
+@keyframes bo-shine {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(340%); }
+}
+.bo-player .bo-track { transition: transform 220ms cubic-bezier(0.34, 1.7, 0.5, 1); }
+.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.22); }
+
+.bo-player .bo-thumb { transition: box-shadow 200ms ease; }
+.bo-player .bo-bar:active .bo-thumb { box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--bo-a) 90%, transparent), inset 0 -4px 8px rgba(0,0,0,0.12); }
+
+/* respect the phone's "Reduce motion" setting: keep the glass, drop the motion */
+@media (prefers-reduced-motion: reduce) {
+  .bo-player .bo-bubble::after,
+  .bo-player .bo-play::after,
+  .bo-player .bo-play,
+  .bo-player .bo-fill::after,
+  .bo-player .bo-bubble,
+  .bo-player .bo-play,
+  .bo-player .bo-track,
+  .bo-player .bo-thumb { transition: none !important; }
+}
