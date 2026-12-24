@@ -57,7 +57,7 @@ export function Transport({ big }: { big?: boolean }) {
   const ctrl = cn(
     'glass flex shrink-0 items-center justify-center text-bm-fg',
     square
-      ? 'size-[66px] rounded-[24px]'
+      ? 'size-[66px] rounded-full'
       : pill
         ? 'h-[66px] w-[72px] rounded-full'
         : 'size-[66px] rounded-full',
@@ -261,7 +261,7 @@ function UpNextCard() {
     <button
       type="button"
       onClick={() => openOverlay({ name: 'queue' })}
-      className="glass-strong flex items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left"
+      className="glass-strong mx-auto flex w-[70%] items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left"
     >
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-bm-fg">Up Next</p>
@@ -417,13 +417,17 @@ export function PlayerScreen() {
       <div ref={artRef} className="flex min-h-0 shrink items-center justify-center pb-3 pt-[5dvh]">
         {artStyle === 'bleed' ? (
           // Terracotta: warm photo that fades into the background behind the controls
-          <div className="relative aspect-[4/5] w-[min(86vw,22rem)] max-h-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(black_72%,transparent)]">
+          <div className="relative h-[min(52dvh,30rem)] w-[min(94vw,26rem)] max-h-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(black_55%,transparent)]">
             <Cover song={song} className="size-full shadow-2xl" rounded="rounded-[28px]" />
           </div>
         ) : artStyle === 'frame' ? (
           // Teal: square artwork inside a glass frame with a teal edge
-          <div className="rounded-[34px] border-[3px] border-[#14b8a6]/80 bg-white/55 p-2.5 shadow-[0_18px_40px_-14px_rgba(20,184,166,0.55)] backdrop-blur-md w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
-            <Cover song={song} className="aspect-square w-full shadow-lg" rounded="rounded-[24px]" />
+          <div className="relative w-[min(86vw,clamp(14rem,36dvh,23rem))]">
+            {/* green glass glow around the artwork */}
+            <div aria-hidden className="pointer-events-none absolute -inset-[14%] rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.55),rgba(45,212,191,0.12)_55%,transparent_72%)] blur-xl" />
+            <div className="relative rounded-[36px] border-[3px] border-[#14b8a6]/80 bg-white/45 p-2.5 shadow-[0_18px_40px_-14px_rgba(20,184,166,0.55)] backdrop-blur-md">
+              <Cover song={song} className="aspect-square w-full shadow-lg" rounded="rounded-[26px]" />
+            </div>
           </div>
         ) : artStyle === 'polaroid' ? (
           // Navy: tilted photo print with a navy tape strip on top
@@ -449,7 +453,13 @@ export function PlayerScreen() {
       </div>
 
       {/* Bottom Stack */}
-      <div className="flex flex-1 shrink-0 flex-col justify-between gap-3">
+      <div
+        className={cn(
+          'flex flex-1 shrink-0 flex-col justify-between gap-3',
+          theme.id === 'terracotta' &&
+            'rounded-t-[36px] border border-white/70 bg-white/40 px-4 pb-2 pt-4 shadow-[0_-10px_40px_-18px_rgba(120,50,30,0.35)] backdrop-blur-xl',
+        )}
+      >
         <div
           className={cn(
             'grid items-center gap-2',
