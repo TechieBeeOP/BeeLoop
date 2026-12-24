@@ -199,7 +199,9 @@ function Seek() {
   return (
     <div className="flex flex-col gap-1.5">
       {theme.player.waveform ? (
-        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={40} />
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={40}
+          variant={theme.id === 'teal' ? 'wave' : theme.id === 'terracotta' ? 'thick' : theme.id === 'navy' ? 'dots' : 'bars'}
+        />
       ) : (
         <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
       )}
@@ -260,11 +262,11 @@ function ActionButtons() {
             type="button"
             onClick={m.on}
             className={cn(
-              'glass-strong flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-1.5 py-1.5 text-bm-fg',
+              'glass-strong flex min-h-[74px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-1.5 py-1.5 text-bm-fg',
               m.active && 'ring-1 ring-bm-accent',
             )}
           >
-            <Icon className={cn('size-5', m.active && 'text-bm-accent')} />
+            <Icon className={cn('size-7', m.active && 'text-bm-accent')} strokeWidth={2.5} />
             <span className="mt-0.5 text-xs font-medium leading-tight">{m.label}</span>
             {theme.player.actionStatus && (
               <span className={cn('text-[11px] leading-tight', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
@@ -435,11 +437,11 @@ export function PlayerScreen() {
       {/* Album Art */}
       <div className="flex min-h-0 shrink touch-pan-y items-center justify-center pb-3 pt-[5dvh]" {...artSwipe}>
         {cfg.art === 'circle' ? (
-          <div className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
+          <div data-shape={theme.id} className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
             <Cover
               song={song}
-              className={cn('h-full w-full bm-spin', !isPlaying && 'bm-paused')}
-              rounded="rounded-full"
+              className={cn('h-full w-full', theme.id === 'lime' && 'bm-spin', !isPlaying && 'bm-paused')}
+              rounded="rounded-[inherit]"
             />
           </div>
         ) : (
@@ -460,7 +462,7 @@ export function PlayerScreen() {
           )}
         >
           {center && <span className="size-[46px] shrink-0" aria-hidden />}
-          <div className="min-w-0">
+          <div className={cn('min-w-0', !center && 'flex-1')}>
             {theme.id === 'lime' && (
               <span className="glass mb-0.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
                 NOW PLAYING
