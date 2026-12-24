@@ -4,6 +4,7 @@ import { fmtTotal } from '@/lib/bee/format'
 import { sortFilter, uniqueHistory, useBee } from '@/lib/bee/store'
 import { ChevronDown, Headphones, Play } from 'lucide-react'
 import { useMemo } from 'react'
+import { AuroraHome } from './aurora'
 import { ActionRow, FilteredContent, HomeHeader, Pills, SearchBar } from './home-parts'
 import { PlaylistGrid, SmartPlaylists } from './playlist-cards'
 import { EmptyState, SectionHeader, useTheme } from './primitives'
@@ -219,6 +220,7 @@ export function HomeScreen() {
   const pill = useBee((s) => s.pill)
   const query = useBee((s) => s.query)
   const showSections = pill === 'all' && !query.trim()
+  if (theme.id === 'aurora') return <AuroraHome />
   return (
     <div className="flex flex-col gap-3">
       <HomeHeader />
