@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core'
 import type { Song } from './types'
 import { useBee, useClock } from './store'
+import { artworkDataUrl } from './artwork'
+import { readLyricsFromFile } from './metadata'
 
 export const isNative = () => Capacitor.isNativePlatform()
 
@@ -77,7 +79,12 @@ async function initMediaSession() {
     if (key === lastKey) return
     lastKey = key
     if (song) {
-      void MediaSession.setMetadata({ title: song.title, artist: song.artist, album: song.album }).catch(() => {})
+      const meta = { title: song.title, artist: song.artist, album: song.album }
+      void MediaSession.setMetadata(meta).catch(() => {})
+      void artworkDataUrl(song.id, s.covers[song.id] ?? song.cover).then((src) => {
+        if (!src || useBee.getState().currentId !== song.id) return
+        void MediaSession.setMetadata({ ...meta, artwork: [{ src, sizes: '512x512', type: 'image/jpeg' }] } as never).catch(() => {})
+      })
     }
     void MediaSession.setPlaybackState({ playbackState: song ? (s.isPlaying ? 'playing' : 'paused') : 'none' }).catch(() => {})
   }
@@ -85,9 +92,30 @@ async function initMediaSession() {
   sync()
 }
 
+// Device songs are not tag-scanned by MediaStore, so read their embedded lyrics once, on first play.
+const deviceLyricsTried = new Set<string>()
+async function ensureDeviceLyrics(id: string) {
+  const song = useBee.getState().songs.find((x) => x.id === id)
+  if (!song?.deviceUri || deviceLyricsTried.has(id) || useBee.getState().lyrics[id]) return
+  deviceLyricsTried.add(id)
+  try {
+    const res = await fetch(Capacitor.convertFileSrc(song.deviceUri))
+    if (!res.ok) return
+    const blob = await res.blob()
+    const file = new File([blob], song.fileName ?? 'track', { type: blob.type })
+    const lyrics = await readLyricsFromFile(file)
+    if (lyrics) useBee.setState((st) => ({ lyrics: { ...st.lyrics, [id]: lyrics } }))
+  } catch {
+    // no embedded lyrics or file not readable
+  }
+}
+
 export function initNative() {
   if (started || !isNative()) return
   started = true
+  useBee.subscribe((s, prev) => {
+    if (s.currentId && s.currentId !== prev.currentId) void ensureDeviceLyrics(s.currentId)
+  })
   void initBackButton().catch(() => {})
   void initMediaSession().catch(() => {})
   void scanDeviceMusic(false)
