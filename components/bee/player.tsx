@@ -36,6 +36,8 @@ import {
 import { Cover, IconBtn, useTheme } from './primitives'
 import { Bar, Waveform } from './seek'
 import { shareSong } from './share'
+import { AuroraPlayer } from './aurora'
+import { MinimalPlayer } from './minimal'
 
 type SwipeHandlers = {
   onLeft?: () => void
@@ -393,6 +395,10 @@ export function PlayerScreen() {
       </div>
     )
   }
+
+  if (theme.id === 'aurora') return <AuroraPlayer />
+
+  if (theme.id === 'minimal') return <MinimalPlayer />
 
   const BackIcon = theme.id === 'terracotta' ? ChevronLeft : ChevronDown
   const center = theme.id !== 'lime' && theme.id !== 'minimal'
