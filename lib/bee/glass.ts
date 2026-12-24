@@ -9,6 +9,7 @@ export interface GlassValues {
   tint: number // %
   refraction: number // %
   depth: number // %
+  background: number // %, strength of the shapes behind the app
 }
 
 export const GLASS_DEFAULTS: GlassValues = {
@@ -17,6 +18,7 @@ export const GLASS_DEFAULTS: GlassValues = {
   tint: 12,
   refraction: 193,
   depth: 122,
+  background: 100,
 }
 
 export function applyGlass(v: GlassValues) {
@@ -27,6 +29,7 @@ export function applyGlass(v: GlassValues) {
   root.style.setProperty('--bm-tint', `${v.tint}%`)
   root.style.setProperty('--bm-refraction', String(v.refraction / 100))
   root.style.setProperty('--bm-depth', String(v.depth / 100))
+  root.style.setProperty('--bm-bg-strength', String(v.background / 100))
 }
 
 interface GlassStore extends GlassValues {
@@ -49,6 +52,7 @@ export const useGlass = create<GlassStore>()(
         tint: s.tint,
         refraction: s.refraction,
         depth: s.depth,
+        background: s.background,
       }),
     },
   ),
