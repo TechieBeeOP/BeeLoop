@@ -131,6 +131,16 @@ jobs:
               }
           }
           EOF
+      - name: Use Maven mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+              buildscript { repositories { maven { url mirror } } }
+              repositories { maven { url mirror } }
+          }
+          EOF
       - name: Set version
         env:
           RUN_NUMBER: ${{ github.run_number }}
