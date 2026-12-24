@@ -101,14 +101,17 @@ export function BeeOpHome() {
             key={song.id}
             type="button"
             onClick={() => void playList([song.id, ...sorted.filter((x) => x.id !== song.id).map((x) => x.id)])}
-            className="bo-card text-left"
+            className="bo-card"
           >
-            <Cover song={song} className="w-full" rounded="rounded-[22px]" />
+            <span className="absolute inset-0"><Cover song={song} className="size-full" rounded="rounded-none" /></span>
+            <span className="bo-card-shade" aria-hidden />
+            <span className="bo-card-text">
+              <span className="block truncate text-[14px] font-semibold text-white">{song.title}</span>
+              <span className="block truncate text-[12px] text-white/85">{song.artist}</span>
+            </span>
             <span className="bo-play-dot" aria-hidden>
               <Play className="ml-0.5 size-4 fill-current" />
             </span>
-            <span className="mt-2 block w-full truncate text-[14px] font-semibold text-bm-fg">{song.title}</span>
-            <span className="block w-full truncate text-[12px] text-bm-muted">{song.artist}</span>
           </button>
         ))}
       </div>
