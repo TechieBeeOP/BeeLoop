@@ -90,6 +90,7 @@ function GlassScreen({ onBack }: { onBack: () => void }) {
       <h2 className="px-1 text-sm font-semibold text-bm-primary">Widgets</h2>
       <SliderRow title="Blur" value={v.blur} min={0} max={24} unit="px" def={GLASS_DEFAULTS.blur} onChange={(n) => update({ blur: n })} />
       <SliderRow title="Tint" value={v.tint} min={0} max={60} unit="%" def={GLASS_DEFAULTS.tint} onChange={(n) => update({ tint: n })} />
+      <SliderRow title="Background" value={v.background} min={0} max={100} unit="%" def={GLASS_DEFAULTS.background} onChange={(n) => update({ background: n })} />
 
       <h2 className="px-1 text-sm font-semibold text-bm-primary">Advanced</h2>
       <SliderRow title="Refraction" value={v.refraction} min={0} max={300} unit="%" def={GLASS_DEFAULTS.refraction} onChange={(n) => update({ refraction: n })} />
