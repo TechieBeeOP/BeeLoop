@@ -1067,8 +1067,8 @@ html[data-theme='beeop'] {
   --bm-mini-btn-fg: #0f1d3d;
   --bm-nav-active: rgba(79, 140, 255, 0.14);
   --bm-nav-active-fg: #2f6fe0;
-  --bm-badge: #4f8cff;
-  --bm-badge-fg: #ffffff;
+  --bm-badge: rgba(79, 140, 255, 0.14);
+  --bm-badge-fg: #0f1d3d;
 }
 html[data-theme='beeop'][data-mode='dark'] {
   --bm-bg: #0b1020;
@@ -1180,3 +1180,15 @@ html[data-mode='dark'] .bo-frame {
 
 /* seek and volume fills follow the artwork colour (Bar uses --bm-primary) */
 .bo-player [role='slider'] { --bm-primary: var(--bo-a); }
+
+/* BeeOP light: mini player stays a light glass pill with dark text (overrides the coloured-glass rule above) */
+html[data-theme='beeop']:not([data-mode='dark']):not([data-glass='off']) .bm-mini-player.glass {
+  --bm-fg: #0f1d3d;
+  color: #0f1d3d;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.6));
+  border-color: rgba(255, 255, 255, 0.95);
+}
+html[data-theme='beeop']:not([data-mode='dark']):not([data-glass='off']) .bm-mini-player .glass {
+  background: #4f8cff;
+  color: #ffffff;
+}
