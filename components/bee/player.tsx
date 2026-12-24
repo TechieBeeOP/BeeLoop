@@ -403,7 +403,7 @@ export function PlayerScreen() {
   const BackIcon = theme.id === 'terracotta' ? ChevronLeft : ChevronDown
   const center = theme.id !== 'lime' && theme.id !== 'minimal'
   const albumName = song.album && !/unknown/i.test(song.album) ? song.album : null
-  const badge = song.isSample ? 'SAMPLE' : theme.id === 'minimal' ? 'MUSIC' : 'DOWNLOAD'
+  const genre = song.genre && !/unknown/i.test(song.genre) ? song.genre : null
 
   return (
     <div
@@ -479,7 +479,7 @@ export function PlayerScreen() {
             </h1>
             <div
               className={cn(
-                'mt-0.5 line-clamp-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-snug text-bm-muted',
+                'mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-snug text-bm-muted',
                 center && 'justify-center',
               )}
             >
@@ -490,27 +490,15 @@ export function PlayerScreen() {
                   <span className="max-w-[12rem] truncate">{albumName}</span>
                 </>
               )}
-              <span aria-hidden>•</span>
-              <span
-                className={cn(
-                  theme.id === 'lime'
-                    ? 'glass rounded-full px-2 py-0.5 text-[10px] font-semibold leading-none text-bm-fg'
-                    : 'font-medium',
-                )}
-              >
-                {badge}
-              </span>
-            </div>
-            {theme.id === 'teal' && (
-              <div className="mt-0.5 flex justify-center gap-1.5 text-[10px]">
-                {song.genre && !/unknown/i.test(song.genre) && (
-                  <span className="glass-strong rounded-full px-2 py-0.5 font-medium text-bm-primary">
-                    {song.genre}
+              {genre && (
+                <>
+                  <span aria-hidden>•</span>
+                  <span className="glass-strong rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-snug text-bm-primary">
+                    {genre}
                   </span>
-                )}
-                <span className="glass rounded-full px-2 py-0.5 text-bm-fg">{fmtTime(song.duration)}</span>
-              </div>
-            )}
+                </>
+              )}
+            </div>
           </div>
 
           {theme.id === 'minimal' ? (
