@@ -417,7 +417,7 @@ export function PlayerScreen() {
       <div ref={artRef} className="flex min-h-0 shrink items-center justify-center pb-3 pt-[5dvh]">
         {artStyle === 'bleed' ? (
           // Terracotta: warm photo that fades into the background behind the controls
-          <div className="relative h-[min(52dvh,30rem)] w-[min(94vw,26rem)] max-h-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(black_55%,transparent)]">
+          <div className="relative aspect-[4/5] w-[min(86vw,22rem)] max-h-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(black_72%,transparent)]">
             <Cover song={song} className="size-full shadow-2xl" rounded="rounded-[28px]" />
           </div>
         ) : artStyle === 'frame' ? (
@@ -457,7 +457,7 @@ export function PlayerScreen() {
         className={cn(
           'flex flex-1 shrink-0 flex-col justify-between gap-3',
           theme.id === 'terracotta' &&
-            'rounded-t-[36px] border border-white/70 bg-white/40 px-4 pb-2 pt-4 shadow-[0_-10px_40px_-18px_rgba(120,50,30,0.35)] backdrop-blur-xl',
+            'rounded-[36px] border border-white/75 bg-gradient-to-b from-white/55 via-white/30 to-white/15 px-4 pb-4 pt-4 ring-1 ring-inset ring-white/50 shadow-[0_18px_44px_-18px_rgba(120,50,30,0.4),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[3px] saturate-150',
         )}
       >
         <div
