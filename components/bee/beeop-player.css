@@ -74,3 +74,21 @@
 
 /* Up/down/left/right gesture area stays invisible */
 .bo-player .bo-volume-icon { color: #0f1d3d; }
+
+/* Full-screen artwork glow: stronger, larger colour fields behind the whole player */
+.bo-player .bo-bg {
+  background:
+    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 92%, transparent) 0%, transparent 72%),
+    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 88%, transparent) 0%, transparent 72%),
+    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 90%, transparent) 0%, transparent 74%),
+    radial-gradient(55% 45% at 55% 50%, color-mix(in srgb, var(--bo-a) 45%, transparent) 0%, transparent 80%),
+    linear-gradient(180deg, #f1f6ff 0%, #fffaf2 100%);
+  filter: saturate(155%);
+}
+html[data-mode='dark'] .bo-player .bo-bg {
+  background:
+    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 72%),
+    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 60%, transparent) 0%, transparent 72%),
+    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 74%),
+    linear-gradient(180deg, #0b1020 0%, #05070f 100%);
+}
