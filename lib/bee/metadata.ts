@@ -248,12 +248,125 @@ function readDuration(file: File): Promise<number> {
   })
 }
 
+const utf8 = (b: Uint8Array) => new TextDecoder('utf-8').decode(b).replace(NUL, '').replace(BOM, '').trim()
+
+// MP4 / M4A (iTunes-style ©lyr atom inside moov/udta/meta/ilst)
+function findMp4Lyrics(b: Uint8Array): string | undefined {
+  const CONTAINERS = new Set(['moov', 'udta', 'meta', 'ilst', '\u00a9lyr'])
+  let found: string | undefined
+  // freeform tag: ---- [mean][name][data] (Mp3tag, Music Tag Editor, etc.)
+  const freeform = (start: number, end: number) => {
+    let o = start
+    let name = ''
+    let value = ''
+    while (o + 8 <= end) {
+      const size = u32(b, o)
+      if (size < 8 || o + size > end) break
+      const type = ascii(b, o + 4, 4)
+      const body = o + 8
+      if (type === 'name') name = utf8(b.subarray(body + 4, o + size))
+      else if (type === 'data') value = utf8(b.subarray(body + 8, o + size))
+      o += size
+    }
+    if (/^(LYRICS|UNSYNCEDLYRICS)$/i.test(name) && value) found = value
+  }
+  const walk = (start: number, end: number, parent: string) => {
+    let o = start
+    while (o + 8 <= end && !found) {
+      let size = u32(b, o)
+      const type = ascii(b, o + 4, 4)
+      let hdr = 8
+      if (size === 1) {
+        if (o + 16 > end) break
+        size = u32(b, o + 8) * 0x100000000 + u32(b, o + 12)
+        hdr = 16
+      } else if (size === 0) {
+        size = end - o
+      }
+      if (size < hdr || o + size > end) break
+      const bodyStart = o + hdr
+      const bodyEnd = o + size
+      if (type === '----') {
+        freeform(bodyStart, bodyEnd)
+      } else if (type === 'data' && parent === '\u00a9lyr') {
+        // data atom: 4 bytes type indicator + 4 bytes locale, then the text
+        const text = utf8(b.subarray(bodyStart + 8, bodyEnd))
+        if (text) found = text
+      } else if (type === 'meta') {
+        // meta is a "full box" in MP4 (4 bytes version/flags) but not always
+        walk(bodyStart + 4, bodyEnd, type)
+        if (!found) walk(bodyStart, bodyEnd, type)
+      } else if (CONTAINERS.has(type)) {
+        walk(bodyStart, bodyEnd, type)
+      }
+      o = bodyEnd
+    }
+  }
+  walk(0, b.length, '')
+  return found
+}
+
+// FLAC Vorbis comment block (LYRICS= / UNSYNCEDLYRICS=)
+function findFlacLyrics(b: Uint8Array): string | undefined {
+  let o = 4
+  while (o + 4 <= b.length) {
+    const last = (b[o] & 0x80) !== 0
+    const type = b[o] & 0x7f
+    const len = (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]
+    const body = o + 4
+    if (type === 4) {
+      const dv = new DataView(b.buffer, b.byteOffset + body, Math.min(len, b.length - body))
+      let p = 0
+      const vendorLen = dv.getUint32(p, true)
+      p += 4 + vendorLen
+      const count = dv.getUint32(p, true)
+      p += 4
+      for (let i = 0; i < count && p + 4 <= dv.byteLength; i++) {
+        const l = dv.getUint32(p, true)
+        p += 4
+        const entry = utf8(new Uint8Array(dv.buffer, dv.byteOffset + p, Math.min(l, dv.byteLength - p)))
+        p += l
+        const eq = entry.indexOf('=')
+        if (eq > 0 && /^(LYRICS|UNSYNCEDLYRICS)$/i.test(entry.slice(0, eq)) && entry.slice(eq + 1)) {
+          return entry.slice(eq + 1)
+        }
+      }
+      return undefined
+    }
+    if (last) break
+    o = body + len
+  }
+  return undefined
+}
+
+/** Lyrics for formats the ID3 reader does not cover (M4A/AAC, FLAC). */
+export async function readNonId3Lyrics(file: File): Promise<string | undefined> {
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer())
+  if (head.length < 8) return undefined
+  if (ascii(head, 4, 4) === 'ftyp') {
+    return findMp4Lyrics(new Uint8Array(await file.arrayBuffer()))
+  }
+  if (ascii(head, 0, 4) === 'fLaC') {
+    return findFlacLyrics(new Uint8Array(await file.arrayBuffer()))
+  }
+  return undefined
+}
+
+/** Reads embedded lyrics from any supported file (used for imports and for device songs on play). */
+export async function readLyricsFromFile(file: File): Promise<string | undefined> {
+  const tags = await parseId3(file).catch((): TagFields => ({}))
+  if (tags.lyrics) return tags.lyrics
+  return readNonId3Lyrics(file).catch(() => undefined)
+}
+
 export async function readMetadata(file: File): Promise<ParsedMeta> {
   const [tags, duration] = await Promise.all([
     parseId3(file).catch((): TagFields => ({})),
     readDuration(file),
   ])
-  return { ...tags, duration }
+  let lyrics = tags.lyrics
+  if (!lyrics) lyrics = await readNonId3Lyrics(file).catch(() => undefined)
+  return { ...tags, lyrics, duration }
 }
 
 export function titleFromFileName(name: string) {
