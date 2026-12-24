@@ -15,9 +15,9 @@ export function MinimalPlayer() {
   const t = useClock((c) => c.currentTime)
   const d = useClock((c) => c.duration) || song?.duration || 0
   if (!song) return null
-  const flat = 'flex size-12 items-center justify-center text-[#0c0c0c]'
-  const circle = 'flex size-[52px] items-center justify-center rounded-full border border-[#e5e7eb]'
-  const side = 'flex size-[52px] items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f3f4f6]'
+  const flat = 'mn-btn rounded-full flex size-12 items-center justify-center text-[#0c0c0c]'
+  const circle = 'mn-btn flex size-[52px] items-center justify-center rounded-full border border-[#e5e7eb]'
+  const side = 'mn-btn flex size-[52px] items-center justify-center rounded-full border border-[#e5e7eb] bg-[#f3f4f6]'
   const actions = [
     { label: 'Sleep', icon: Moon, on: () => s.openSheet({ type: 'sleep' }) },
     { label: 'Equalizer', icon: SlidersHorizontal, on: () => s.openOverlay({ name: 'equalizer' }) },
@@ -30,7 +30,7 @@ export function MinimalPlayer() {
       <div className="mx-auto flex min-h-full max-w-md flex-col justify-between gap-3 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <IconBtn label="Close player" onClick={s.closeOverlay} className={flat}><ChevronDown className="size-6" strokeWidth={3} /></IconBtn>
-          <button type="button" onClick={() => s.openSheet({ type: 'output' })} className="flex h-8 items-center gap-2 rounded-full border border-[#e5e7eb] px-4 text-[13px] font-semibold"><Speaker className="size-4" /> Phone speaker</button>
+          <button type="button" onClick={() => s.openSheet({ type: 'output' })} className="mn-btn flex h-8 items-center gap-2 rounded-full border border-[#e5e7eb] px-4 text-[13px] font-semibold"><Speaker className="size-4" /> Phone speaker</button>
           <IconBtn label="More options" onClick={() => s.openSheet({ type: 'player-menu' })} className={flat}><MoreHorizontal className="size-6" strokeWidth={3} /></IconBtn>
         </div>
 
@@ -70,9 +70,9 @@ export function MinimalPlayer() {
 
         <VolumeBar />
 
-        <div className="flex justify-between px-8">
+        <div className="flex justify-between">
           {actions.map((a) => (
-            <button key={a.label} type="button" onClick={a.on} className="flex flex-col items-center gap-1.5 text-xs">
+            <button key={a.label} type="button" onClick={a.on} className="mn-card flex w-[72px] flex-col items-center gap-1.5 rounded-2xl py-2 text-xs">
               <a.icon className="size-6" strokeWidth={2.5} />
               {a.label}
             </button>
