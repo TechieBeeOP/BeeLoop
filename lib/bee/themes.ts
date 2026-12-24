@@ -30,7 +30,7 @@ export interface ThemeConfig {
   }
 }
 
-export const THEME_ORDER: ThemeId[] = ['lime', 'terracotta', 'teal', 'navy', 'minimal', 'aurora']
+export const THEME_ORDER: ThemeId[] = ['lime', 'terracotta', 'teal', 'navy', 'minimal', 'aurora', 'beeop']
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
   lime: {
@@ -207,6 +207,37 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     pills: ['all', 'folders', 'albums', 'artists'],
     featured: { playlistId: 'pl-golden-hour', tag: '', title: '', subtitle: '', art: '/covers/golden-hour-vibes.png' },
     player: { art: 'square', actions: [], volume: 'below', extra: 'none', waveform: false, actionStatus: false },
+  },
+  beeop: {
+    id: 'beeop',
+    name: 'BeeOP Liquid Glass',
+    description: 'Glass bubbles that take colour from the artwork',
+    swatches: ['#4f8cff', '#ffd23f', '#f5f7ff'],
+    logo: '/brand/bee-charcoal.png',
+    themeColor: '#f5f7ff',
+    nav: [
+      { tab: 'home', label: 'Home' },
+      { tab: 'browse', label: 'Search' },
+      { tab: 'playlists', label: 'Playlists' },
+      { tab: 'settings', label: 'Settings' },
+    ],
+    micCenter: false,
+    pills: ['all', 'playlists', 'albums', 'songs', 'artists', 'favourites', 'genres', 'folders'],
+    featured: {
+      playlistId: 'pl-feel-beat',
+      tag: 'FEATURED',
+      title: 'Feel the Beat',
+      subtitle: 'Curated hits and fresh albums.',
+      art: '/art/featured-lime.png',
+    },
+    player: {
+      art: 'circle',
+      actions: ['sleep', 'equalizer', 'lyrics', 'queue'],
+      volume: 'below',
+      extra: 'lyrics-pill',
+      waveform: false,
+      actionStatus: true,
+    },
   },
 }
 
