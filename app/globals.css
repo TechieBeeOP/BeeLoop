@@ -1,1030 +1,540 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+'use client'
 
-@custom-variant dark (&:is([data-mode='dark'] *));
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { registerPlugin } from '@capacitor/core'
+import { isNative } from '@/lib/bee/native'
+import { cn } from '@/lib/utils'
+import { fmtTime, parseLyrics } from '@/lib/bee/format'
+import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
+import type { PlayerAction } from '@/lib/bee/themes'
+import {
+  AudioLines,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ListMusic,
+  Mic2,
+  Moon,
+  MoreHorizontal,
+  Music,
+  Pause,
+  Play,
+  Plus,
+  Repeat,
+  Repeat1,
+  Share,
+  Share2,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  SlidersHorizontal,
+  Smartphone,
+  Volume1,
+  Volume2,
+} from 'lucide-react'
+import { Cover, IconBtn, useTheme } from './primitives'
+import { Bar, Waveform } from './seek'
+import { shareSong } from './share'
+import { AuroraPlayer } from './aurora'
+import { MinimalPlayer } from './minimal'
 
-@theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-
-  --color-background: var(--bm-bg);
-  --color-foreground: var(--bm-fg);
-  --color-primary: var(--bm-primary);
-  --color-primary-foreground: var(--bm-primary-fg);
-  --color-muted: var(--bm-surface);
-  --color-muted-foreground: var(--bm-muted);
-  --color-border: var(--bm-line);
-  --color-ring: var(--bm-primary);
-
-  --color-bm-bg: var(--bm-bg);
-  --color-bm-fg: var(--bm-fg);
-  --color-bm-muted: var(--bm-muted);
-  --color-bm-surface: var(--bm-surface);
-  --color-bm-surface-2: var(--bm-surface-2);
-  --color-bm-line: var(--bm-line);
-  --color-bm-primary: var(--bm-primary);
-  --color-bm-primary-fg: var(--bm-primary-fg);
-  --color-bm-cta: var(--bm-cta);
-  --color-bm-cta-fg: var(--bm-cta-fg);
-  --color-bm-pill: var(--bm-pill);
-  --color-bm-pill-fg: var(--bm-pill-fg);
-  --color-bm-filter: var(--bm-filter);
-  --color-bm-filter-fg: var(--bm-filter-fg);
-  --color-bm-play: var(--bm-play);
-  --color-bm-play-fg: var(--bm-play-fg);
-  --color-bm-wave: var(--bm-wave);
-  --color-bm-wave-rest: var(--bm-wave-rest);
-  --color-bm-hero: var(--bm-hero);
-  --color-bm-hero-fg: var(--bm-hero-fg);
-  --color-bm-hero-accent: var(--bm-hero-accent);
-  --color-bm-hero-accent-fg: var(--bm-hero-accent-fg);
-  --color-bm-mini: var(--bm-mini);
-  --color-bm-mini-fg: var(--bm-mini-fg);
-  --color-bm-mini-btn: var(--bm-mini-btn);
-  --color-bm-mini-btn-fg: var(--bm-mini-btn-fg);
-  --color-bm-nav: var(--bm-nav-active);
-  --color-bm-nav-fg: var(--bm-nav-active-fg);
-  --color-bm-badge: var(--bm-badge);
-  --color-bm-badge-fg: var(--bm-badge-fg);
-  --color-bm-ctrl: var(--bm-ctrl);
-  --color-bm-ctrl-fg: var(--bm-ctrl-fg);
-  --color-bm-accent: var(--bm-accent);
-  --color-bm-accent-fg: var(--bm-accent-fg);
-  --color-bm-alt: var(--bm-alt);
-  --color-bm-alt-fg: var(--bm-alt-fg);
+type SwipeHandlers = {
+  onLeft?: () => void
+  onRight?: () => void
+  onDown?: () => void
 }
 
-/* Glass controls. Blur kept low so the light-mode glass stays crystal clear. */
-:root {
-  --bm-blur: 4px;
-  --bm-tint: 2%;
-  --bm-refraction: 1.75;
-  --bm-depth: 1.22;
-}
+function useSwipe({ onLeft, onRight, onDown }: SwipeHandlers, downMaxStartY = Infinity) {
+  const start = useRef<{ x: number; y: number } | null>(null)
 
-:root,
-[data-theme='teal'] {
-  --bm-bg: #f3f1e8;
-  --bm-glow-1: rgba(20, 154, 146, 0.9);
-  --bm-glow-2: rgba(247, 207, 46, 0.9);
-  --bm-fg: #10253a;
-  --bm-muted: #5a6a74;
-  --bm-surface: rgba(255, 255, 255, 0.14);
-  --bm-surface-2: rgba(255, 255, 255, 0.24);
-  --bm-surface-solid: #ffffff;
-  --bm-line: rgba(16, 37, 58, 0.09);
-  --bm-primary: #149a92;
-  --bm-primary-fg: #ffffff;
-  --bm-cta: #f7cf2e;
-  --bm-cta-fg: #10253a;
-  --bm-pill: #149a92;
-  --bm-pill-fg: #ffffff;
-  --bm-filter: #f7cf2e;
-  --bm-filter-fg: #10253a;
-  --bm-play: #f7cf2e;
-  --bm-play-fg: #10253a;
-  --bm-play-glow: rgba(247, 207, 46, 0.72);
-  --bm-wave: #149a92;
-  --bm-wave-rest: rgba(16, 37, 58, 0.18);
-  --bm-hero: #13948c;
-  --bm-hero-fg: #ffffff;
-  --bm-hero-accent: #f7cf2e;
-  --bm-hero-accent-fg: #10253a;
-  --bm-mini: #1f5a5e;
-  --bm-mini-fg: #ffffff;
-  --bm-mini-btn: rgba(255, 255, 255, 0.18);
-  --bm-mini-btn-fg: #ffffff;
-  --bm-nav-active: rgba(20, 154, 146, 0.12);
-  --bm-nav-active-fg: #149a92;
-  --bm-badge: #149a92;
-  --bm-badge-fg: #ffffff;
-  --bm-ctrl: rgba(255, 255, 255, 0.75);
-  --bm-ctrl-fg: #10253a;
-  --bm-accent: #149a92;
-  --bm-accent-fg: #ffffff;
-  --bm-alt: #f7cf2e;
-  --bm-alt-fg: #10253a;
-}
+  return {
+    onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+      start.current = { x: e.clientX, y: e.clientY }
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLElement>) => {
+      const s = start.current
+      start.current = null
+      if (!s) return
 
-[data-theme='lime'] {
-  --bm-bg: #eef1ea;
-  --bm-glow-1: rgba(200, 240, 49, 0.9);
-  --bm-glow-2: rgba(190, 196, 255, 0.9);
-  --bm-fg: #141614;
-  --bm-muted: #5d645c;
-  --bm-surface: rgba(255, 255, 255, 0.14);
-  --bm-surface-2: rgba(255, 255, 255, 0.24);
-  --bm-surface-solid: #ffffff;
-  --bm-line: rgba(20, 22, 20, 0.08);
-  --bm-primary: #c8f031;
-  --bm-primary-fg: #141614;
-  --bm-cta: #c8f031;
-  --bm-cta-fg: #141614;
-  --bm-pill: #c8f031;
-  --bm-pill-fg: #141614;
-  --bm-filter: #c8f031;
-  --bm-filter-fg: #141614;
-  --bm-play: #1b1d1b;
-  --bm-play-fg: #ffffff;
-  --bm-play-glow: rgba(200, 240, 49, 0.75);
-  --bm-wave: #a9d21a;
-  --bm-wave-rest: rgba(20, 22, 20, 0.2);
-  --bm-hero: #2b2e2c;
-  --bm-hero-fg: #f3f5ee;
-  --bm-hero-accent: #c8f031;
-  --bm-hero-accent-fg: #141614;
-  --bm-mini: #2b2e2c;
-  --bm-mini-fg: #f3f5ee;
-  --bm-mini-btn: #c8f031;
-  --bm-mini-btn-fg: #141614;
-  --bm-nav-active: #c8f031;
-  --bm-nav-active-fg: #141614;
-  --bm-badge: rgba(200, 240, 49, 0.5);
-  --bm-badge-fg: #141614;
-  --bm-ctrl: #3a3d3b;
-  --bm-ctrl-fg: #ffffff;
-  --bm-accent: #8fb515;
-  --bm-accent-fg: #141614;
-  --bm-alt: #2b2e2c;
-  --bm-alt-fg: #f3f5ee;
-}
+      const dx = e.clientX - s.x
+      const dy = e.clientY - s.y
 
-[data-theme='terracotta'] {
-  --bm-bg: #fbf0e6;
-  --bm-glow-1: rgba(212, 87, 46, 0.9);
-  --bm-glow-2: rgba(242, 160, 124, 0.9);
-  --bm-fg: #4a1d10;
-  --bm-muted: #8b5a47;
-  --bm-surface: rgba(255, 250, 245, 0.14);
-  --bm-surface-2: rgba(255, 250, 245, 0.24);
-  --bm-surface-solid: #fffaf5;
-  --bm-line: rgba(74, 29, 16, 0.1);
-  --bm-primary: #d4572e;
-  --bm-primary-fg: #fff6ef;
-  --bm-cta: #d4572e;
-  --bm-cta-fg: #fff6ef;
-  --bm-pill: #d4572e;
-  --bm-pill-fg: #fff6ef;
-  --bm-filter: #d4572e;
-  --bm-filter-fg: #fff6ef;
-  --bm-play: #d4572e;
-  --bm-play-fg: #fff6ef;
-  --bm-play-glow: rgba(212, 87, 46, 0.45);
-  --bm-wave: #d4572e;
-  --bm-wave-rest: rgba(212, 87, 46, 0.28);
-  --bm-hero: #c4532e;
-  --bm-hero-fg: #fff3ea;
-  --bm-hero-accent: #fff3ea;
-  --bm-hero-accent-fg: #c4532e;
-  --bm-mini: #b5522f;
-  --bm-mini-fg: #fff3ea;
-  --bm-mini-btn: rgba(255, 243, 234, 0.92);
-  --bm-mini-btn-fg: #b5522f;
-  --bm-nav-active: #d4572e;
-  --bm-nav-active-fg: #fff6ef;
-  --bm-badge: rgba(212, 87, 46, 0.14);
-  --bm-badge-fg: #b5522f;
-  --bm-ctrl: rgba(255, 250, 245, 0.75);
-  --bm-ctrl-fg: #4a1d10;
-  --bm-accent: #d4572e;
-  --bm-accent-fg: #fff6ef;
-  --bm-alt: #5a2618;
-  --bm-alt-fg: #fff3ea;
-}
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) onLeft?.()
+        else onRight?.()
+        return
+      }
 
-[data-theme='navy'] {
-  --bm-bg: #f8efe6;
-  --bm-glow-1: rgba(31, 47, 115, 0.9);
-  --bm-glow-2: rgba(242, 107, 69, 0.9);
-  --bm-fg: #1b2a66;
-  --bm-muted: #5f6688;
-  --bm-surface: rgba(255, 252, 248, 0.14);
-  --bm-surface-2: rgba(255, 252, 248, 0.24);
-  --bm-surface-solid: #fffcf8;
-  --bm-line: rgba(27, 42, 102, 0.1);
-  --bm-primary: #1f2f73;
-  --bm-primary-fg: #ffffff;
-  --bm-cta: #f26b45;
-  --bm-cta-fg: #ffffff;
-  --bm-pill: #1f2f73;
-  --bm-pill-fg: #ffffff;
-  --bm-filter: #1f2f73;
-  --bm-filter-fg: #ffffff;
-  --bm-play: #f26b45;
-  --bm-play-fg: #ffffff;
-  --bm-play-glow: rgba(242, 107, 69, 0.5);
-  --bm-wave: #f26b45;
-  --bm-wave-rest: rgba(120, 130, 200, 0.45);
-  --bm-hero: #1f2f73;
-  --bm-hero-fg: #ffffff;
-  --bm-hero-accent: #f26b45;
-  --bm-hero-accent-fg: #ffffff;
-  --bm-mini: #24357d;
-  --bm-mini-fg: #ffffff;
-  --bm-mini-btn: rgba(255, 255, 255, 0.94);
-  --bm-mini-btn-fg: #1f2f73;
-  --bm-nav-active: rgba(242, 107, 69, 0.12);
-  --bm-nav-active-fg: #f26b45;
-  --bm-badge: rgba(242, 107, 69, 0.14);
-  --bm-badge-fg: #e0552f;
-  --bm-ctrl: rgba(255, 255, 255, 0.75);
-  --bm-ctrl-fg: #1b2a66;
-  --bm-accent: #f26b45;
-  --bm-accent-fg: #ffffff;
-  --bm-alt: #f26b45;
-  --bm-alt-fg: #ffffff;
-}
-
-[data-theme='minimal'] {
-  --bm-bg: #f5f5f7;
-  --bm-glow-1: rgba(170, 180, 255, 0.9);
-  --bm-glow-2: rgba(255, 205, 220, 0.9);
-  --bm-fg: #111113;
-  --bm-muted: #6b6b72;
-  --bm-surface: rgba(255, 255, 255, 0.14);
-  --bm-surface-2: rgba(255, 255, 255, 0.24);
-  --bm-surface-solid: #ffffff;
-  --bm-line: rgba(0, 0, 0, 0.07);
-  --bm-primary: #141414;
-  --bm-primary-fg: #ffffff;
-  --bm-cta: #141414;
-  --bm-cta-fg: #ffffff;
-  --bm-pill: #141414;
-  --bm-pill-fg: #ffffff;
-  --bm-filter: #141414;
-  --bm-filter-fg: #ffffff;
-  --bm-play: #141414;
-  --bm-play-fg: #ffffff;
-  --bm-play-glow: rgba(0, 0, 0, 0.22);
-  --bm-wave: #141414;
-  --bm-wave-rest: rgba(0, 0, 0, 0.12);
-  --bm-hero: #141414;
-  --bm-hero-fg: #ffffff;
-  --bm-hero-accent: #ffffff;
-  --bm-hero-accent-fg: #141414;
-  --bm-mini: rgba(255, 255, 255, 0.8);
-  --bm-mini-fg: #111113;
-  --bm-mini-btn: #141414;
-  --bm-mini-btn-fg: #ffffff;
-  --bm-nav-active: rgba(0, 0, 0, 0.06);
-  --bm-nav-active-fg: #111113;
-  --bm-badge: rgba(0, 0, 0, 0.06);
-  --bm-badge-fg: #111113;
-  --bm-ctrl: rgba(255, 255, 255, 0.55);
-  --bm-ctrl-fg: #111113;
-  --bm-accent: #e5484d;
-  --bm-accent-fg: #ffffff;
-  --bm-alt: #141414;
-  --bm-alt-fg: #ffffff;
-}
-
-[data-mode='dark'] {
-  --bm-surface: rgba(255, 255, 255, 0.18);
-  --bm-surface-2: rgba(255, 255, 255, 0.3);
-  --bm-surface-solid: #1c1c1f;
-  --bm-line: rgba(255, 255, 255, 0.09);
-  --bm-ctrl: rgba(255, 255, 255, 0.1);
-  --bm-ctrl-fg: #f5f5f5;
-  --bm-wave-rest: rgba(255, 255, 255, 0.2);
-}
-[data-mode='dark'][data-theme='teal'] {
-  --bm-bg: #0b1a1c;
-  --bm-fg: #e8f3f1;
-  --bm-muted: #93a8ab;
-  --bm-mini: #12393c;
-  --bm-nav-active-fg: #3cc9bf;
-}
-[data-mode='dark'][data-theme='lime'] {
-  --bm-bg: #111311;
-  --bm-fg: #eff3e8;
-  --bm-muted: #9aa195;
-  --bm-hero: #1d201e;
-  --bm-mini: #1d201e;
-  --bm-play: #c8f031;
-  --bm-play-fg: #141614;
-  --bm-ctrl: #2b2e2c;
-  --bm-accent: #c8f031;
-}
-[data-mode='dark'][data-theme='terracotta'] {
-  --bm-bg: #1b110d;
-  --bm-fg: #fbe8dc;
-  --bm-muted: #c19580;
-  --bm-badge-fg: #f2a07c;
-  --bm-mini: #7d3519;
-}
-[data-mode='dark'][data-theme='navy'] {
-  --bm-bg: #0c1129;
-  --bm-fg: #eef0fb;
-  --bm-muted: #a3a9c9;
-  --bm-hero: #18245c;
-  --bm-mini: #18245c;
-  --bm-primary: #3a4fae;
-  --bm-pill: #3a4fae;
-  --bm-filter: #3a4fae;
-}
-[data-mode='dark'][data-theme='minimal'] {
-  --bm-bg: #0b0b0c;
-  --bm-fg: #f3f3f3;
-  --bm-muted: #9a9aa2;
-  --bm-primary: #f3f3f3;
-  --bm-primary-fg: #111113;
-  --bm-cta: #f3f3f3;
-  --bm-cta-fg: #111113;
-  --bm-pill: #f3f3f3;
-  --bm-pill-fg: #111113;
-  --bm-filter: #f3f3f3;
-  --bm-filter-fg: #111113;
-  --bm-play: #f3f3f3;
-  --bm-play-fg: #111113;
-  --bm-wave: #f3f3f3;
-  --bm-mini: rgba(30, 30, 32, 0.85);
-  --bm-mini-fg: #f3f3f3;
-  --bm-mini-btn: #f3f3f3;
-  --bm-mini-btn-fg: #111113;
-  --bm-nav-active: rgba(255, 255, 255, 0.1);
-  --bm-nav-active-fg: #f3f3f3;
-  --bm-badge: rgba(255, 255, 255, 0.1);
-  --bm-badge-fg: #f3f3f3;
-  --bm-hero: #1d1d20;
-  --bm-alt: #f3f3f3;
-  --bm-alt-fg: #111113;
-}
-
-@layer base {
-  * {
-    @apply border-bm-line;
-  }
-  html {
-    background-color: var(--bm-bg);
-    color: var(--bm-fg);
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    color: var(--bm-fg);
-  }
-  button {
-    cursor: pointer;
+      if (dy > 90 && dy > Math.abs(dx) * 1.5 && s.y <= downMaxStartY) {
+        onDown?.()
+      }
+    },
+    onPointerCancel: () => {
+      start.current = null
+    },
   }
 }
 
-/* ===== Performance ===== */
+export function Transport({ big }: { big?: boolean }) {
+  const theme = useTheme()
+  const isPlaying = useBee((s) => s.isPlaying)
+  const shuffle = useBee((s) => s.shuffle)
+  const repeat = useBee((s) => s.repeat)
+  const togglePlay = useBee((s) => s.togglePlay)
+  const next = useBee((s) => s.next)
+  const prev = useBee((s) => s.prev)
+  const toggleShuffle = useBee((s) => s.toggleShuffle)
+  const cycleRepeat = useBee((s) => s.cycleRepeat)
 
-html,
-body {
-  overscroll-behavior-y: none;
+  const square = theme.id === 'teal' || theme.id === 'navy'
+  const pill = theme.id === 'terracotta'
+
+  const ctrl = cn(
+    'glass flex shrink-0 items-center justify-center text-bm-fg',
+    square
+      ? 'size-[66px] rounded-[24px]'
+      : pill
+        ? 'h-[66px] w-[72px] rounded-full'
+        : 'size-[66px] rounded-full',
+  )
+  const main = cn(
+    'glow-play flex shrink-0 items-center justify-center bg-bm-play text-bm-play-fg',
+    square && theme.id === 'teal' ? 'size-[88px] rounded-[28px]' : 'size-[88px] rounded-full',
+  )
+  const toggleCls = (on: boolean) =>
+    cn(
+      'glass relative flex size-12 shrink-0 items-center justify-center rounded-full',
+      on ? 'text-bm-accent' : 'text-bm-fg',
+    )
+
+  return (
+    <div className="flex items-center justify-between">
+      <IconBtn
+        label={shuffle ? 'Shuffle on' : 'Shuffle off'}
+        aria-pressed={shuffle}
+        onClick={toggleShuffle}
+        className={toggleCls(shuffle)}
+      >
+        <Shuffle className="size-6" />
+        {shuffle && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
+      </IconBtn>
+
+      <IconBtn label="Previous" onClick={() => void prev()} className={ctrl}>
+        <SkipBack className="size-7 fill-current" />
+      </IconBtn>
+
+      <IconBtn label={isPlaying ? 'Pause' : 'Play'} onClick={() => void togglePlay()} className={main}>
+        {isPlaying ? <Pause className="size-9 fill-current" /> : <Play className="ml-0.5 size-9 fill-current" />}
+      </IconBtn>
+
+      <IconBtn label="Next" onClick={() => void next()} className={ctrl}>
+        <SkipForward className="size-7 fill-current" />
+      </IconBtn>
+
+      <IconBtn
+        label={`Repeat ${repeat}`}
+        aria-pressed={repeat !== 'off'}
+        onClick={cycleRepeat}
+        className={toggleCls(repeat !== 'off')}
+      >
+        {repeat === 'one' ? <Repeat1 className="size-6" /> : <Repeat className="size-6" />}
+        {repeat !== 'off' && <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-accent" />}
+      </IconBtn>
+    </div>
+  )
 }
 
-button,
-[role='tab'],
-[role='switch'] {
-  transition-property: transform, opacity, background-color, color;
-  transition-duration: 0.18s;
-  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-button:active {
-  transform: scale(0.96);
-}
+// Native Android plugin, added to the APK by the release workflow.
+const SystemVolume = registerPlugin<{
+  get: () => Promise<{ value: number }>
+  set: (options: { value: number }) => Promise<void>
+}>('BeeVolume')
 
-/* ===== Liquid glass (Light-mode focused, crisp rim & sheen) ===== */
+export function VolumeBar() {
+  const appVolume = useBee((s) => s.volume)
+  const setAppVolume = useBee((s) => s.setVolume)
+  const [systemVolume, setSystemVolume] = useState(0.5)
+  const native = isNative()
 
-.bm-backdrop {
-  background:
-    radial-gradient(62% 44% at 94% 6%, color-mix(in srgb, var(--bm-glow-2) 52%, transparent) 0%, transparent 72%),
-    radial-gradient(58% 42% at 4% 30%, color-mix(in srgb, var(--bm-glow-1) 48%, transparent) 0%, transparent 72%),
-    radial-gradient(54% 38% at 96% 84%, color-mix(in srgb, var(--bm-glow-1) 40%, transparent) 0%, transparent 74%),
-    radial-gradient(50% 34% at 6% 96%, color-mix(in srgb, var(--bm-glow-2) 34%, transparent) 0%, transparent 72%),
-    var(--bm-bg);
-}
+  useEffect(() => {
+    if (!native) return
+    // Keep the app at full level so the phone volume is the only control.
+    setAppVolume(1)
+    const read = () => void SystemVolume.get().then((r) => setSystemVolume(r.value)).catch(() => {})
+    read()
+    // Picks up changes made with the hardware volume keys.
+    const timer = setInterval(read, 800)
+    return () => clearInterval(timer)
+  }, [native, setAppVolume])
 
-.glass {
-  position: relative;
-  isolation: isolate;
-  contain: layout paint;
-  background:
-    linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.28) 0%,
-      rgba(255, 255, 255, 0.06) 40%,
-      rgba(255, 255, 255, 0.02) 70%,
-      rgba(255, 255, 255, 0.18) 100%
-    ),
-    color-mix(in srgb, var(--bm-surface-solid) 12%, transparent);
-  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 45%)) brightness(1.02);
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 45%)) brightness(1.02);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.26),
-    inset 1.5px 0 2px rgba(255, 255, 255, 0.22),
-    0 12px 26px -14px rgba(16, 37, 58, 0.22),
-    0 3px 10px -5px rgba(16, 37, 58, 0.09);
-}
-
-.glass-strong {
-  position: relative;
-  isolation: isolate;
-  contain: layout paint;
-  background:
-    linear-gradient(
-      155deg,
-      rgba(255, 255, 255, 0.36) 0%,
-      rgba(255, 255, 255, 0.08) 44%,
-      rgba(255, 255, 255, 0.03) 74%,
-      rgba(255, 255, 255, 0.22) 100%
-    ),
-    color-mix(in srgb, var(--bm-surface-solid) 16%, transparent);
-  backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 52%)) brightness(1.04);
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 52%)) brightness(1.04);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.22),
-    0 16px 32px -16px rgba(16, 37, 58, 0.26);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .glass-strong {
-    background: rgba(255, 255, 255, 0.88);
+  const volume = native ? systemVolume : appVolume
+  const setVolume = (v: number) => {
+    if (!native) return setAppVolume(v)
+    const value = Math.max(0, Math.min(1, v))
+    setSystemVolume(value)
+    void SystemVolume.set({ value }).catch(() => {})
   }
+
+  return (
+    <div className="glass flex items-center gap-2.5 rounded-full px-3 py-2 text-bm-fg">
+      <IconBtn label="Volume down" onClick={() => setVolume(volume - 0.1)} className="size-6">
+        <Volume1 className="size-[18px]" />
+      </IconBtn>
+      <Bar value={volume} onChange={setVolume} label="Volume" />
+      <IconBtn label="Volume up" onClick={() => setVolume(volume + 0.1)} className="size-6">
+        <Volume2 className="size-[18px]" />
+      </IconBtn>
+    </div>
+  )
 }
 
-[data-mode='dark'] .glass {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05) 100%),
-    var(--bm-surface);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.12),
-    inset -1.5px 0 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1.5px 0 rgba(255, 255, 255, 0.08),
-    0 18px 36px -16px rgba(0, 0, 0, 0.7);
+function Seek() {
+  const theme = useTheme()
+  const song = useCurrentSong()
+  const t = useClock((s) => s.currentTime)
+  const d = useClock((s) => s.duration) || song?.duration || 0
+  const seek = useBee((s) => s.seek)
+  const p = d ? t / d : 0
+  const right = theme.id === 'lime' || theme.id === 'minimal' ? `-${fmtTime(d - t)}` : fmtTime(d)
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      {theme.player.waveform ? (
+        <Waveform seed={song?.id ?? 'x'} progress={p} onSeek={(r) => seek(r * d)} label="Seek" bars={48} height={40}
+          variant={theme.id === 'teal' ? 'wave' : theme.id === 'terracotta' ? 'thick' : theme.id === 'navy' ? 'dots' : 'bars'}
+        />
+      ) : (
+        <Bar value={p} onCommit={(r) => seek(r * d)} label="Seek" />
+      )}
+      <div className="flex justify-between text-xs tabular-nums text-bm-muted">
+        <span>{fmtTime(t)}</span>
+        <span>{right}</span>
+      </div>
+    </div>
+  )
 }
 
-.glass-ring {
-  border-radius: 9999px;
-  padding: 10px;
-  contain: layout paint;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(255, 255, 255, 0.32) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 2px)) saturate(calc(100% + var(--bm-refraction) * 45%));
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 1),
-    inset 0 -5px 12px rgba(255, 255, 255, 0.2),
-    0 22px 44px -16px rgba(16, 37, 58, 0.28),
-    0 0 0 2px rgba(255, 255, 255, 0.38);
-}
+function ActionButtons() {
+  const theme = useTheme()
+  const song = useCurrentSong()
+  const openSheet = useBee((s) => s.openSheet)
+  const openOverlay = useBee((s) => s.openOverlay)
+  const sleep = useBee((s) => s.sleep)
+  const eq = useBee((s) => s.eq)
+  const queueLen = useBee((s) => s.queue.length)
+  const showToast = useBee((s) => s.showToast)
 
-.bg-bm-primary,
-.bg-bm-pill,
-.bg-bm-cta,
-.bg-bm-filter,
-.bg-bm-play,
-.bg-bm-accent,
-.bg-bm-alt,
-.bg-bm-hero,
-.bg-bm-mini,
-.bg-bm-badge,
-.bg-bm-nav,
-.bg-bm-ctrl,
-.bg-bm-mini-btn {
-  background-image: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.13) 40%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(0, 0, 0, 0.08) 100%
-  );
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.14),
-    0 10px 22px -10px rgba(16, 37, 58, 0.36);
-}
-.bg-bm-hero,
-.bg-bm-mini {
-  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 50%));
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 50%));
-  border: 1px solid rgba(255, 255, 255, 0.45);
-}
-
-.glass::after,
-.glass-strong::after {
-  content: '';
-  position: absolute;
-  inset: 1px 1px auto 1px;
-  height: 36%;
-  border-radius: inherit;
-  border-bottom-left-radius: 50% 100%;
-  border-bottom-right-radius: 50% 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  z-index: 0;
-}
-[data-mode='dark'] .glass::after,
-[data-mode='dark'] .glass-strong::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
-}
-.glass > *,
-.glass-strong > * {
-  position: relative;
-  z-index: 1;
-}
-
-.glass-thumb {
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 1),
-    0 4px 12px rgba(20, 30, 50, 0.3);
-  will-change: transform;
-}
-
-img {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 8px 16px -10px rgba(20, 30, 50, 0.35);
-}
-
-input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-}
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 1),
-    0 4px 12px rgba(20, 30, 50, 0.3);
-}
-input[type='range']::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #ffffff 0%, rgba(255, 255, 255, 0.8) 45%, rgba(210, 220, 235, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 4px 12px rgba(20, 30, 50, 0.3);
-}
-
-.glow-play {
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--bm-play-glow) 50%, transparent),
-    0 10px 28px -6px var(--bm-play-glow);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-@keyframes bm-spin {
-  to {
-    transform: rotate(360deg);
+  const meta: Record<
+    PlayerAction,
+    { icon: typeof Moon; label: string; status: string; on: () => void; active?: boolean }
+  > = {
+    sleep: {
+      icon: Moon,
+      label: 'Sleep',
+      status: sleep.mode === 'off' ? 'Off' : sleep.mode === 'end' ? 'End' : `${sleep.minutes}m`,
+      on: () => openSheet({ type: 'sleep' }),
+      active: sleep.mode !== 'off',
+    },
+    equalizer: {
+      icon: SlidersHorizontal,
+      label: 'Equalizer',
+      status: eq.enabled ? 'On' : 'Off',
+      on: () => openOverlay({ name: 'equalizer' }),
+      active: eq.enabled && eq.preset !== 'Flat',
+    },
+    lyrics: { icon: Mic2, label: 'Lyrics', status: 'View', on: () => openOverlay({ name: 'lyrics' }) },
+    queue: { icon: ListMusic, label: 'Queue', status: `${queueLen} songs`, on: () => openOverlay({ name: 'queue' }) },
+    share: {
+      icon: theme.id === 'terracotta' ? Share : Share2,
+      label: 'Share',
+      status: 'Send',
+      on: () => song && void shareSong(song, showToast),
+    },
   }
-}
-.bm-spin {
-  animation: bm-spin 24s linear infinite;
-  will-change: transform;
-}
-.bm-paused {
-  animation-play-state: paused;
+
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {theme.player.actions.map((a) => {
+        const m = meta[a]
+        const Icon = m.icon
+        return (
+          <button
+            key={a}
+            type="button"
+            onClick={m.on}
+            className={cn(
+              'glass-strong flex min-h-[74px] flex-col items-center justify-center gap-0.5 rounded-[20px] px-1.5 py-1.5 text-bm-fg',
+              m.active && 'ring-1 ring-bm-accent',
+            )}
+          >
+            <Icon className={cn('size-7', m.active && 'text-bm-accent')} strokeWidth={2.5} />
+            <span className="mt-0.5 text-xs font-medium leading-tight">{m.label}</span>
+            {theme.player.actionStatus && (
+              <span className={cn('text-[11px] leading-tight', a === 'sleep' ? 'text-bm-accent' : 'text-bm-muted')}>
+                {m.status}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
-@keyframes bm-eq {
-  0%,
-  100% {
-    transform: scaleY(0.35);
+function UpNextCard() {
+  const queue = useBee((s) => s.queue)
+  const qi = useBee((s) => s.queueIndex)
+  const songs = useBee((s) => s.songs)
+  const openOverlay = useBee((s) => s.openOverlay)
+  const upcoming = queue
+    .slice(qi + 1, qi + 4)
+    .map((id) => songs.find((s) => s.id === id))
+    .filter(Boolean)
+  const first = upcoming[0]
+
+  return (
+    <button
+      type="button"
+      onClick={() => openOverlay({ name: 'queue' })}
+      className="glass-strong flex items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold text-bm-fg">Up Next</p>
+        <p className="truncate text-[11px] text-bm-primary">{first?.title ?? 'End of queue'}</p>
+        <p className="truncate text-[10px] text-bm-muted">{first?.artist ?? 'Tap to manage queue'}</p>
+      </div>
+      <div className="flex -space-x-1">
+        {upcoming.map((s) => (
+          <Cover key={s!.id} song={s!} className="size-7 ring-2 ring-white/50" rounded="rounded-lg" />
+        ))}
+      </div>
+      <ChevronRight className="size-3.5 text-bm-fg" />
+    </button>
+  )
+}
+
+function LyricsCard({ pill }: { pill?: boolean }) {
+  const song = useCurrentSong()
+  const lyrics = useBee((s) => (song ? s.lyrics[song.id] : undefined))
+  const openOverlay = useBee((s) => s.openOverlay)
+  const t = useClock((s) => s.currentTime)
+
+  let preview = 'No lyrics yet — tap to add'
+  if (lyrics) {
+    const { lines, timed } = parseLyrics(lyrics)
+    const cur = timed ? [...lines].reverse().find((l) => (l.time ?? 0) <= t) ?? lines[0] : lines[0]
+    preview = cur?.text || lines.find((l) => l.text)?.text || preview
   }
-  50% {
-    transform: scaleY(1);
+
+  if (pill) {
+    return (
+      <button
+        type="button"
+        onClick={() => openOverlay({ name: 'lyrics' })}
+        className="glass-strong mx-auto flex h-8 shrink-0 items-center gap-2.5 rounded-full px-5 text-[13px] font-semibold text-bm-fg"
+      >
+        <Music className="size-4" /> Lyrics <ChevronRight className="size-4 text-bm-accent" />
+      </button>
+    )
   }
-}
-.bm-eq-bar {
-  transform-origin: bottom;
-  animation: bm-eq 0.9s ease-in-out infinite;
-  will-change: transform;
+
+  return (
+    <button
+      type="button"
+      onClick={() => openOverlay({ name: 'lyrics' })}
+      className="glass-strong flex items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left"
+    >
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-bm-surface-2 text-bm-primary">
+        <AudioLines className="size-3.5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-semibold leading-tight text-bm-fg">Lyrics</span>
+        <span className="block truncate text-[11px] leading-tight text-bm-muted">{preview}</span>
+      </span>
+      <ChevronRight className="size-3.5 shrink-0 text-bm-primary" />
+    </button>
+  )
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bm-spin,
-  .bm-eq-bar {
-    animation: none;
+export function PlayerScreen() {
+  const theme = useTheme()
+  const song = useCurrentSong()
+  const isPlaying = useBee((s) => s.isPlaying)
+  const fav = useBee((s) => (song ? s.favourites.includes(song.id) : false))
+  const toggleFavourite = useBee((s) => s.toggleFavourite)
+  const closeOverlay = useBee((s) => s.closeOverlay)
+  const openSheet = useBee((s) => s.openSheet)
+  const showToast = useBee((s) => s.showToast)
+  const next = useBee((s) => s.next)
+  const prev = useBee((s) => s.prev)
+  const cfg = theme.player
+
+  useEffect(() => {
+    document.body.setAttribute('data-player-open', '')
+    return () => document.body.removeAttribute('data-player-open')
+  }, [])
+
+  const screenSwipe = useSwipe({ onDown: closeOverlay }, 220)
+  const artSwipe = useSwipe({
+    onLeft: () => void next(),
+    onRight: () => void prev(),
+  })
+
+  if (!song) {
+    return (
+      <div className="flex h-dvh flex-col items-center justify-center gap-3 text-center">
+        <p className="text-sm text-bm-muted">Nothing is playing.</p>
+        <button
+          type="button"
+          onClick={closeOverlay}
+          className="rounded-full bg-bm-primary px-4 py-2 text-xs font-semibold text-bm-primary-fg"
+        >
+          Back to Home
+        </button>
+      </div>
+    )
   }
-}
 
-body[data-player-open] .bm-mini-player {
-  display: none;
-}
+  if (theme.id === 'aurora') return <AuroraPlayer />
 
-html[data-glass='off'] .glass,
-html[data-glass='off'] .glass-strong,
-html[data-glass='off'] .glass-ring,
-html[data-glass='off'] .bg-bm-hero,
-html[data-glass='off'] .bg-bm-mini {
-  background: var(--bm-surface-solid);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: 0 4px 14px -6px rgba(20, 30, 50, 0.18);
-}
-html[data-glass='off'] .glass::after,
-html[data-glass='off'] .glass-strong::after {
-  display: none;
-}
-html[data-glass='off'] .bm-backdrop,
-html[data-glass='off'] body {
-  background: var(--bm-bg);
-}
+  if (theme.id === 'minimal') return <MinimalPlayer />
 
-/* ---- Visible glass (light mode) ----
-   Glass only reads when something with a clear edge sits behind it,
-   and when its own rim is darker than the page. */
-html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
-  background:
-    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) 92%, transparent) 0 17vw, transparent calc(17vw + 1px)),
-    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) 75%, transparent) 0 20vw, transparent calc(20vw + 1px)),
-    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) 65%, transparent) 0 15vw, transparent calc(15vw + 1px)),
-    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) 70%, transparent) 0 24vw, transparent calc(24vw + 1px)),
-    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 70%, transparent) 0 22vw, transparent calc(22vw + 1px)),
-    var(--bm-bg);
-}
+  const BackIcon = theme.id === 'terracotta' ? ChevronLeft : ChevronDown
+  const center = theme.id !== 'lime' && theme.id !== 'minimal'
+  const albumName = song.album && !/unknown/i.test(song.album) ? song.album : null
+  const genre = song.genre && !/unknown/i.test(song.genre) ? song.genre : null
 
-html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0.05) 70%, rgba(255, 255, 255, 0.38) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 1),
-    inset 0 -3px 6px rgba(16, 37, 58, 0.1),
-    0 0 0 1px rgba(16, 37, 58, 0.07),
-    0 10px 20px -8px rgba(16, 37, 58, 0.3);
-}
+  return (
+    <div
+      className="fixed inset-0 mx-auto flex w-full max-w-md touch-pan-x flex-col justify-between gap-2 overflow-hidden px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]"
+      {...screenSwipe}
+    >
+      {/* Top Bar */}
+      <div className="flex shrink-0 items-center justify-between">
+        <IconBtn label="Close player" onClick={closeOverlay} className="glass size-[46px] text-bm-fg">
+          <BackIcon className="size-5" />
+        </IconBtn>
 
-/* ---- Theme looks from the design mockups (light mode) ---- */
-[data-theme='teal'] { --bm-card: #0f8f8c; }
-[data-theme='lime'] { --bm-card: #1c1f1b; }
-[data-theme='terracotta'] { --bm-card: #b9512f; }
-[data-theme='navy'] { --bm-card: #1b2c6b; }
+        <button
+          type="button"
+          onClick={() => openSheet({ type: 'output' })}
+          className="glass-strong flex min-h-[30px] flex-col items-center justify-center rounded-full px-4 py-1 text-[13px] font-medium text-bm-fg"
+        >
+          {theme.id === 'teal' && (
+            <span className="text-[9px] font-bold tracking-wider text-bm-primary">NOW PLAYING</span>
+          )}
+          <span className="flex items-center gap-2">
+            {theme.id === 'lime' || theme.id === 'minimal' ? (
+              <Smartphone className="size-4" />
+            ) : (
+              <Volume2 className="size-4" />
+            )}
+            Phone speaker
+            {theme.id === 'lime' && <ChevronDown className="size-3" />}
+          </span>
+        </button>
 
-/* Glossy coloured buttons and cards */
-.bg-bm-pill, .bg-bm-cta, .bg-bm-play, .bg-bm-filter, .bm-card {
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.6),
-    inset 0 -5px 10px rgba(0, 0, 0, 0.18),
-    0 10px 20px -8px rgba(16, 37, 58, 0.45);
-}
-.bm-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 42%), var(--bm-card);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
+        <IconBtn label="More options" onClick={() => openSheet({ type: 'player-menu' })} className="glass size-[46px] text-bm-fg">
+          <MoreHorizontal className="size-5" />
+        </IconBtn>
+      </div>
 
-/* Coloured glass mini player; the minimal theme stays clear */
-html[data-theme]:not([data-theme='minimal']):not([data-mode='dark']) .bm-mini-player.glass {
-  --bm-fg: #ffffff;
-  --bm-primary: #ffd9c2;
-  color: #ffffff;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.02) 45%),
-    color-mix(in srgb, var(--bm-card) 88%, transparent);
-  border-color: rgba(255, 255, 255, 0.55);
-}
-html[data-theme='lime']:not([data-mode='dark']) .bm-mini-player.glass { --bm-primary: #c6f500; }
-html[data-theme='teal']:not([data-mode='dark']) .bm-mini-player.glass { --bm-primary: #f7cf2e; }
+      {/* Album Art */}
+      <div className="flex min-h-0 shrink touch-pan-y items-center justify-center pb-3 pt-[5dvh]" {...artSwipe}>
+        {cfg.art === 'circle' ? (
+          <div data-shape={theme.id} className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
+            <Cover
+              song={song}
+              className={cn('h-full w-full', theme.id === 'lime' && 'bm-spin', !isPlaying && 'bm-paused')}
+              rounded="rounded-[inherit]"
+            />
+          </div>
+        ) : (
+          <Cover
+            song={song}
+            className="aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))] shadow-2xl"
+            rounded="rounded-3xl"
+          />
+        )}
+      </div>
 
-/* Round play button inside the mini player */
-html[data-theme]:not([data-theme='minimal']):not([data-mode='dark']) .bm-mini-player .glass {
-  background: #ffffff;
-  color: var(--bm-card);
-}
-html[data-theme='lime']:not([data-mode='dark']) .bm-mini-player .glass { background: #c6f500; color: #14170f; }
+      {/* Bottom Stack */}
+      <div className="flex flex-1 shrink-0 flex-col justify-between gap-3">
+        <div
+          className={cn(
+            'grid items-center gap-2',
+            center ? 'grid-cols-[46px_minmax(0,1fr)_46px] text-center' : 'flex items-start',
+          )}
+        >
+          {center && <span className="size-[46px] shrink-0" aria-hidden />}
+          <div className={cn('min-w-0', !center && 'flex-1')}>
+            {theme.id === 'lime' && (
+              <span className="glass mb-0.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-bm-fg">
+                NOW PLAYING
+              </span>
+            )}
+            <h1 className="line-clamp-1 text-balance text-[26px] font-bold leading-tight tracking-tight text-bm-fg">
+              {song.title}
+            </h1>
+            <div
+              className={cn(
+                'mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] leading-snug text-bm-muted',
+                center && 'justify-center',
+              )}
+            >
+              <span className="max-w-full truncate">{song.artist}</span>
+              {albumName && (
+                <>
+                  <span aria-hidden>•</span>
+                  <span className="max-w-[12rem] truncate">{albumName}</span>
+                </>
+              )}
+              {genre && (
+                <>
+                  <span aria-hidden>•</span>
+                  <span className="glass-strong rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-snug text-bm-primary">
+                    {genre}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
 
-/* Thicker glass bottom bar */
-html:not([data-mode='dark']):not([data-glass='off']) nav.glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
-  border-radius: 9999px;
-}
+          {theme.id === 'minimal' ? (
+            <div className="flex gap-1.5">
+              <IconBtn
+                label="Add to playlist"
+                onClick={() => openSheet({ type: 'add-to-playlist', songIds: [song.id] })}
+                className="glass size-[46px] text-bm-fg"
+              >
+                <Plus className="size-5" />
+              </IconBtn>
+              <IconBtn label="Share" onClick={() => void shareSong(song, showToast)} className="glass size-[46px] text-bm-fg">
+                <Share className="size-5" />
+              </IconBtn>
+            </div>
+          ) : (
+            <IconBtn
+              label={fav ? 'Remove from favourites' : 'Add to favourites'}
+              aria-pressed={fav}
+              onClick={() => toggleFavourite(song.id)}
+              className="glass-strong size-[46px] shrink-0 justify-self-end text-bm-accent"
+            >
+              <Heart className={cn('size-5', fav ? 'fill-current' : 'text-bm-fg')} />
+            </IconBtn>
+          )}
+        </div>
 
-/* ---- Light frosting: soften what sits behind, keep the glass rim ---- */
-html:not([data-glass='off']) :is(.glass, .glass-strong, .glass-ring) {
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(150%);
-  backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(150%);
-}
-
-/* The bottom bars sit over text, so they need a little more */
-html:not([data-glass='off']) :is(nav.glass, .bm-mini-player.glass) {
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 15px)) saturate(150%);
-  backdrop-filter: blur(calc(var(--bm-blur) + 15px)) saturate(150%);
-}
-
-/* Soft edges on the background shapes */
-html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
-  background:
-    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) 85%, transparent) 0 14vw, transparent 21vw),
-    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) 70%, transparent) 0 16vw, transparent 24vw),
-    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) 60%, transparent) 0 11vw, transparent 19vw),
-    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) 65%, transparent) 0 19vw, transparent 29vw),
-    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 65%, transparent) 0 18vw, transparent 27vw),
-    var(--bm-bg);
-}
-
-/* ===== Glass OFF: flat design (light mode) ===== */
-html[data-glass='off']:not([data-mode='dark']) { --flat-bg: #fcf8f2; --flat-line: #e3e6ee; }
-
-html[data-glass='off']:not([data-mode='dark']) body,
-html[data-glass='off']:not([data-mode='dark']) .bm-backdrop { background: var(--flat-bg); }
-
-html[data-glass='off']:not([data-mode='dark']) :is(.glass, .glass-strong) {
-  background: #ffffff;
-  border: 1.5px solid var(--flat-line);
-  box-shadow: none;
-}
-
-/* Song rows sit straight on the page */
-html[data-glass='off']:not([data-mode='dark']) div.cursor-pointer.rounded-2xl:is(.glass, .glass-strong) {
-  background: transparent;
-  border-color: transparent;
-}
-
-/* Solid colours, no gloss */
-html[data-glass='off']:not([data-mode='dark']) :is(.bg-bm-pill, .bg-bm-cta, .bg-bm-filter, .bg-bm-play) {
-  background-image: none;
-  box-shadow: none;
-}
-html[data-glass='off']:not([data-mode='dark']) .bg-bm-play {
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bm-cta) 30%, transparent);
-}
-html[data-glass='off']:not([data-mode='dark']) .bm-card {
-  background:
-    radial-gradient(circle at 88% 22%, rgba(255, 140, 120, 0.25) 0 78px, transparent 79px),
-    linear-gradient(105deg, var(--bm-card), color-mix(in srgb, var(--bm-card) 82%, #ffffff));
-  border: 0;
-  box-shadow: none;
-}
-
-/* White mini player and a full-width white bottom bar */
-html[data-glass='off'][data-theme]:not([data-mode='dark']) .bm-mini-player.glass {
-  --bm-fg: #13234a;
-  --bm-primary: var(--bm-card, #13234a);
-  color: #13234a;
-  background: #ffffff;
-  border: 1.5px solid var(--flat-line);
-  box-shadow: 0 8px 20px -12px rgba(16, 37, 58, 0.25);
-}
-html[data-glass='off'][data-theme]:not([data-mode='dark']) .bm-mini-player .glass {
-  background: var(--bm-cta);
-  color: var(--bm-cta-fg);
-  border: 0;
-}
-html[data-glass='off']:not([data-mode='dark']) nav.glass {
-  margin: 0 -0.75rem calc(-1 * max(0.75rem, env(safe-area-inset-bottom)));
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  border: 0;
-  border-top: 1.5px solid var(--flat-line);
-  border-radius: 0;
-}
-
-/* Player: flat circles behind the screen */
-html[data-glass='off']:not([data-mode='dark']) body[data-player-open] .bm-backdrop {
-  background:
-    radial-gradient(circle at 16px 80px, var(--bm-card, #13234a) 0 66px, transparent 67px),
-    radial-gradient(circle at calc(100% - 16px) 190px, color-mix(in srgb, var(--bm-cta) 20%, transparent) 0 41px, transparent 42px),
-    var(--flat-bg);
-}
-
-/* Player: thin orbit ring with dots around round album art */
-html[data-glass='off']:not([data-mode='dark']) .glass-ring {
-  position: relative;
-  overflow: visible;
-  background: #ffffff;
-  border: 0;
-  box-shadow: 0 14px 28px -12px rgba(16, 37, 58, 0.35);
-}
-html[data-glass='off']:not([data-mode='dark']) .glass-ring::before,
-html[data-glass='off']:not([data-mode='dark']) .glass-ring::after {
-  content: '';
-  display: block;
-  position: absolute;
-  inset: -24px;
-  border-radius: 9999px;
-  pointer-events: none;
-}
-html[data-glass='off']:not([data-mode='dark']) .glass-ring::before {
-  background: none;
-  border: 1.5px solid color-mix(in srgb, var(--bm-cta) 40%, transparent);
-}
-html[data-glass='off']:not([data-mode='dark']) .glass-ring::after {
-  background:
-    radial-gradient(circle at 14% 15%, var(--bm-cta) 0 4px, transparent 5px),
-    radial-gradient(circle at 80% 10%, var(--bm-card, #13234a) 0 5px, transparent 6px),
-    radial-gradient(circle at 92.5% 25%, var(--bm-cta) 0 7px, transparent 8px),
-    radial-gradient(circle at 10% 80%, var(--bm-card, #13234a) 0 5px, transparent 6px);
-}
-
-/* ===== Stronger blur, cheaper rendering ===== */
-html:not([data-glass='off']) :is(.glass, .glass-strong, .glass-ring) {
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 1px));
-  backdrop-filter: blur(calc(var(--bm-blur) + 1px));
-}
-
-/* Skip drawing song rows that are off screen */
-div.cursor-pointer.rounded-2xl:is(.glass, .glass-strong) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 68px;
-}
-
-/* One light shadow on rows instead of four stacked ones */
-html:not([data-glass='off']) div.cursor-pointer.rounded-2xl:is(.glass, .glass-strong) {
-  box-shadow: 0 4px 10px -6px rgba(16, 37, 58, 0.3);
-}
-
-/* Spin the album art on its own GPU layer */
-.bm-spin { will-change: transform; }
-
-/* ===== Clear glass ===== */
-html:not([data-glass='off']) :is(nav.glass, .bm-mini-player.glass) {
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.24) 100%);
-}
-
-/* Background shapes: edge softness halved */
-html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
-  background:
-    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) 85%, transparent) 0 15.75vw, transparent 19.25vw),
-    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) 70%, transparent) 0 18vw, transparent 22vw),
-    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) 60%, transparent) 0 13vw, transparent 17vw),
-    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) 65%, transparent) 0 21.5vw, transparent 26.5vw),
-    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 65%, transparent) 0 20.25vw, transparent 24.75vw),
-    var(--bm-bg);
-}
-
-/* ===== Settings sliders: Blur, Tint, Refraction, Depth ===== */
-/* Keep this block last, so the sliders win over the fixed values above. */
-html:not([data-glass='off']) :is(.glass, .glass-strong, .glass-ring) {
-  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
-  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
-}
-/* Bottom bars get 9px more than the slider, so text stays readable */
-html:not([data-glass='off']) :is(nav.glass, .bm-mini-player.glass) {
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(calc(100% + var(--bm-refraction) * 40%));
-  backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(calc(100% + var(--bm-refraction) * 40%));
-}
-
-html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) {
-  background:
-    linear-gradient(155deg, rgba(255, 255, 255, calc(0.28 * var(--bm-refraction) / 1.93)) 0%, transparent 42%, transparent 70%, rgba(255, 255, 255, calc(0.2 * var(--bm-refraction) / 1.93)) 100%),
-    color-mix(in srgb, #ffffff var(--bm-tint), transparent);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 1),
-    inset 0 -3px calc(var(--bm-depth) * 5px) rgba(16, 37, 58, calc(var(--bm-depth) * 0.08)),
-    0 0 0 1px rgba(16, 37, 58, 0.07),
-    0 calc(var(--bm-depth) * 8px) calc(var(--bm-depth) * 16px) -8px rgba(16, 37, 58, calc(var(--bm-depth) * 0.25));
-}
-html:not([data-mode='dark']):not([data-glass='off']) nav.glass {
-  background: color-mix(in srgb, #ffffff calc(var(--bm-tint) + 55%), transparent);
-}
-html:not([data-glass='off']) div.cursor-pointer.rounded-2xl:is(.glass, .glass-strong) {
-  box-shadow: 0 4px 10px -6px rgba(16, 37, 58, calc(var(--bm-depth) * 0.25));
-}
-
-/* ===== Settings slider: Background (0 = plain page, 100 = full colour) ===== */
-html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
-  background:
-    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) calc(85% * var(--bm-bg-strength, 1)), transparent) 0 15.75vw, transparent 19.25vw),
-    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) calc(70% * var(--bm-bg-strength, 1)), transparent) 0 18vw, transparent 22vw),
-    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) calc(60% * var(--bm-bg-strength, 1)), transparent) 0 13vw, transparent 17vw),
-    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) calc(65% * var(--bm-bg-strength, 1)), transparent) 0 21.5vw, transparent 26.5vw),
-    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) calc(65% * var(--bm-bg-strength, 1)), transparent) 0 20.25vw, transparent 24.75vw),
-    var(--bm-bg);
-}
-
-/* ===== Album art shape per theme (only lime stays round and spins) ===== */
-html .glass-ring[data-shape='teal'] { border-radius: 34%; }
-html .glass-ring[data-shape='terracotta'] { border-radius: 50% 50% 28px 28px; }
-html .glass-ring[data-shape='navy'] { border-radius: 46% 28px 46% 28px; }
-html[data-glass='off'] .glass-ring:not([data-shape='lime'])::before,
-html[data-glass='off'] .glass-ring:not([data-shape='lime'])::after { content: none !important; }
-html[data-glass='off'] .glass-ring[data-shape='lime'] { contain: none; }
-
-/* ===== Lime mini player: light green ===== */
-html[data-glass='on'][data-theme='lime']:not([data-mode='dark']) .bm-mini-player.glass {
-  --bm-fg: #14170f;
-  --bm-primary: #5f7d00;
-  color: #14170f;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 50%), rgba(220, 244, 120, 0.82);
-}
-html[data-glass='on'][data-theme='lime']:not([data-mode='dark']) .bm-mini-player .glass {
-  background: #1c1f1b;
-  color: #c6f500;
-}
-
-/* ===== Aurora Night theme ===== */
-html[data-theme='aurora'][data-mode] {
-  --bm-bg: #0b0f10;
-  --bm-glow-1: rgba(30,120,90,0.45);
-  --bm-glow-2: rgba(30,70,130,0.4);
-  --bm-fg: #ffffff;
-  --bm-muted: #9aa6a5;
-  --bm-surface: rgba(255,255,255,0.08);
-  --bm-surface-2: rgba(255,255,255,0.14);
-  --bm-surface-solid: #161c1d;
-  --bm-line: rgba(255,255,255,0.12);
-  --bm-primary: #3ddc84;
-  --bm-primary-fg: #04140b;
-  --bm-cta: #1f7a48;
-  --bm-cta-fg: #ffffff;
-  --bm-pill: #1f7a48;
-  --bm-pill-fg: #ffffff;
-  --bm-filter: #1f7a48;
-  --bm-filter-fg: #ffffff;
-  --bm-play: #ffffff;
-  --bm-play-fg: #000000;
-  --bm-play-glow: rgba(247, 207, 46, 0.72);
-  --bm-wave: #ffffff;
-  --bm-wave-rest: rgba(255,255,255,0.3);
-  --bm-hero: #13948c;
-  --bm-hero-fg: #ffffff;
-  --bm-hero-accent: #f7cf2e;
-  --bm-hero-accent-fg: #10253a;
-  --bm-mini: #1a2322;
-  --bm-mini-fg: #ffffff;
-  --bm-mini-btn: rgba(255, 255, 255, 0.18);
-  --bm-mini-btn-fg: #ffffff;
-  --bm-nav-active: rgba(61,220,132,0.16);
-  --bm-nav-active-fg: #3ddc84;
-  --bm-badge: #149a92;
-  --bm-badge-fg: #ffffff;
-  --bm-ctrl: rgba(255,255,255,0.1);
-  --bm-ctrl-fg: #ffffff;
-  --bm-accent: #3ddc84;
-  --bm-accent-fg: #04140b;
-  --bm-alt: #f7cf2e;
-  --bm-alt-fg: #10253a;
-}
-html[data-theme='aurora'][data-mode] :is(body, .bm-backdrop) {
-  background: radial-gradient(circle at 8% 6%, var(--bm-glow-1), transparent 45vw), radial-gradient(circle at 92% 40%, var(--bm-glow-2), transparent 55vw), var(--bm-bg);
-}
-html[data-theme='aurora'][data-mode] :is(.glass, .glass-strong, .au-btn) {
-  background: linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.1));
-  border: 1px solid rgba(255,255,255,0.28);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px -10px rgba(0,0,0,0.6);
-  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 8px));
-  backdrop-filter: blur(calc(var(--bm-blur) + 8px));
-}
-html[data-theme='aurora'] .au-on { background: rgba(255,255,255,0.32); }
-
-/* Glass off: flat dark */
-html[data-theme='aurora'][data-glass='off'][data-mode] :is(body, .bm-backdrop) { background: var(--bm-bg); }
-html[data-theme='aurora'][data-glass='off'][data-mode] :is(.glass, .glass-strong, .au-btn) {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html[data-theme='aurora'][data-glass='off'][data-mode] :is(nav.glass, .bm-mini-player.glass) { background: #141a1a; }
-
-/* ===== Minimal White player: black lines, no glass ===== */
-.mn-player { --bm-primary: #0c0c0c; --bm-wave: #0c0c0c; --bm-wave-rest: #dcdcdc; --bm-fg: #0c0c0c; }
-html[data-glass='off'] .mn-player .glass {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html[data-glass='off'] .mn-player .glass::after { content: none !important; }
-.mn-player .glass-thumb { background: #0c0c0c !important; border: 0 !important; box-shadow: none !important; }
-
-/* Minimal White player with glass on */
-html[data-glass='on'] .mn-player {
-  background:
-    radial-gradient(circle at 0% 4%, rgba(20, 20, 20, 0.34) 0 15vw, transparent 24vw),
-    radial-gradient(circle at 100% 24%, rgba(244, 90, 110, 0.22) 0 16vw, transparent 27vw),
-    radial-gradient(circle at 4% 56%, rgba(110, 120, 240, 0.2) 0 14vw, transparent 26vw),
-    radial-gradient(circle at 98% 72%, rgba(110, 120, 240, 0.22) 0 20vw, transparent 33vw),
-    radial-gradient(circle at 14% 96%, rgba(244, 90, 110, 0.18) 0 20vw, transparent 32vw),
-    #f6f6f8;
-}
-html[data-glass='on'] .mn-player :is(.mn-btn, .mn-card, .glass) {
-  background: linear-gradient(155deg, rgba(255,255,255,0.75), rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.15) 70%, rgba(255,255,255,0.55)) !important;
-  border: 1px solid #ffffff !important;
-  box-shadow: inset 0 2px 1px #ffffff, inset 0 -3px 6px rgba(16,37,58,0.1), 0 0 0 1px rgba(16,37,58,0.07), 0 10px 20px -8px rgba(16,37,58,0.3) !important;
-  backdrop-filter: blur(var(--bm-blur));
-  -webkit-backdrop-filter: blur(var(--bm-blur));
+        <Seek />
+        {cfg.volume === 'above' && <VolumeBar />}
+        <Transport />
+        {cfg.volume === 'below' && <VolumeBar />}
+        {cfg.actions.length > 0 && <ActionButtons />}
+        {cfg.extra === 'up-next' && <UpNextCard />}
+        {cfg.extra === 'lyrics-card' && <LyricsCard />}
+        {cfg.extra === 'lyrics-pill' && <LyricsCard pill />}
+      </div>
+    </div>
+  )
 }
