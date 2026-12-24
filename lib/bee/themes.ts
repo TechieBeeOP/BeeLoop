@@ -30,7 +30,7 @@ export interface ThemeConfig {
   }
 }
 
-export const THEME_ORDER: ThemeId[] = ['lime', 'terracotta', 'teal', 'navy', 'minimal']
+export const THEME_ORDER: ThemeId[] = ['lime', 'terracotta', 'teal', 'navy', 'minimal', 'aurora']
 
 export const THEMES: Record<ThemeId, ThemeConfig> = {
   lime: {
@@ -189,6 +189,24 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       waveform: false,
       actionStatus: false,
     },
+  },
+  aurora: {
+    id: 'aurora',
+    name: 'Aurora Night',
+    description: 'Dark glass with a green glow',
+    swatches: ['#3ddc84', '#0b1110', '#1c6f9c'],
+    logo: '/brand/bee-charcoal.png',
+    themeColor: '#0b1110',
+    nav: [
+      { tab: 'home', label: 'Home' },
+      { tab: 'songs', label: 'Songs' },
+      { tab: 'browse', label: 'Browse' },
+      { tab: 'playlists', label: 'Playlists' },
+    ],
+    micCenter: false,
+    pills: ['all', 'folders', 'albums', 'artists'],
+    featured: { playlistId: 'pl-golden-hour', tag: '', title: '', subtitle: '', art: '/covers/golden-hour-vibes.png' },
+    player: { art: 'square', actions: [], volume: 'below', extra: 'none', waveform: false, actionStatus: false },
   },
 }
 
