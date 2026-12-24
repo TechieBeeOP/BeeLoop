@@ -1,6 +1,7 @@
 'use client'
 
 // Minimal White theme: flat white player
+import { useRef } from 'react'
 import { ChevronDown, CirclePlus, ListMusic, MessageSquareText, Moon, MoreHorizontal, Pause, Play, Repeat, Repeat1, Share2, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Speaker } from 'lucide-react'
 import { fmtTime } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
@@ -8,12 +9,23 @@ import { Cover, IconBtn } from './primitives'
 import { Bar } from './seek'
 import { shareSong } from './share'
 import { VolumeBar } from './player'
+import { useGesture } from './gesture'
 
 export function MinimalPlayer() {
   const song = useCurrentSong()
   const s = useBee()
   const t = useClock((c) => c.currentTime)
   const d = useClock((c) => c.duration) || song?.duration || 0
+  const artRef = useRef<HTMLDivElement>(null)
+  const gesture = useGesture(
+    {
+      onLeft: () => void s.next(),
+      onRight: () => void s.prev(),
+      onDown: s.closeOverlay,
+      onUp: () => s.openOverlay({ name: 'queue' }),
+    },
+    artRef,
+  )
   if (!song) return null
   const flat = 'mn-btn rounded-full flex size-12 items-center justify-center text-[#0c0c0c]'
   const circle = 'mn-btn flex size-[52px] items-center justify-center rounded-full border border-[#e5e7eb]'
@@ -26,7 +38,7 @@ export function MinimalPlayer() {
   ]
 
   return (
-    <div className="mn-player fixed inset-0 overflow-y-auto bg-white text-[#0c0c0c]">
+    <div className="mn-player fixed inset-0 touch-none overflow-y-auto bg-white text-[#0c0c0c]" {...gesture}>
       <div className="mx-auto flex min-h-full max-w-md flex-col justify-between gap-3 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <IconBtn label="Close player" onClick={s.closeOverlay} className={flat}><ChevronDown className="size-6" strokeWidth={3} /></IconBtn>
@@ -34,7 +46,7 @@ export function MinimalPlayer() {
           <IconBtn label="More options" onClick={() => s.openSheet({ type: 'player-menu' })} className={flat}><MoreHorizontal className="size-6" strokeWidth={3} /></IconBtn>
         </div>
 
-        <div className="px-[18px]">
+        <div ref={artRef} className="px-[18px]">
           <Cover song={song} className="aspect-square w-full shadow-[0_14px_36px_-10px_rgba(0,0,0,0.3)]" rounded="rounded-[18px]" />
         </div>
 
