@@ -1,0 +1,76 @@
+/* BeeOP player: thick glass controls. Every rule is scoped under .bo-player so it wins over globals.css */
+
+/* glass bubble */
+.bo-player .bo-bubble {
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: linear-gradient(150deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0.55) 100%);
+  border: 2px solid rgba(255,255,255,0.95);
+  backdrop-filter: blur(8px) saturate(170%);
+  -webkit-backdrop-filter: blur(8px) saturate(170%);
+  box-shadow:
+    inset 0 3px 6px rgba(255,255,255,0.95),
+    inset 0 -8px 16px rgba(160,180,230,0.22),
+    0 14px 28px -14px rgba(15,29,61,0.45);
+  color: #0f1d3d;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.bo-player .bo-bubble:active { transform: scale(0.94); }
+.bo-player .bo-bubble.bo-on {
+  box-shadow: inset 0 3px 6px #fff, 0 0 0 3px color-mix(in srgb, var(--bo-a) 75%, transparent), 0 14px 28px -12px color-mix(in srgb, var(--bo-a) 75%, transparent);
+}
+
+/* artwork frame: thick glass rim lit by the artwork colour */
+.bo-player .bo-frame {
+  position: relative; padding: 14px; border-radius: 40px;
+  background: linear-gradient(150deg, rgba(255,255,255,0.9), rgba(255,255,255,0.3));
+  border: 3px solid rgba(255,255,255,0.9);
+  box-shadow:
+    inset 0 2px 0 #fff,
+    inset 0 0 0 1px color-mix(in srgb, var(--bo-a) 45%, transparent),
+    0 0 0 8px rgba(255,255,255,0.3),
+    0 26px 56px -18px color-mix(in srgb, var(--bo-b) 85%, transparent),
+    0 0 60px -6px color-mix(in srgb, var(--bo-a) 60%, transparent);
+}
+
+/* big play ball: artwork gradient with a glossy highlight */
+.bo-player .bo-play {
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95) 0 9%, transparent 24%),
+    linear-gradient(145deg, var(--bo-a) 0%, var(--bo-b) 55%, var(--bo-c) 100%);
+  border: 2px solid rgba(255,255,255,0.92);
+  box-shadow:
+    inset 0 4px 12px rgba(255,255,255,0.55),
+    inset 0 -18px 28px rgba(0,0,0,0.14),
+    0 22px 44px -12px color-mix(in srgb, var(--bo-a) 80%, transparent);
+  color: #0f1d3d;
+  transition: transform 160ms ease;
+}
+.bo-player .bo-play:active { transform: scale(0.95); }
+
+/* thick seek / volume bar */
+.bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
+.bo-player .bo-track {
+  position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
+  border-radius: 9999px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.4));
+  border: 1px solid rgba(255,255,255,0.8);
+  box-shadow: inset 0 2px 5px rgba(15,29,61,0.16), 0 1px 0 rgba(255,255,255,0.9);
+}
+.bo-player .bo-fill {
+  height: 100%; border-radius: 9999px;
+  background: linear-gradient(90deg, var(--bo-a), var(--bo-b) 70%, var(--bo-c));
+  box-shadow: inset 0 2px 3px rgba(255,255,255,0.6), 0 0 14px color-mix(in srgb, var(--bo-a) 55%, transparent);
+}
+.bo-player .bo-thumb {
+  position: absolute; top: 50%; width: 36px; height: 36px; transform: translate(-50%, -50%);
+  border-radius: 9999px; pointer-events: none;
+  background:
+    radial-gradient(circle at 34% 28%, #fff 0 16%, transparent 30%),
+    linear-gradient(145deg, var(--bo-a) 0%, var(--bo-b) 60%, var(--bo-c) 100%);
+  border: 2px solid rgba(255,255,255,0.97);
+  box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--bo-a) 80%, transparent), inset 0 -4px 8px rgba(0,0,0,0.12);
+}
+
+/* Up/down/left/right gesture area stays invisible */
+.bo-player .bo-volume-icon { color: #0f1d3d; }
