@@ -159,9 +159,9 @@ export function BeeOpPlayer() {
           <button
             type="button"
             onClick={() => s.openSheet({ type: 'output' })}
-            className="bo-bubble flex h-14 items-center gap-2 rounded-full px-6 text-[15px] font-medium"
+            className="bo-bubble flex h-7 items-center gap-1 rounded-full px-3 text-[11px] font-medium"
           >
-            <Volume2 className="size-5" /> Phone speaker
+            <Volume2 className="size-3" /> Phone speaker
           </button>
           <IconBtn label="More options" onClick={() => s.openSheet({ type: 'player-menu' })} className="bo-bubble size-16">
             <MoreHorizontal className="size-7" />
@@ -206,8 +206,8 @@ export function BeeOpPlayer() {
 
         {/* transport: big glass bubbles, glossy play ball */}
         <div className="flex shrink-0 items-center justify-between">
-          <IconBtn label="Shuffle" aria-pressed={s.shuffle} onClick={s.toggleShuffle} className={cn('bo-bubble size-16', s.shuffle && 'bo-on')}>
-            <Shuffle className="size-6" />
+          <IconBtn label="Shuffle" aria-pressed={s.shuffle} onClick={s.toggleShuffle} className={cn('bo-bubble size-[30px]', s.shuffle && 'bo-on')}>
+            <Shuffle className="size-3" />
           </IconBtn>
           <IconBtn label="Previous" onClick={() => void s.prev()} className="bo-bubble size-[72px]">
             <SkipBack className="size-7 fill-current" />
@@ -218,8 +218,8 @@ export function BeeOpPlayer() {
           <IconBtn label="Next" onClick={() => void s.next()} className="bo-bubble size-[72px]">
             <SkipForward className="size-7 fill-current" />
           </IconBtn>
-          <IconBtn label="Repeat" onClick={s.cycleRepeat} className={cn('bo-bubble size-16', s.repeat !== 'off' && 'bo-on')}>
-            {s.repeat === 'one' ? <Repeat1 className="size-6" /> : <Repeat className="size-6" />}
+          <IconBtn label="Repeat" onClick={s.cycleRepeat} className={cn('bo-bubble size-[30px]', s.repeat !== 'off' && 'bo-on')}>
+            {s.repeat === 'one' ? <Repeat1 className="size-3" /> : <Repeat className="size-3" />}
           </IconBtn>
         </div>
 
@@ -247,8 +247,8 @@ export function BeeOpPlayer() {
         </div>
 
         <div className="flex shrink-0 justify-center">
-          <button type="button" onClick={() => s.openOverlay({ name: 'lyrics' })} className="bo-bubble flex h-14 items-center gap-2 rounded-full px-8 text-[16px] font-medium">
-            <Mic2 className="size-5" /> Lyrics <span aria-hidden>›</span>
+          <button type="button" onClick={() => s.openOverlay({ name: 'lyrics' })} className="bo-bubble flex h-7 items-center gap-1 rounded-full px-4 text-[11px] font-medium">
+            <Mic2 className="size-3" /> Lyrics <span aria-hidden>›</span>
           </button>
         </div>
       </div>
