@@ -872,3 +872,43 @@ html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
     radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) 65%, transparent) 0 20.25vw, transparent 24.75vw),
     var(--bm-bg);
 }
+
+/* ===== Settings sliders: Blur, Tint, Refraction, Depth ===== */
+/* Keep this block last, so the sliders win over the fixed values above. */
+html:not([data-glass='off']) :is(.glass, .glass-strong, .glass-ring) {
+  -webkit-backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
+  backdrop-filter: blur(var(--bm-blur)) saturate(calc(100% + var(--bm-refraction) * 40%));
+}
+/* Bottom bars get 9px more than the slider, so text stays readable */
+html:not([data-glass='off']) :is(nav.glass, .bm-mini-player.glass) {
+  -webkit-backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(calc(100% + var(--bm-refraction) * 40%));
+  backdrop-filter: blur(calc(var(--bm-blur) + 9px)) saturate(calc(100% + var(--bm-refraction) * 40%));
+}
+
+html:not([data-mode='dark']):not([data-glass='off']) :is(.glass, .glass-strong) {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, calc(0.28 * var(--bm-refraction) / 1.93)) 0%, transparent 42%, transparent 70%, rgba(255, 255, 255, calc(0.2 * var(--bm-refraction) / 1.93)) 100%),
+    color-mix(in srgb, #ffffff var(--bm-tint), transparent);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px calc(var(--bm-depth) * 5px) rgba(16, 37, 58, calc(var(--bm-depth) * 0.08)),
+    0 0 0 1px rgba(16, 37, 58, 0.07),
+    0 calc(var(--bm-depth) * 8px) calc(var(--bm-depth) * 16px) -8px rgba(16, 37, 58, calc(var(--bm-depth) * 0.25));
+}
+html:not([data-mode='dark']):not([data-glass='off']) nav.glass {
+  background: color-mix(in srgb, #ffffff calc(var(--bm-tint) + 55%), transparent);
+}
+html:not([data-glass='off']) div.cursor-pointer.rounded-2xl:is(.glass, .glass-strong) {
+  box-shadow: 0 4px 10px -6px rgba(16, 37, 58, calc(var(--bm-depth) * 0.25));
+}
+
+/* ===== Settings slider: Background (0 = plain page, 100 = full colour) ===== */
+html:not([data-mode='dark']):not([data-glass='off']) .bm-backdrop {
+  background:
+    radial-gradient(circle at 0% 4%, color-mix(in srgb, var(--bm-primary) calc(85% * var(--bm-bg-strength, 1)), transparent) 0 15.75vw, transparent 19.25vw),
+    radial-gradient(circle at 100% 22%, color-mix(in srgb, var(--bm-glow-2) calc(70% * var(--bm-bg-strength, 1)), transparent) 0 18vw, transparent 22vw),
+    radial-gradient(circle at 6% 52%, color-mix(in srgb, var(--bm-glow-1) calc(60% * var(--bm-bg-strength, 1)), transparent) 0 13vw, transparent 17vw),
+    radial-gradient(circle at 96% 70%, color-mix(in srgb, var(--bm-glow-1) calc(65% * var(--bm-bg-strength, 1)), transparent) 0 21.5vw, transparent 26.5vw),
+    radial-gradient(circle at 12% 94%, color-mix(in srgb, var(--bm-glow-2) calc(65% * var(--bm-bg-strength, 1)), transparent) 0 20.25vw, transparent 24.75vw),
+    var(--bm-bg);
+}
