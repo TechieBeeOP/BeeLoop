@@ -3,6 +3,7 @@
 import { cn } from '@/lib/utils'
 import { fmtTime, relativeDay } from '@/lib/bee/format'
 import { useBee, useCurrentSong } from '@/lib/bee/store'
+import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import type { FilterKey, Sheet, SortKey } from '@/lib/bee/types'
 import { Bell, Check, Headphones, Heart, Info, ListEnd, ListPlus, Mic2, Moon, Pencil, Plus, Share2, Smartphone, Trash2, X, Bluetooth } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -146,12 +147,68 @@ function OutputSheet() {
   )
 }
 
+function ThemeSection() {
+  const theme = useBee((s) => s.theme)
+  const setTheme = useBee((s) => s.setTheme)
+  const showToast = useBee((s) => s.showToast)
+  const go = useBee((s) => s.go)
+  const closeSheet = useBee((s) => s.closeSheet)
+  const cur = THEMES[theme]
+  // open Settings and scroll to the Theme list
+  const openThemeSettings = () => {
+    closeSheet()
+    go('settings')
+    setTimeout(() => document.getElementById('theme-h')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
+  }
+  return (
+    <div className="mb-2 flex flex-col gap-2 rounded-2xl border border-bm-line p-2.5">
+      <button type="button" onClick={openThemeSettings} className="flex items-center gap-3 rounded-xl px-1 py-1 text-left">
+        <span className="flex h-9 w-12 overflow-hidden rounded-lg" style={{ background: cur.swatches[2] }}>
+          <span className="m-1 flex-1 rounded-md" style={{ background: cur.swatches[1] }} />
+          <span className="my-1 mr-1 w-3 rounded-md" style={{ background: cur.swatches[0] }} />
+        </span>
+        <span className="flex-1">
+          <span className="block text-[11px] text-bm-muted">Theme</span>
+          <span className="block text-[13px] font-semibold text-bm-fg">{cur.name}</span>
+        </span>
+        <span className="text-xs text-bm-primary">All themes ›</span>
+      </button>
+      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
+        {THEME_ORDER.map((id) => {
+          const t = THEMES[id]
+          const active = theme === id
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active}
+              aria-label={t.name}
+              onClick={() => {
+                setTheme(id)
+                showToast(`${t.name} theme applied`)
+              }}
+              className={cn('flex w-16 shrink-0 flex-col items-center gap-1 rounded-xl p-1', active && 'ring-2 ring-bm-primary')}
+            >
+              <span className="flex h-9 w-full overflow-hidden rounded-lg" style={{ background: t.swatches[2] }}>
+                <span className="m-1 flex-1 rounded-md" style={{ background: t.swatches[1] }} />
+                <span className="my-1 mr-1 w-2.5 rounded-md" style={{ background: t.swatches[0] }} />
+              </span>
+              <span className="w-full truncate text-center text-[10px] text-bm-fg">{t.name.split(' ')[0]}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function PlayerMenu() {
   const song = useCurrentSong()
   const s = useBee()
   if (!song) return <p className="text-xs text-bm-muted">Nothing is playing.</p>
   return (
     <>
+      <ThemeSection />
       <Item icon={<Plus className="size-4" />} label="Add to playlist" onClick={() => s.openSheet({ type: 'add-to-playlist', songIds: [song.id] })} />
       <Item icon={<Share2 className="size-4" />} label="Share" onClick={() => (s.closeSheet(), void shareSong(song, s.showToast))} />
       <Item icon={<Moon className="size-4" />} label="Sleep timer" onClick={() => s.openSheet({ type: 'sleep' })} />
