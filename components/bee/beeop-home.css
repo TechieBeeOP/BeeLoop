@@ -26,17 +26,17 @@
   backdrop-filter: blur(10px);
 }
 .bo-home .bo-card {
-  position: relative; flex-shrink: 0; width: 150px; border-radius: 22px; overflow: hidden;
-  box-shadow: 0 18px 30px -18px rgba(15,29,61,0.45);
+  position: relative; flex-shrink: 0; width: 150px; height: 150px; border-radius: 24px; overflow: hidden;
+  background: #e9eefb;
+  box-shadow: 0 16px 28px -18px rgba(15,29,61,0.5);
+  border: 2px solid rgba(255,255,255,0.9);
 }
-.bo-home .bo-card-art { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
-.bo-home .bo-play-dot {
-  position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 9999px;
-  display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(145deg, #ffe27a, #ffc53d); border: 2px solid #fff;
-  box-shadow: 0 8px 18px -6px rgba(255,190,40,0.8);
-  color: #0f1d3d;
+.bo-home .bo-card-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 45%, rgba(10,16,36,0.72) 100%);
 }
+.bo-home .bo-card-text { position: absolute; left: 10px; right: 46px; bottom: 10px; min-width: 0; }
+.bo-home .bo-card .bo-play-dot { width: 34px; height: 34px; right: 8px; bottom: 8px; }
 .bo-home .bo-pill-btn {
   height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 0 18px; font-size: 14px; font-weight: 600; color: #0f1d3d;
