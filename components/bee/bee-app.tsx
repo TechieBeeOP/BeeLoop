@@ -92,7 +92,7 @@ export function BeeApp() {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
-    root.dataset.mode = mode
+    root.dataset.mode = theme === 'aurora' ? 'dark' : mode
     const bg = getComputedStyle(root).getPropertyValue('--bm-bg').trim() || THEMES[theme].themeColor
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
   }, [theme, mode])
