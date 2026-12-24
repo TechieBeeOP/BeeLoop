@@ -6,6 +6,7 @@ import { clearDb, getCover, removeSongFiles, saveAudio, saveCover } from './db'
 import { DEFAULT_EQ, EQ_PRESETS, getEngine } from './engine'
 import { uid } from './format'
 import { readMetadata, titleFromFileName } from './metadata'
+import { artworkDataUrl } from './artwork'
 import { SAMPLE_LYRICS, SAMPLE_SONGS, SEED_PLAYLISTS } from './samples'
 import type {
   AppNotification,
@@ -176,12 +177,19 @@ export const useBee = create<BeeState>()(
 
       const updateMediaSession = (song: Song) => {
         if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
-        const art = get().covers[song.id] ?? song.cover
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: song.title,
-          artist: song.artist,
-          album: song.album,
-          artwork: art ? [{ src: art, sizes: '512x512' }] : [],
+        const apply = (artwork: MediaImage[]) => {
+          if (get().currentId !== song.id) return // track changed while artwork loaded
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: song.title,
+            artist: song.artist,
+            album: song.album,
+            artwork,
+          })
+        }
+        // set text right away, then add artwork as a data URL once it is ready
+        apply([])
+        void artworkDataUrl(song.id, get().covers[song.id] ?? song.cover).then((src) => {
+          if (src) apply([{ src, sizes: '512x512', type: 'image/jpeg' }])
         })
       }
 
