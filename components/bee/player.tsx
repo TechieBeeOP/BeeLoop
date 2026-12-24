@@ -111,7 +111,7 @@ export function Transport({ big }: { big?: boolean }) {
 }
 
 // Native Android plugin, added to the APK by the release workflow.
-const SystemVolume = registerPlugin<{
+export const SystemVolume = registerPlugin<{
   get: () => Promise<{ value: number }>
   set: (options: { value: number }) => Promise<void>
 }>('BeeVolume')
