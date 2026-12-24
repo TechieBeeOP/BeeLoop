@@ -1,8 +1,8 @@
 'use client'
 
 // Aurora theme: its own home sections and player layout
-import { useState } from 'react'
 import { ChevronDown, ChevronRight, Folder, Heart, ListMusic, Mic2, Moon, MoreHorizontal, Pause, Play, Repeat, Repeat1, Settings, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Volume2 } from 'lucide-react'
+import { useRef } from 'react'
 import { fmtTime } from '@/lib/bee/format'
 import { useBee, useClock, useCurrentSong } from '@/lib/bee/store'
 import type { Song } from '@/lib/bee/types'
@@ -10,6 +10,7 @@ import { ActionRow, FilteredContent, Pills, SearchBar, groupSongs } from './home
 import { Cover, IconBtn, SectionHeader } from './primitives'
 import { Bar } from './seek'
 import { VolumeBar } from './player'
+import { useGesture } from './gesture'
 
 export function AuroraHome() {
   const songs = useBee((s) => s.songs)
@@ -76,7 +77,16 @@ export function AuroraPlayer() {
   const s = useBee()
   const t = useClock((c) => c.currentTime)
   const d = useClock((c) => c.duration) || song?.duration || 0
-  const [startX, setStartX] = useState(0)
+  const artRef = useRef<HTMLDivElement>(null)
+  const gesture = useGesture(
+    {
+      onLeft: () => void s.next(),
+      onRight: () => void s.prev(),
+      onDown: s.closeOverlay,
+      onUp: () => s.openOverlay({ name: 'queue' }),
+    },
+    artRef,
+  )
   if (!song) return null
   const fav = s.favourites.includes(song.id)
   const round = 'au-btn flex shrink-0 items-center justify-center'
@@ -88,7 +98,7 @@ export function AuroraPlayer() {
   ]
 
   return (
-    <div className="au-player fixed inset-0 overflow-hidden text-white">
+    <div className="au-player fixed inset-0 touch-none overflow-hidden text-white" {...gesture}>
       <Cover key={song.id} song={song} className="absolute inset-0 size-full scale-150 blur-3xl" rounded="rounded-none" />
       <div className="absolute inset-0 bg-black/35" />
       <div className="relative mx-auto flex h-full max-w-md flex-col gap-3 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -97,7 +107,7 @@ export function AuroraPlayer() {
           <button type="button" onClick={() => s.openSheet({ type: 'output' })} className="au-btn flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-medium"><Volume2 className="size-4" /> Phone speaker</button>
           <IconBtn label="More options" onClick={() => s.openSheet({ type: 'player-menu' })} className={`${round} size-11`}><MoreHorizontal className="size-6" /></IconBtn>
         </div>
-        <div className="flex min-h-0 flex-1 items-center justify-center" onPointerDown={(e) => setStartX(e.clientX)} onPointerUp={(e) => { const dx = e.clientX - startX; if (Math.abs(dx) > 60) void (dx < 0 ? s.next() : s.prev()) }}>
+        <div ref={artRef} className="flex min-h-0 flex-1 items-center justify-center">
           <Cover song={song} className="aspect-square max-h-full w-full shadow-2xl" rounded="rounded-[28px]" />
         </div>
         <div>
