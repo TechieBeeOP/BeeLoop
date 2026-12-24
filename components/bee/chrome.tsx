@@ -196,21 +196,21 @@ export function BottomNav() {
         aria-current={on ? 'page' : undefined}
         onClick={() => go(it.tab)}
         className={cn(
-          'relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-medium transition-colors',
+          'relative flex size-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors',
           on ? 'bg-bm-nav text-bm-nav-fg shadow-md ring-1 ring-white/45' : 'text-bm-muted',
         )}
       >
         <Icon className={cn('size-5', on && 'stroke-[2.5]')} />
         {it.label}
         {on && theme.id === 'teal' && (
-          <span className="absolute -bottom-0.5 size-1 rounded-full bg-bm-alt" />
+          <span className="absolute bottom-1 size-1 rounded-full bg-bm-alt" />
         )}
       </button>
     )
   }
 
   return (
-    <nav aria-label="Main" className="glass flex items-center gap-1 rounded-3xl p-1.5 shadow-lg">
+    <nav aria-label="Main" className="glass flex items-center justify-around rounded-full p-1.5 shadow-lg">
       {theme.micCenter ? (
         <>
           {items.slice(0, 2).map(render)}
