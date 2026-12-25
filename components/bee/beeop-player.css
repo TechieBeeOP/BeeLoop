@@ -174,4 +174,4 @@ html[data-theme='beeop'] nav[aria-label='Main'] button {
   color: #0f1d3d !important; border-radius: 9999px !important;
   font-size: 11px; font-weight: 600; padding: 6px 4px !important; gap: 3px;
 }
-html[data-theme='beeop'] nav[aria-label='Main'] button svg { width: 22px
+html[data-theme='beeop'] nav[aria-label='Main'] button svg { width: 22px; height: 22px; }
