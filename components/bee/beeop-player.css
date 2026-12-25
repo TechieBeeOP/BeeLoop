@@ -1,183 +1,156 @@
-/* BeeOP player: liquid glass controls. Every rule is scoped under .bo-player so it wins over globals.css */
+/* BeeOP: player + app shell (mini player and bottom nav).
+   Liquid glass: tinted and clear. No hard white rims, no moving white bands. */
 
-/* ---------- glass bubble: translucent and tinted by the artwork, not steel ---------- */
+/* ---------- glass bubble ---------- */
 .bo-player .bo-bubble {
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
   background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.9) 0 8%, transparent 26%),
-    radial-gradient(circle at 72% 86%, color-mix(in srgb, var(--bo-b) 34%, transparent) 0%, transparent 60%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.3) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px) saturate(190%);
-  -webkit-backdrop-filter: blur(12px) saturate(190%);
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.4) 0 5%, transparent 20%),
+    radial-gradient(circle at 70% 88%, color-mix(in srgb, var(--bo-a) 32%, transparent) 0%, transparent 62%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.2) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
   box-shadow:
-    inset 0 2px 5px rgba(255, 255, 255, 0.9),
-    inset 0 -8px 18px color-mix(in srgb, var(--bo-a) 22%, transparent),
-    0 14px 28px -14px color-mix(in srgb, var(--bo-a) 55%, rgba(15, 29, 61, 0.5));
+    inset 0 1px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -6px 14px color-mix(in srgb, var(--bo-a) 18%, transparent),
+    0 12px 24px -14px color-mix(in srgb, var(--bo-a) 50%, rgba(15, 29, 61, 0.45));
   color: #0f1d3d;
   transition: transform 380ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 220ms ease;
   will-change: transform;
 }
 .bo-player .bo-bubble > * { position: relative; z-index: 1; }
 .bo-player .bo-bubble:active {
-  transform: scale(0.88, 0.92); transition-duration: 120ms;
-  box-shadow: inset 0 6px 12px rgba(15, 29, 61, 0.12), 0 6px 14px -10px rgba(15, 29, 61, 0.4);
+  transform: scale(0.9, 0.93); transition-duration: 120ms;
+  box-shadow: inset 0 6px 12px rgba(15, 29, 61, 0.1), 0 6px 14px -10px rgba(15, 29, 61, 0.4);
 }
 .bo-player .bo-bubble.bo-on {
-  box-shadow: inset 0 2px 5px #fff, 0 0 0 3px color-mix(in srgb, var(--bo-a) 70%, transparent), 0 14px 28px -12px color-mix(in srgb, var(--bo-a) 75%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bo-a) 65%, transparent), 0 12px 24px -12px color-mix(in srgb, var(--bo-a) 70%, transparent);
 }
 
-/* ---------- artwork frame: glass rim lit by the artwork ---------- */
+/* Shuffle / repeat: were 30px, now comfortable size (reference) */
+.bo-player .size-\[30px\] { width: 56px; height: 56px; }
+.bo-player .size-\[30px\] svg { width: 22px; height: 22px; }
+
+/* coloured drift inside bubbles (replaces the white band) */
+.bo-player .bo-bubble::after,
+.bo-player .bo-play::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%;
+  background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--bo-a) 30%, transparent) 50%, transparent 100%);
+  filter: blur(12px); opacity: 0; pointer-events: none; z-index: 2;
+  transform: translateX(-100%);
+  animation: bo-glint 4.6s ease-in-out infinite;
+}
+.bo-player .bo-bubble:nth-child(2n)::after { animation-duration: 5.4s; animation-delay: -1.8s; }
+.bo-player .bo-bubble:nth-child(3n)::after { animation-duration: 6.2s; animation-delay: -3.1s; }
+@keyframes bo-glint {
+  0%, 60% { transform: translateX(-100%); opacity: 0; }
+  70% { opacity: 1; }
+  95%, 100% { transform: translateX(250%); opacity: 0; }
+}
+
+/* ---------- artwork frame: thin glass edge, no white ring ---------- */
 .bo-player .bo-frame {
-  position: relative; padding: 14px; border-radius: 40px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.18));
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  position: relative; padding: 12px; border-radius: 38px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow:
-    inset 0 2px 0 #fff,
-    inset 0 0 0 1px color-mix(in srgb, var(--bo-a) 40%, transparent),
-    0 0 0 8px rgba(255, 255, 255, 0.25),
-    0 26px 56px -18px color-mix(in srgb, var(--bo-b) 85%, transparent),
-    0 0 60px -6px color-mix(in srgb, var(--bo-a) 60%, transparent);
+    inset 0 1px 2px rgba(255, 255, 255, 0.4),
+    0 22px 48px -20px color-mix(in srgb, var(--bo-b) 70%, transparent),
+    0 0 50px -10px color-mix(in srgb, var(--bo-a) 50%, transparent);
 }
 
-/* ---------- big play ball: liquid colour inside a clear glass shell ---------- */
+/* ---------- big play: clear liquid ball tinted by the artwork ---------- */
 .bo-player .bo-play {
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background-color: color-mix(in srgb, var(--bo-b) 70%, #fff);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background-color: color-mix(in srgb, var(--bo-b) 60%, #fff);
   background-image: linear-gradient(135deg,
-    color-mix(in srgb, var(--bo-a) 80%, #fff) 0%,
-    color-mix(in srgb, var(--bo-b) 82%, #fff) 55%,
-    color-mix(in srgb, var(--bo-c) 80%, #fff) 100%);
+    color-mix(in srgb, var(--bo-a) 72%, #fff) 0%,
+    color-mix(in srgb, var(--bo-c) 68%, #fff) 100%);
   box-shadow:
-    inset 0 4px 10px rgba(255, 255, 255, 0.7),
-    inset 0 -10px 22px color-mix(in srgb, var(--bo-c) 45%, transparent),
-    0 22px 40px -12px color-mix(in srgb, var(--bo-a) 70%, transparent),
-    0 0 34px -4px color-mix(in srgb, var(--bo-b) 55%, transparent);
+    inset 0 3px 8px rgba(255, 255, 255, 0.4),
+    inset 0 -12px 24px color-mix(in srgb, var(--bo-c) 35%, transparent),
+    0 20px 38px -14px color-mix(in srgb, var(--bo-a) 60%, transparent);
   color: #0f1d3d;
   transition: transform 380ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 220ms ease;
   will-change: transform;
 }
-/* colour swirl that moves inside the ball, like liquid */
 .bo-player .bo-play::before {
   content: ""; position: absolute; inset: -35%; z-index: 0; pointer-events: none;
   background: conic-gradient(from 0deg,
-    color-mix(in srgb, var(--bo-a) 85%, #fff),
-    color-mix(in srgb, var(--bo-b) 85%, #fff),
-    color-mix(in srgb, var(--bo-c) 85%, #fff),
-    color-mix(in srgb, var(--bo-a) 85%, #fff));
-  opacity: 0.55; filter: blur(10px);
-  animation: bo-swirl 9s linear infinite;
+    color-mix(in srgb, var(--bo-a) 70%, #fff),
+    color-mix(in srgb, var(--bo-b) 70%, #fff),
+    color-mix(in srgb, var(--bo-c) 70%, #fff),
+    color-mix(in srgb, var(--bo-a) 70%, #fff));
+  opacity: 0.4; filter: blur(14px);
+  animation: bo-swirl 10s linear infinite;
 }
 .bo-player .bo-play > * { position: relative; z-index: 1; }
 .bo-player .bo-play:active { transform: scale(0.95); }
 @keyframes bo-swirl { to { transform: rotate(360deg); } }
 
-/* ---------- soft glint that drifts across bubbles and the play ball ---------- */
-.bo-player .bo-bubble::after,
-.bo-player .bo-play::after {
-  content: ""; position: absolute; top: -15%; bottom: -15%; left: 0; width: 55%;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
-  filter: blur(4px); pointer-events: none; z-index: 2;
-  transform: translateX(-100%);
-  animation: bo-glint 3.8s ease-in-out infinite;
-}
-.bo-player .bo-bubble:nth-child(2n)::after { animation-duration: 4.6s; animation-delay: -1.8s; }
-.bo-player .bo-bubble:nth-child(3n)::after { animation-duration: 5.2s; animation-delay: -3.1s; }
-@keyframes bo-glint {
-  0%, 58% { transform: translateX(-100%); opacity: 0; }
-  64% { opacity: 1; }
-  92%, 100% { transform: translateX(260%); opacity: 0; }
-}
-
-/* ---------- seek and volume bars: coloured, glassy ---------- */
+/* ---------- seek and volume bars ---------- */
 .bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
 .bo-player .bo-track {
   position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
   border-radius: 9999px; overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.28));
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 2px 5px rgba(15, 29, 61, 0.14), 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 3px rgba(15, 29, 61, 0.12);
   transition: transform 220ms cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 .bo-player .bo-fill {
   position: relative; overflow: hidden; height: 100%; border-radius: 9999px;
   background: linear-gradient(90deg,
-    color-mix(in srgb, var(--bo-a) 82%, #fff),
-    color-mix(in srgb, var(--bo-b) 82%, #fff) 70%,
-    color-mix(in srgb, var(--bo-c) 82%, #fff));
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 0 14px color-mix(in srgb, var(--bo-a) 50%, transparent);
+    color-mix(in srgb, var(--bo-a) 85%, transparent),
+    color-mix(in srgb, var(--bo-b) 85%, transparent) 70%,
+    color-mix(in srgb, var(--bo-c) 85%, transparent));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--bo-a) 40%, transparent);
 }
 .bo-player .bo-fill::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  animation: bo-shine 2.8s linear infinite;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bo-c) 55%, transparent), transparent);
+  filter: blur(3px);
+  animation: bo-shine 3s linear infinite;
 }
 @keyframes bo-shine { 0% { transform: translateX(0); } 100% { transform: translateX(340%); } }
-.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.22); }
+.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
 .bo-player .bo-thumb {
-  position: absolute; top: 50%; width: 36px; height: 36px; transform: translate(-50%, -50%);
+  position: absolute; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%);
   border-radius: 9999px; pointer-events: none;
   background:
-    radial-gradient(circle at 34% 28%, #fff 0 16%, transparent 32%),
-    linear-gradient(145deg, color-mix(in srgb, var(--bo-a) 80%, #fff) 0%, color-mix(in srgb, var(--bo-b) 80%, #fff) 60%);
-  border: 2px solid rgba(255, 255, 255, 0.97);
-  box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--bo-a) 80%, transparent), inset 0 -3px 6px color-mix(in srgb, var(--bo-c) 40%, transparent);
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.7) 0 12%, transparent 28%),
+    linear-gradient(145deg, color-mix(in srgb, var(--bo-a) 85%, #fff) 0%, color-mix(in srgb, var(--bo-b) 85%, #fff) 60%);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--bo-a) 70%, transparent);
   transition: box-shadow 200ms ease;
 }
-.bo-player .bo-bar:active .bo-thumb { box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--bo-a) 90%, transparent), inset 0 -3px 6px color-mix(in srgb, var(--bo-c) 40%, transparent); }
+.bo-player .bo-bar:active .bo-thumb { box-shadow: 0 10px 20px -6px color-mix(in srgb, var(--bo-a) 80%, transparent); }
 
 .bo-player .bo-volume-icon { color: #0f1d3d; }
 
-/* ---------- artwork-coloured background (day = pale sky, night = deep glass) ---------- */
+/* ---------- background: pale glass sky tinted by the artwork ---------- */
 .bo-player .bo-bg {
   background:
-    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 92%, transparent) 0%, transparent 72%),
-    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 88%, transparent) 0%, transparent 72%),
-    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 90%, transparent) 0%, transparent 74%),
-    radial-gradient(55% 45% at 55% 50%, color-mix(in srgb, var(--bo-a) 45%, transparent) 0%, transparent 80%),
-    linear-gradient(180deg, #f1f6ff 0%, #fffaf2 100%);
-  filter: saturate(155%);
+    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 72%),
+    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 75%, transparent) 0%, transparent 72%),
+    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 80%, transparent) 0%, transparent 74%),
+    linear-gradient(180deg, #eef5ff 0%, #fbfaff 100%);
+  filter: saturate(140%);
 }
 
-/* ---------- dark mode overrides (more specific than globals.css) ---------- */
+/* ---------- dark mode (more specific than globals.css) ---------- */
 html[data-mode='dark'] .bo-player .bo-bg {
   background:
-    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 72%),
-    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 60%, transparent) 0%, transparent 72%),
-    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 74%),
+    radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 60%, transparent) 0%, transparent 72%),
+    radial-gradient(70% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 50%, transparent) 0%, transparent 72%),
+    radial-gradient(85% 60% at 30% 96%, color-mix(in srgb, var(--bo-b) 55%, transparent) 0%, transparent 74%),
     linear-gradient(180deg, #0b1020 0%, #05070f 100%);
 }
 html[data-mode='dark'] .bo-player .bo-bubble {
   color: #f2f5ff;
   background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.35) 0 8%, transparent 26%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.14) 100%);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.3),
-    inset 0 -8px 18px color-mix(in srgb, var(--bo-a) 25%, transparent),
-    0 14px 30px -12px rgba(0, 0, 0, 0.6);
-}
-html[data-mode='dark'] .bo-player .bo-frame {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 22px 50px -18px rgba(0, 0, 0, 0.7),
-    0 0 50px -8px color-mix(in srgb, var(--bo-a) 60%, transparent);
-}
-html[data-mode='dark'] .bo-player .bo-play { color: #0b1020; }
-
-/* ---------- reduced motion: keep the glass, drop the movement ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .bo-player .bo-bubble::after,
-  .bo-player .bo-play::after,
-  .bo-player .bo-play::before,
-  .bo-player .bo-fill::after { animation: none; display: none; }
-  .bo-player .bo-bubble,
-  .bo-player .bo-play,
-  .bo-player .bo-track,
-  .bo-player .bo-thumb { transition: none !important; }
-}
+    radial-gradient(circle at 32% 26
