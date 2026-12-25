@@ -7,6 +7,7 @@ import { ChevronDown, Heart, ListMusic, Mic2, MoreHorizontal, Moon, Pause, Play,
 import { fmtTime } from '@/lib/bee/format'
 import { paletteFor } from '@/lib/bee/palette'
 import { lensDataUrl } from '@/lib/bee/lens'
+import { artworkDataUrl } from '@/lib/bee/artwork'
 import { isNative } from '@/lib/bee/native'
 import { useBee, useClock, useCover, useCurrentSong } from '@/lib/bee/store'
 import { cn } from '@/lib/utils'
@@ -126,19 +127,24 @@ export function BeeOpPlayer() {
 
   useEffect(() => {
     let alive = true
-    if (cover) {
-      void paletteFor(cover).then((p) => alive && setPal(p))
-      void lensDataUrl(cover, 1).then((u) => alive && setLensPlay(u))
-      void lensDataUrl(cover, 0.42).then((u) => alive && setLensBubble(u))
-    } else {
+    if (!cover || !song) {
       setPal(FALLBACK)
       setLensPlay(undefined)
       setLensBubble(undefined)
+      return
     }
+    // device covers come from a local URL that canvas refuses to read; turn it into a data: URL first
+    void artworkDataUrl(song.id, cover).then((data) => {
+      if (!alive || !data) return
+      void paletteFor(data).then((p) => alive && setPal(p))
+      void lensDataUrl(data, 1).then((u) => alive && setLensPlay(u))
+      void lensDataUrl(data, 0.42).then((u) => alive && setLensBubble(u))
+    })
     return () => {
       alive = false
     }
-  }, [cover])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cover, song?.id])
 
   const gesture = useGesture(
     {
