@@ -38,3 +38,24 @@ html[data-mode='dark'] .bo-player .bo-bg {
   border-radius: 9999px; pointer-events: none;
 }
 .bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
+
+/* artwork covers the whole glass frame (no inner gap) */
+.bo-player .bo-frame { padding: 0; }
+
+/* ---------- FULL-PLAYER ARTWORK AURA: the whole screen takes the artwork colour ---------- */
+.bo-player .bo-bg {
+  background:
+    radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 70%),
+    radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 22%, #fff8f4), color-mix(in srgb, var(--bo-b) 16%, #fffaf4));
+  filter: saturate(150%);
+  transform: none;
+}
+html[data-mode='dark'] .bo-player .bo-bg {
+  background:
+    radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 55%, transparent) 0%, transparent 70%),
+    radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 50%, transparent) 0%, transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c));
+}
