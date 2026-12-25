@@ -97,7 +97,8 @@ function paint() {
     const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2))
     // light mode: no extra saturation, or dark covers turn the glass into solid discs
     const tone = root.dataset.mode === 'dark' ? 'saturate(170%) brightness(1.04)' : 'saturate(108%) brightness(1.03)'
-    const value = `url(#${filterFor(w, h, r)}) ${tone}`
+    const sliders = 'blur(var(--bm-blur, 0px)) contrast(calc(100% + var(--bm-refraction, 0) * 8%))'
+    const value = `url(#${filterFor(w, h, r)}) ${tone} ${sliders}`
     if (el.style.getPropertyValue('backdrop-filter') === value) return
     el.style.setProperty('backdrop-filter', value, 'important')
     el.style.setProperty('-webkit-backdrop-filter', value, 'important')
