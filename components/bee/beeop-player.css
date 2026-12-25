@@ -25,3 +25,16 @@ html[data-mode='dark'] .bo-player .bo-bg {
   padding: 16px;
   border-radius: 42px;
 }
+
+/* ---------- BAR GEOMETRY (restored: without these the seek and volume bars are invisible) ---------- */
+.bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
+.bo-player .bo-track {
+  position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
+  border-radius: 9999px; overflow: hidden;
+}
+.bo-player .bo-fill { height: 100%; border-radius: 9999px; }
+.bo-player .bo-thumb {
+  position: absolute; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%);
+  border-radius: 9999px; pointer-events: none;
+}
+.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
