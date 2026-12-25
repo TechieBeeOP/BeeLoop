@@ -158,17 +158,18 @@ export function SearchBar() {
           ? 'Search songs, artists...'
           : 'Search songs, artists, albums...'
   const inner = theme.id === 'teal'
+  const big = theme.id === 'aurora'
   return (
-    <div className="flex items-center gap-2">
-      <label className="glass relative flex h-10 flex-1 items-center gap-2 rounded-full pl-3.5 pr-1">
-        <Search className="size-4 shrink-0 text-bm-muted" aria-hidden />
+    <div className={cn('flex items-center', big ? 'gap-1.5' : 'gap-2')}>
+      <label className={cn('glass relative flex flex-1 items-center rounded-full pr-1', big ? 'h-14 gap-3 pl-5' : 'h-10 gap-2 pl-3.5')}>
+        <Search className={cn('shrink-0 text-bm-muted', big ? 'size-5' : 'size-4')} aria-hidden />
         <span className="sr-only">Search</span>
         <input
           id="bm-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent text-[13px] text-bm-fg outline-none placeholder:text-bm-muted"
+          className={cn('h-full min-w-0 flex-1 bg-transparent text-bm-fg outline-none placeholder:text-bm-muted', big ? 'text-[15px]' : 'text-[13px]')}
         />
         {query && (
           <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="p-1 text-bm-muted">
@@ -192,8 +193,9 @@ export function SearchBar() {
           aria-label="Sort and filter"
           onClick={() => openSheet({ type: 'sort-filter' })}
           className={cn(
-            'glass flex size-10 shrink-0 items-center justify-center text-bm-fg',
-            theme.id === 'minimal' ? 'rounded-full' : 'rounded-xl',
+            'glass flex shrink-0 items-center justify-center text-bm-fg',
+            big ? 'size-12 [&_svg]:size-6' : 'size-10',
+            theme.id === 'minimal' || big ? 'rounded-full' : 'rounded-xl',
           )}
         >
           <SlidersHorizontal className="size-4" />

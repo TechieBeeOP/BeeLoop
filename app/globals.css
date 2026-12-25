@@ -390,10 +390,10 @@ button:active {
 
 .bm-backdrop {
   background:
-    radial-gradient(62% 44% at 94% 6%, color-mix(in srgb, var(--bm-glow-2) 52%, transparent) 0%, transparent 72%),
-    radial-gradient(58% 42% at 4% 30%, color-mix(in srgb, var(--bm-glow-1) 48%, transparent) 0%, transparent 72%),
-    radial-gradient(54% 38% at 96% 84%, color-mix(in srgb, var(--bm-glow-1) 40%, transparent) 0%, transparent 74%),
-    radial-gradient(50% 34% at 6% 96%, color-mix(in srgb, var(--bm-glow-2) 34%, transparent) 0%, transparent 72%),
+    radial-gradient(62% 44% at 94% 6%, color-mix(in srgb, var(--bm-glow-2) calc(52% * var(--bm-bg-strength, 1)), transparent) 0%, transparent 72%),
+    radial-gradient(58% 42% at 4% 30%, color-mix(in srgb, var(--bm-glow-1) calc(48% * var(--bm-bg-strength, 1)), transparent) 0%, transparent 72%),
+    radial-gradient(54% 38% at 96% 84%, color-mix(in srgb, var(--bm-glow-1) calc(40% * var(--bm-bg-strength, 1)), transparent) 0%, transparent 74%),
+    radial-gradient(50% 34% at 6% 96%, color-mix(in srgb, var(--bm-glow-2) calc(34% * var(--bm-bg-strength, 1)), transparent) 0%, transparent 72%),
     var(--bm-bg);
 }
 
@@ -977,7 +977,7 @@ html[data-theme='aurora'][data-mode] {
   --bm-alt-fg: #10253a;
 }
 html[data-theme='aurora'][data-mode] :is(body, .bm-backdrop) {
-  background: radial-gradient(circle at 8% 6%, var(--bm-glow-1), transparent 45vw), radial-gradient(circle at 92% 40%, var(--bm-glow-2), transparent 55vw), var(--bm-bg);
+  background: radial-gradient(circle at 8% 6%, color-mix(in srgb, var(--bm-glow-1) calc(100% * var(--bm-bg-strength, 1)), transparent), transparent 45vw), radial-gradient(circle at 92% 40%, color-mix(in srgb, var(--bm-glow-2) calc(100% * var(--bm-bg-strength, 1)), transparent), transparent 55vw), var(--bm-bg);
 }
 html[data-theme='aurora'][data-mode] :is(.glass, .glass-strong, .au-btn) {
   background: linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 45%, rgba(255,255,255,0.1));

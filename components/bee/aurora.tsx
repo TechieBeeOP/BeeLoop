@@ -25,11 +25,16 @@ export function AuroraHome() {
     push({ name: 'list', kind: 'group', title, ids: list.map((s) => s.id) })
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+    // On the default view the content is pushed down so Recent Albums sits just above the mini player.
+    // 174px = mini player + nav + a small gap; 12rem = the bottom padding of <main>.
+    <div
+      className={`flex flex-col gap-3 ${showSections ? 'mb-[calc(174px+env(safe-area-inset-bottom)-12rem)] min-h-[calc(100dvh-174px-env(safe-area-inset-bottom)-max(1rem,env(safe-area-inset-top)))]' : ''}`}
+    >
+      {showSections && <div className="grow-[3]" aria-hidden />}
+      <div className="-mx-2 flex items-center gap-1.5">
         <div className="min-w-0 flex-1"><SearchBar /></div>
-        <IconBtn label="Settings" onClick={() => go('settings')} className="glass size-10 text-bm-fg">
-          <Settings className="size-5" />
+        <IconBtn label="Settings" onClick={() => go('settings')} className="glass size-12 shrink-0 text-bm-fg">
+          <Settings className="size-6" />
         </IconBtn>
       </div>
       <Pills />
@@ -38,6 +43,7 @@ export function AuroraHome() {
         <FilteredContent />
       ) : (
         <>
+          <div className="grow" aria-hidden />
           <SectionHeader title="Quick Picks" />
           <div className="grid grid-cols-2 gap-2">
             {picks.map((s) => (
@@ -47,6 +53,7 @@ export function AuroraHome() {
               </button>
             ))}
           </div>
+          <div className="grow" aria-hidden />
           <SectionHeader title="Folders" />
           {folders.map(([name, list]) => (
             <button key={name} type="button" onClick={() => open(name, list)} className="glass flex items-center gap-4 rounded-2xl px-4 py-3 text-left text-bm-fg">
@@ -58,6 +65,7 @@ export function AuroraHome() {
               <ChevronRight className="size-4" />
             </button>
           ))}
+          <div className="grow" aria-hidden />
           <SectionHeader title="Recent Albums" />
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4">
             {albums.map(([name, list]) => (
