@@ -145,7 +145,7 @@ html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-track {
 html[data-theme='beeop'] body .bm-mini-player.glass,
 html[data-theme='beeop'] body nav[aria-label='Main'] {
   background:
-    linear-gradient(160deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.42) 55%, rgba(255,255,255,0.58) 100%),
+    linear-gradient(160deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.18) 55%, rgba(255,255,255,0.32) 100%),
     radial-gradient(90% 140% at 10% 0%, color-mix(in srgb, var(--bo-a, #ffd23f) 22%, transparent), transparent 60%),
     radial-gradient(90% 140% at 90% 100%, color-mix(in srgb, var(--bo-c, #4f8cff) 18%, transparent), transparent 60%) !important;
   border: 1px solid rgba(255,255,255,0.85) !important;
@@ -184,15 +184,18 @@ html[data-theme='beeop'][data-mode='dark'] .bo-home h2 { color: #0f1d3d; }
    LIGHT MODE: 3D crystal glass, artwork colours, dark depth shadows
    ===================================================================== */
 
-/* ambient: blurred colour blobs behind the screen */
+/* ambient: the whole screen takes the artwork colours */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bg {
   background:
-    radial-gradient(60% 40% at 15% 10%, rgba(96,165,250,0.85) 0%, transparent 70%),
-    radial-gradient(55% 40% at 90% 40%, rgba(251,191,36,0.6) 0%, transparent 70%),
-    radial-gradient(70% 45% at 30% 100%, rgba(248,250,252,0.95) 0%, transparent 72%),
-    linear-gradient(180deg, #e9f3ff 0%, #f5f9ff 50%, #fdf6e3 100%);
-  filter: blur(55px) saturate(140%);
-  transform: translateZ(0);
+    radial-gradient(90% 60% at 15% 8%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 70%),
+    radial-gradient(80% 55% at 92% 42%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(90% 60% at 25% 96%, color-mix(in srgb, var(--bo-b) 60%, transparent) 0%, transparent 72%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bo-a) 30%, #ffffff) 0%,
+      color-mix(in srgb, var(--bo-c) 18%, #ffffff) 50%,
+      color-mix(in srgb, var(--bo-b) 26%, #ffffff) 100%);
+  filter: blur(30px) saturate(140%);
+  transform: scale(1.15);
 }
 
 /* round controls + pills: thick convex crystal glass */
@@ -214,7 +217,7 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::after {
   position: absolute; left: 8%; right: 8%; top: 4%; height: 46%;
   border-radius: 999px 999px 60% 60% / 999px 999px 40% 40%;
   background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0));
-  opacity: 0.5;
+  opacity: 0.3;
   pointer-events: none;
   z-index: 1;
 }
