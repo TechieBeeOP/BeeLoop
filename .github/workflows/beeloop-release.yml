@@ -42,9 +42,7 @@ jobs:
             appId: 'com.beeloop.app',
             appName: 'BeeLoop',
             webDir: 'out',
-            plugins: {
-              MediaSession: { foregroundService: 'always' },
-            },
+            plugins: {},
           }
           export default config
           EOF
@@ -54,6 +52,14 @@ jobs:
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+      - name: Add native playback service
+        run: |
+          DIR=android/app/src/main/java/com/beeloop/app
+          mkdir -p "$DIR"
+          cp android-src/com/beeloop/app/BeePlaybackService.java "$DIR/"
+          cp android-src/com/beeloop/app/BeePlayerPlugin.java "$DIR/"
+          cp android-src/com/beeloop/app/MainActivity.java "$DIR/"
+          echo "native playback sources copied"
       - name: Patch Android manifest
         run: |
           python3 - <<'PY'
@@ -74,6 +80,9 @@ jobs:
           '''
           if 'READ_MEDIA_AUDIO' not in s:
               s = s.replace('<application', perms + '    <application', 1)
+          svc = '<service android:name="com.beeloop.app.BeePlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" />'
+          if 'BeePlaybackService' not in s:
+              s = s.replace('</application>', '    ' + svc + '\n    </application>', 1)
           open(p, 'w').write(s)
           print('manifest patched')
           PY
@@ -114,20 +123,6 @@ jobs:
                   int level = (int) Math.round(value * am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
                   am.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0);
                   call.resolve();
-              }
-          }
-          EOF
-          cat > "$DIR/MainActivity.java" <<'EOF'
-          package com.beeloop.app;
-
-          import android.os.Bundle;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(BeeVolumePlugin.class);
-                  super.onCreate(savedInstanceState);
               }
           }
           EOF
