@@ -65,12 +65,16 @@ html[data-mode='dark'][data-theme]:not([data-theme='beeop']) .glass-strong {
 }
 
 /* ---------- MAIN BACKGROUND BLUR: driven by the Background slider (0% clear, 100% softest) ---------- */
+/* the backdrop becomes its own stacking context, so its blur layer sits BEHIND the content, not over it */
+html[data-theme]:not([data-theme='beeop']) .bm-backdrop {
+  isolation: isolate;
+}
 html[data-theme]:not([data-theme='beeop']) .bm-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
   -webkit-backdrop-filter: blur(var(--bm-bg-blur, 0px));
   backdrop-filter: blur(var(--bm-bg-blur, 0px));
 }
