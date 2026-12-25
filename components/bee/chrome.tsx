@@ -14,7 +14,6 @@ import {
   Home,
   LayoutGrid,
   ListMusic,
-  Mic,
   Music,
   Pause,
   Play,
@@ -216,11 +215,11 @@ export function BottomNav() {
           {items.slice(0, 2).map(render)}
           <button
             type="button"
-            aria-label="Voice search"
-            onClick={voiceSearch}
-            className="-mt-6 flex size-14 shrink-0 items-center justify-center rounded-full bg-bm-alt text-bm-alt-fg shadow-lg ring-4 ring-white/70"
+            aria-label="Favourites"
+            onClick={() => go('favourites')}
+            className="flex size-12 shrink-0 items-center justify-center self-center rounded-full bg-bm-alt text-bm-alt-fg shadow-lg ring-4 ring-white/70"
           >
-            <Mic className="size-6" />
+            <Heart className="size-5" />
           </button>
           {items.slice(2).map(render)}
         </>

@@ -69,7 +69,7 @@ function GlassScreen({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="relative h-44 overflow-hidden rounded-3xl">
-        <img src="/art/featured-terracotta.png" alt="" className="absolute inset-0 size-full object-cover" />
+        <img src="/placeholder.svg" alt="" className="absolute inset-0 size-full object-cover" />
         <div className="absolute inset-x-4 bottom-4 top-6">
           <div className="glass flex h-full items-center rounded-3xl px-5">
             <span className="text-4xl font-semibold tabular-nums text-bm-fg">{clock}</span>
@@ -140,7 +140,7 @@ export function SettingsScreen() {
       <ScreenHeader title="Profile & Settings" subtitle="Everything is stored on this device" />
 
       <div className="glass flex items-center gap-3 rounded-3xl p-3">
-        <img src="/brand/avatar.png" alt="" className="size-14 rounded-full object-cover ring-2 ring-bm-primary" />
+        <img src="/placeholder.svg" alt="" className="size-14 rounded-full object-cover ring-2 ring-bm-primary" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-bm-fg">Bee Listener</p>
           <p className="text-[11px] text-bm-muted">Offline profile • no account needed</p>

@@ -183,7 +183,7 @@ export function Avatar({ className }: { className?: string }) {
       aria-label="Open profile and settings"
       className={cn('glass size-10 overflow-hidden rounded-full p-0.5', className)}
     >
-      <img src="/brand/avatar.png" alt="" className="size-full rounded-full object-cover" />
+      <img src="/placeholder.svg" alt="" className="size-full rounded-full object-cover" />
     </button>
   )
 }
