@@ -1,29 +1,49 @@
 /* BeeOP player: match the approved reference, day and night.
-   Loaded after beeop-glass.css. Sizes are measured from the reference (1 css px ≈ 2.96 screenshot px). */
+   Loaded after beeop-glass.css. All rules scoped under .bo-player. */
+
+/* ---------- layout: nothing overlaps, everything breathes with the screen height ---------- */
+.bo-player > div:nth-child(2) {
+  gap: clamp(6px, 1.4dvh, 14px) !important;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1rem) !important;
+}
+/* artwork box keeps its size and never shrinks into the bars around it */
+.bo-player > div:nth-child(2) > div:nth-child(2) {
+  flex: 0 0 auto !important;
+  min-height: 0;
+  padding-top: clamp(4px, 1.2dvh, 12px);
+}
+.bo-player .bo-frame { width: min(86vw, 22rem, 42dvh) !important; padding: 0 !important; border-radius: 36px; }
+.bo-player .bo-frame > div { border-radius: 34px !important; }
 
 /* ---------- sizes ---------- */
-.bo-player .bo-frame { width: min(88vw, 24rem) !important; padding: 0 !important; border-radius: 36px; }
-.bo-player .bo-frame > div { border-radius: 34px !important; }
-.bo-player .size-14 { width: 48px !important; height: 48px !important; }
 .bo-player .size-16 { width: 54px !important; height: 54px !important; }
+.bo-player .size-14 { width: 48px !important; height: 48px !important; }
 .bo-player .size-\[46px\] { width: 46px !important; height: 46px !important; }
-.bo-player .size-\[104px\] { width: 88px !important; height: 88px !important; }
-.bo-player .size-\[72px\] { width: 61px !important; height: 61px !important; }
-.bo-player .grid .size-\[72px\] { width: 58px !important; height: 58px !important; }
+.bo-player .size-\[104px\] { width: 84px !important; height: 84px !important; }
+.bo-player .size-\[72px\] { width: 60px !important; height: 60px !important; }
+.bo-player .grid .size-\[72px\] { width: 54px !important; height: 54px !important; }
 .bo-player button.h-7 { height: 34px !important; font-size: 15px; font-weight: 600; }
 .bo-player h1 { font-size: 28px; font-weight: 800; }
+
+/* ---------- seek and volume: thin track, oval glass thumb (reference) ---------- */
 .bo-player .bo-track { height: 11px !important; }
-.bo-player .bo-thumb { width: 32px !important; height: 32px !important; }
+.bo-player .bo-thumb {
+  width: 40px !important; height: 24px !important;
+  border-radius: 9999px !important;
+}
 
-/* ---------- action labels: bold, like the reference ---------- */
-.bo-player .grid { gap: 10px; }
+/* ---------- action labels ---------- */
+.bo-player .grid { gap: 8px; }
 .bo-player .grid > button > span:nth-child(2) { font-size: 15px; font-weight: 700; color: #0f1d3d; }
-.bo-player .grid > button > span:nth-child(3) { font-size: 13px; color: #6b7a99; }
+.bo-player .grid > button > span:nth-child(3) { font-size: 12px; color: #6b7a99; }
 
-/* ---------- DAY: clear tinted bubbles ---------- */
+/* ---------- background: clear, so the glass reads ---------- */
+html[data-theme='beeop'] .bo-player .bo-bg { filter: saturate(125%) !important; transform: none !important; }
+
+/* ---------- DAY: bubbles tinted from the artwork colours ---------- */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble {
   background:
-    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 42%),
     var(--bb, rgba(255, 255, 255, 0.35));
   border: none;
   box-shadow:
@@ -33,34 +53,50 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble {
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::after { display: none; }
 
-/* bubble tints: transport row */
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[46px\] { --bb: #fff3d2; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(2) { --bb: #ffe2d2; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(4) { --bb: #fff3c9; }
+/* transport tints: follow the artwork */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[46px\] {
+  --bb: color-mix(in srgb, var(--bo-c) 30%, #ffffff);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(2) {
+  --bb: color-mix(in srgb, var(--bo-a) 28%, #ffffff);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(4) {
+  --bb: color-mix(in srgb, var(--bo-b) 30%, #ffffff);
+}
 
-/* action tints: fixed per action, like the reference */
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(1) > span:first-child { --bb: #ffe3ec; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(2) > span:first-child { --bb: #e4e9f2; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(3) > span:first-child { --bb: #dff5ea; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(4) > span:first-child { --bb: #fff2b8; }
+/* action tints: follow the artwork (different role per action, but all from the same colours) */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(1) > span:first-child {
+  --bb: color-mix(in srgb, var(--bo-a) 26%, #ffffff);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(2) > span:first-child {
+  --bb: color-mix(in srgb, var(--bo-b) 18%, #e9eef6);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(3) > span:first-child {
+  --bb: color-mix(in srgb, var(--bo-c) 28%, #ffffff);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(4) > span:first-child {
+  --bb: color-mix(in srgb, var(--bo-b) 32%, #ffffff);
+}
 
-/* day: play ball, liquid blue (top-left) and yellow (bottom-right) */
+/* pill buttons: artwork tint */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player button.h-7 {
+  --bb: color-mix(in srgb, var(--bo-a) 22%, #ffffff);
+}
+
+/* day: play ball, liquid artwork colours (top-left = colour A, bottom-right = colour B) */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
   background:
     radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 26% 30%, rgba(70, 140, 255, 0.95) 0%, rgba(70, 140, 255, 0) 55%),
-    radial-gradient(circle at 78% 80%, rgba(255, 200, 40, 0.95) 0%, rgba(255, 200, 40, 0) 55%),
-    linear-gradient(160deg, #cfe6ff, #fff3c4);
+    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 95%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 95%, transparent) 0%, transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--bo-a) 25%, #ffffff), color-mix(in srgb, var(--bo-b) 30%, #ffffff));
   border: none;
   box-shadow: inset 0 -6px 14px -6px rgba(15, 29, 61, 0.12), 0 16px 30px -14px rgba(15, 29, 61, 0.35);
+  color: #0f1d3d;
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::after { display: none; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play { color: #0f1d3d; }
 
-/* day: pill buttons (Phone speaker, Lyrics) */
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player button.h-7 { --bb: #d7ebff; }
-
-/* ---------- NIGHT: same layout, dark glass tinted with the same hues ---------- */
+/* ---------- NIGHT: same layout, dark glass tinted by the artwork ---------- */
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble {
   background:
     radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
@@ -70,21 +106,38 @@ html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble {
   color: #f2f5ff;
 }
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble::after { display: none; }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[46px\] { --bb-dark: rgba(255, 220, 150, 0.14); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[72px\]:nth-child(2) { --bb-dark: rgba(255, 150, 120, 0.16); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[72px\]:nth-child(4) { --bb-dark: rgba(255, 230, 140, 0.14); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(1) > span:first-child { --bb-dark: rgba(255, 120, 170, 0.18); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(2) > span:first-child { --bb-dark: rgba(160, 170, 200, 0.16); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(3) > span:first-child { --bb-dark: rgba(120, 230, 190, 0.16); }
-html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(4) > span:first-child { --bb-dark: rgba(255, 220, 90, 0.18); }
+html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[46px\] {
+  --bb-dark: color-mix(in srgb, var(--bo-c) 22%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[72px\]:nth-child(2) {
+  --bb-dark: color-mix(in srgb, var(--bo-a) 24%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[72px\]:nth-child(4) {
+  --bb-dark: color-mix(in srgb, var(--bo-b) 24%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(1) > span:first-child {
+  --bb-dark: color-mix(in srgb, var(--bo-a) 22%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(2) > span:first-child {
+  --bb-dark: color-mix(in srgb, var(--bo-b) 16%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(3) > span:first-child {
+  --bb-dark: color-mix(in srgb, var(--bo-c) 22%, transparent);
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button:nth-child(4) > span:first-child {
+  --bb-dark: color-mix(in srgb, var(--bo-b) 26%, transparent);
+}
 html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button > span:nth-child(2) { color: #f2f5ff; }
 html[data-theme='beeop'][data-mode='dark'] .bo-player .grid > button > span:nth-child(3) { color: #9aa6c0; }
-html[data-theme='beeop'][data-mode='dark'] .bo-player button.h-7 { --bb-dark: rgba(120, 170, 255, 0.2); color: #f2f5ff; }
+html[data-theme='beeop'][data-mode='dark'] .bo-player button.h-7 {
+  --bb-dark: color-mix(in srgb, var(--bo-a) 20%, transparent);
+  color: #f2f5ff;
+}
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play {
   background:
     radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 26% 30%, rgba(70, 140, 255, 0.6) 0%, rgba(70, 140, 255, 0) 55%),
-    radial-gradient(circle at 78% 80%, rgba(255, 200, 40, 0.55) 0%, rgba(255, 200, 40, 0) 55%),
+    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 60%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 55%, transparent) 0%, transparent 55%),
     linear-gradient(160deg, rgba(20, 28, 52, 0.8), rgba(10, 16, 32, 0.9));
   border: none;
   box-shadow: inset 0 -6px 14px -6px rgba(0, 0, 0, 0.5), 0 16px 30px -14px rgba(0, 0, 0, 0.6);
