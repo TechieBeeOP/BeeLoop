@@ -357,3 +357,35 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-thumb {
 
 /* calmer background so clear bubbles do not turn into solid colour discs */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bg { filter: blur(28px) saturate(130%); }
+
+/* ---------- LIGHT MODE: clearer water-drop bubbles + colour blobs ---------- */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble,
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-thumb {
+  background: rgba(255,255,255,0.12);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), inset 0 -4px 10px color-mix(in srgb, var(--bo-a) 30%, rgba(15,23,42,0.12)), 0 12px 26px -10px rgba(15,23,42,0.22);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
+  background:
+    radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--bo-a) 65%, transparent), transparent 65%),
+    radial-gradient(circle at 75% 75%, color-mix(in srgb, var(--bo-b) 70%, transparent), transparent 62%),
+    rgba(255,255,255,0.12);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), inset 0 -4px 10px color-mix(in srgb, var(--bo-a) 30%, rgba(15,23,42,0.12)), 0 12px 26px -10px rgba(15,23,42,0.22);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble.bo-on {
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.9), inset 0 -4px 10px color-mix(in srgb, var(--bo-a) 30%, rgba(15,23,42,0.12)), 0 12px 26px -10px rgba(15,23,42,0.22), 0 0 16px 2px color-mix(in srgb, var(--bo-a) 75%, transparent);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bg {
+  background:
+    linear-gradient(rgba(255,255,255,0.22), rgba(255,255,255,0.34)),
+    radial-gradient(circle at 10% 14%, var(--bo-a) 0 9%, transparent 30%),
+    radial-gradient(circle at 92% 40%, var(--bo-b) 0 8%, transparent 29%),
+    radial-gradient(circle at 14% 64%, var(--bo-c) 0 7%, transparent 27%),
+    radial-gradient(circle at 90% 84%, var(--bo-a) 0 9%, transparent 30%),
+    radial-gradient(circle at 25% 97%, var(--bo-b) 0 9%, transparent 30%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bo-a) 20%, #ffffff),
+      #fbfaf8 55%,
+      color-mix(in srgb, var(--bo-c) 22%, #ffffff));
+  filter: blur(20px) saturate(130%);
+  transform: scale(1.12);
+}
