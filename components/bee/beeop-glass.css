@@ -19,15 +19,15 @@ nav[aria-label='Main']::before {
   content: "";
   position: absolute; inset: 0;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(135deg,
-    rgba(255,255,255,0.95) 0%,
-    color-mix(in srgb, var(--bo-a) 75%, transparent) 35%,
-    rgba(255,255,255,0.35) 60%,
-    color-mix(in srgb, var(--bo-c) 80%, transparent) 85%,
-    rgba(255,255,255,0.9) 100%);
+    rgba(255,255,255,0.7) 0%,
+    color-mix(in srgb, var(--bo-a) 45%, transparent) 35%,
+    rgba(255,255,255,0.12) 60%,
+    color-mix(in srgb, var(--bo-c) 50%, transparent) 85%,
+    rgba(255,255,255,0.6) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -35,17 +35,15 @@ nav[aria-label='Main']::before {
 
 /* ---------- ROUND CONTROLS: clear glass bubbles ---------- */
 .bo-player .bo-bubble {
-  background:
-    radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.35), transparent 62%),
-    linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.14));
+  background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.0) 60%, rgba(255,255,255,0.04));
   border: 0;
-  backdrop-filter: blur(20px) saturate(200%);
-  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
   box-shadow:
-    inset 0 0 16px color-mix(in srgb, var(--bo-a) 38%, transparent),
-    inset 8px -8px 18px -6px color-mix(in srgb, var(--bo-c) 40%, transparent),
-    inset -8px 8px 18px -6px color-mix(in srgb, var(--bo-b) 30%, transparent),
-    0 16px 32px -18px rgba(15,29,61,0.42);
+    inset 0 1px 0 rgba(255,255,255,0.55),
+    inset 0 -2px 6px -2px rgba(255,255,255,0.35),
+    inset 0 0 0 1px rgba(255,255,255,0.12),
+    0 10px 22px -14px rgba(15,29,61,0.35);
   color: #0f1d3d;
 }
 .bo-player .bo-bubble.bo-on {
@@ -57,16 +55,15 @@ nav[aria-label='Main']::before {
 
 /* ---------- PLAY BALL: deep coloured glass lens ---------- */
 .bo-player .bo-play {
-  background:
-    radial-gradient(circle at 50% 50%, transparent 55%, color-mix(in srgb, var(--bo-c) 55%, transparent) 100%),
-    linear-gradient(135deg, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, color-mix(in srgb, var(--bo-b) 60%, transparent) 50%, color-mix(in srgb, var(--bo-c) 65%, transparent) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 60%, color-mix(in srgb, var(--bo-c) 35%, transparent) 100%),
+    linear-gradient(135deg, color-mix(in srgb, var(--bo-a) 55%, transparent) 0%, color-mix(in srgb, var(--bo-b) 45%, transparent) 50%, color-mix(in srgb, var(--bo-c) 50%, transparent) 100%);
   border: 0;
-  backdrop-filter: blur(16px) saturate(230%);
-  -webkit-backdrop-filter: blur(16px) saturate(230%);
+  backdrop-filter: blur(10px) saturate(200%);
+  -webkit-backdrop-filter: blur(10px) saturate(200%);
   box-shadow:
-    inset 0 0 26px color-mix(in srgb, var(--bo-a) 50%, transparent),
-    inset 0 -22px 32px -16px rgba(15,29,61,0.25),
-    0 26px 50px -18px color-mix(in srgb, var(--bo-a) 80%, transparent);
+    inset 0 1px 0 rgba(255,255,255,0.6),
+    inset 0 -10px 18px -10px rgba(15,29,61,0.25),
+    0 20px 40px -18px color-mix(in srgb, var(--bo-a) 70%, transparent);
   color: #0f1d3d;
 }
 
@@ -74,8 +71,8 @@ nav[aria-label='Main']::before {
 .bo-player .bo-frame {
   background: linear-gradient(150deg, rgba(255,255,255,0.18), rgba(255,255,255,0.03));
   border: 0;
-  backdrop-filter: blur(18px) saturate(190%);
-  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
   box-shadow:
     inset 0 0 22px color-mix(in srgb, var(--bo-a) 35%, transparent),
     0 0 0 8px rgba(255,255,255,0.12),
@@ -85,21 +82,21 @@ nav[aria-label='Main']::before {
 
 /* ---------- BARS: clear tube, strong coloured fill, glass thumb ---------- */
 .bo-player .bo-track {
-  background: rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.08);
   border: 0;
-  backdrop-filter: blur(16px) saturate(200%);
-  -webkit-backdrop-filter: blur(16px) saturate(200%);
-  box-shadow: inset 0 0 10px rgba(15,29,61,0.12), inset 0 0 0 1px rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 0 0 1px rgba(255,255,255,0.35);
 }
 .bo-player .bo-fill {
   background: linear-gradient(90deg, color-mix(in srgb, var(--bo-a) 85%, transparent), color-mix(in srgb, var(--bo-b) 80%, transparent) 60%, color-mix(in srgb, var(--bo-c) 75%, transparent));
   box-shadow: inset 0 0 10px color-mix(in srgb, var(--bo-c) 45%, transparent);
 }
 .bo-player .bo-thumb {
-  background: color-mix(in srgb, var(--bo-a) 55%, transparent);
+  background: color-mix(in srgb, var(--bo-a) 40%, transparent);
   border: 0;
-  backdrop-filter: blur(16px) saturate(200%);
-  -webkit-backdrop-filter: blur(16px) saturate(200%);
+  backdrop-filter: blur(10px) saturate(180%);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
   box-shadow: inset 0 0 14px color-mix(in srgb, var(--bo-c) 45%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--bo-a) 70%, transparent);
 }
 
@@ -107,10 +104,10 @@ nav[aria-label='Main']::before {
 .bo-home .bo-tile {
   background:
     radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.35), transparent 62%),
-    color-mix(in srgb, var(--tile) 40%, transparent);
+    color-mix(in srgb, var(--tile) 25%, transparent);
   border: 0;
-  backdrop-filter: blur(20px) saturate(200%);
-  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  backdrop-filter: blur(12px) saturate(190%);
+  -webkit-backdrop-filter: blur(12px) saturate(190%);
   box-shadow:
     inset 0 0 14px color-mix(in srgb, var(--tile) 55%, transparent),
     inset 6px -6px 14px -4px color-mix(in srgb, var(--tile) 40%, transparent),
@@ -118,17 +115,19 @@ nav[aria-label='Main']::before {
   color: var(--ico);
 }
 
-/* ---------- MINI PLAYER + BOTTOM NAV (BeeOP only) ---------- */
+/* ---------- MINI PLAYER + BOTTOM NAV (BeeOP only): frosted glass, like the reference ---------- */
 html[data-theme='beeop'] body .bm-mini-player.glass,
 html[data-theme='beeop'] body nav[aria-label='Main'] {
   background:
-    radial-gradient(90% 120% at 15% 0%, color-mix(in srgb, var(--bo-a, #ffd23f) 22%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 85% 100%, color-mix(in srgb, var(--bo-c, #4f8cff) 20%, transparent), transparent 60%),
-    rgba(255,255,255,0.12) !important;
-  border: 0 !important;
-  backdrop-filter: blur(22px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(210%) !important;
-  box-shadow: inset 0 0 16px rgba(255,255,255,0.18), 0 14px 30px -16px rgba(15,29,61,0.35) !important;
+    linear-gradient(160deg, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.42) 55%, rgba(255,255,255,0.58) 100%),
+    radial-gradient(90% 140% at 10% 0%, color-mix(in srgb, var(--bo-a, #ffd23f) 22%, transparent), transparent 60%),
+    radial-gradient(90% 140% at 90% 100%, color-mix(in srgb, var(--bo-c, #4f8cff) 18%, transparent), transparent 60%) !important;
+  border: 1px solid rgba(255,255,255,0.85) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    0 14px 30px -14px rgba(15,29,61,0.35) !important;
   color: #0f1d3d !important;
 }
 html[data-theme='beeop'] body nav[aria-label='Main'] button {
@@ -137,11 +136,12 @@ html[data-theme='beeop'] body nav[aria-label='Main'] button {
   color: #0f1d3d !important;
 }
 html[data-theme='beeop'] body nav[aria-label='Main'] button[aria-current='page'] {
-  background: rgba(255,255,255,0.10) !important;
-  backdrop-filter: blur(16px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+  background: color-mix(in srgb, var(--bo-a, #ffd23f) 55%, rgba(255,255,255,0.4)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
   border-radius: 9999px !important;
-  box-shadow: inset 0 0 12px color-mix(in srgb, var(--bo-a, #ffd23f) 40%, transparent) !important;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--bo-a, #ffd23f) 70%, transparent) !important;
 }
 
 /* ---------- DARK MODE ---------- */
