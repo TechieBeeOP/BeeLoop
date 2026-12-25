@@ -117,6 +117,12 @@ export function initNative() {
     if (s.currentId && s.currentId !== prev.currentId) void ensureDeviceLyrics(s.currentId)
   })
   void initBackButton().catch(() => {})
-  void initMediaSession().catch(() => {})
+  // Lock-screen and notification controls are handled by the native BeePlaybackService.
+  // Next / previous pressed in the notification come back here while the app is alive.
+  window.addEventListener('bee-control', (e) => {
+    const action = (e as CustomEvent<string>).detail
+    if (action === 'next') void useBee.getState().next()
+    else if (action === 'prev') void useBee.getState().prev()
+  })
   void scanDeviceMusic(false)
 }
