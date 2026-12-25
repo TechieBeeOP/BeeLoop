@@ -63,3 +63,24 @@ html[data-mode='dark'][data-theme]:not([data-theme='beeop']) .glass-strong {
     inset 1.5px 0 0 rgba(255,255,255,0.12),
     0 18px 36px -16px rgba(0,0,0,0.7);
 }
+
+/* ---------- MAIN BACKGROUND BLUR: driven by the Background slider (0% clear, 100% softest) ---------- */
+html[data-theme]:not([data-theme='beeop']) .bm-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-backdrop-filter: blur(var(--bm-bg-blur, 0px));
+  backdrop-filter: blur(var(--bm-bg-blur, 0px));
+}
+
+/* ---------- PLAYER BACKGROUND: keep the colour clear behind the glass (no extra blur layer) ---------- */
+html[data-theme]:not([data-theme='beeop']) body[data-player-open] .bm-backdrop::after {
+  display: none;
+}
+
+/* BeeOP main screen backdrop is not fixed, so give its blur layer a positioned parent (layout unchanged) */
+html[data-theme]:not([data-theme='beeop']) .bm-backdrop.min-h-dvh {
+  position: relative;
+}
