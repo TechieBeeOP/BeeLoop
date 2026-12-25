@@ -21,7 +21,7 @@ nav[aria-label='Main']::before {
   content: "";
   position: absolute; inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.6px;
   pointer-events: none;
   z-index: 2;
   background: linear-gradient(135deg,
@@ -212,7 +212,8 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
   border: none;
   background: rgba(255,255,255,0.03);
   box-shadow:
-    inset 0 0 8px -3px rgba(255,255,255,0.85),
+    inset 0 0 0 0.5px rgba(60,80,130,0.16),
+    inset 0 0 9px -3px rgba(255,255,255,0.95),
     0 1px 2px rgba(15,23,42,0.08),
     0 12px 18px -11px rgba(15,23,42,0.34);
 }
@@ -229,18 +230,18 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::before {
   display: block;
   position: absolute; inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.6px;
   pointer-events: none;
   background: conic-gradient(from 0deg,
-    rgba(255,255,255,0.5), rgba(150,170,215,0.18) 70deg, rgba(255,255,255,0.9) 135deg,
-    rgba(255,255,255,0.3) 190deg, rgba(150,170,215,0.18) 250deg, rgba(255,255,255,0.95) 315deg, rgba(255,255,255,0.5));
+    rgba(255,255,255,0.75), rgba(150,170,215,0.35) 70deg, #fff 135deg,
+    rgba(255,255,255,0.55) 190deg, rgba(150,170,215,0.35) 250deg, #fff 315deg, rgba(255,255,255,0.75));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-/* no second inner ring */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::after,
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::after { display: none; }
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::after { content: ""; display: block; position: absolute; inset: 3px; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 3px 3px 1.5px -2px #fff, inset -3px -3px 1.5px -2px rgba(255,255,255,0.9); }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble.bo-on {
   box-shadow: inset 0 0 9px -3px #fff, 0 0 0 1.5px var(--bo-a), 0 0 14px color-mix(in srgb, var(--bo-a) 60%, transparent);
 }
@@ -299,28 +300,4 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-home .bo-glow {
     radial-gradient(circle 32px at 74% 145px, rgba(139,108,255,0.6) 96%, transparent),
     radial-gradient(circle 28px at 95% 215px, rgba(56,170,255,0.65) 96%, transparent),
     linear-gradient(180deg, #fffbe6 0%, #fffdf4 55%, #fffdf8 100%);
-}
-
-/* ---------- LIGHT MODE: crystal clear (no fill, no haze, no blur) ---------- */
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble,
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-thumb {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 10px 16px -11px rgba(15,23,42,0.34);
-}
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
-  background:
-    radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--bo-a) 30%, transparent), transparent 45%),
-    radial-gradient(circle at 74% 78%, color-mix(in srgb, var(--bo-b) 40%, transparent), transparent 45%);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 1px 2px rgba(15,23,42,0.08), 0 14px 22px -12px rgba(15,23,42,0.34);
-}
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble.bo-on {
-  box-shadow: 0 0 0 1.5px var(--bo-a), 0 0 14px color-mix(in srgb, var(--bo-a) 60%, transparent);
-}
-/* the slider drop needs its own edge, or it disappears */
-html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-thumb {
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.95), inset 0 2px 3px #fff, 0 3px 9px rgba(15,23,42,0.28);
 }
