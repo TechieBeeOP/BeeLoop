@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { ChevronDown, Heart, ListMusic, Mic2, MoreHorizontal, Moon, Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward, SlidersHorizontal, Timer, Volume1, Volume2 } from 'lucide-react'
 import { fmtTime } from '@/lib/bee/format'
 import { paletteFor } from '@/lib/bee/palette'
+import { lensDataUrl } from '@/lib/bee/lens'
 import { isNative } from '@/lib/bee/native'
 import { useBee, useClock, useCover, useCurrentSong } from '@/lib/bee/store'
 import { cn } from '@/lib/utils'
@@ -119,12 +120,21 @@ export function BeeOpPlayer() {
   const d = useClock((c) => c.duration) || song?.duration || 0
   const cover = useCover(song)
   const [pal, setPal] = useState<string[]>(FALLBACK)
+  const [lensPlay, setLensPlay] = useState<string | undefined>()
+  const [lensBubble, setLensBubble] = useState<string | undefined>()
   const artRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let alive = true
-    if (cover) void paletteFor(cover).then((p) => alive && setPal(p))
-    else setPal(FALLBACK)
+    if (cover) {
+      void paletteFor(cover).then((p) => alive && setPal(p))
+      void lensDataUrl(cover, 1).then((u) => alive && setLensPlay(u))
+      void lensDataUrl(cover, 0.42).then((u) => alive && setLensBubble(u))
+    } else {
+      setPal(FALLBACK)
+      setLensPlay(undefined)
+      setLensBubble(undefined)
+    }
     return () => {
       alive = false
     }
@@ -146,6 +156,8 @@ export function BeeOpPlayer() {
     '--bo-a': pal[0],
     '--bo-b': pal[1],
     '--bo-c': pal[2],
+    '--lens-play': lensPlay ? `url("${lensPlay}")` : 'none',
+    '--lens-bubble': lensBubble ? `url("${lensBubble}")` : 'none',
   } as CSSProperties
 
   return (
