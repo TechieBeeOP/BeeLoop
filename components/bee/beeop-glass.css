@@ -20,7 +20,6 @@
 /* ---------- PLAYER: play ball = clear coloured glass ---------- */
 .bo-player .bo-play {
   background:
-    radial-gradient(circle at 30% 24%, rgba(255,255,255,0.75) 0 7%, transparent 24%),
     linear-gradient(145deg, color-mix(in srgb, var(--bo-a) 62%, transparent) 0%, color-mix(in srgb, var(--bo-b) 55%, transparent) 55%, color-mix(in srgb, var(--bo-c) 50%, transparent) 100%);
   background-size: 100% 100%, 220% 220%;
   backdrop-filter: blur(16px) saturate(190%);
@@ -60,7 +59,6 @@
 }
 .bo-player .bo-thumb {
   background:
-    radial-gradient(circle at 34% 28%, rgba(255,255,255,0.8) 0 12%, transparent 30%),
     color-mix(in srgb, var(--bo-a) 55%, transparent);
   border: 1px solid rgba(255,255,255,0.75);
   backdrop-filter: blur(10px);
@@ -80,7 +78,6 @@ html[data-mode='dark'] .bo-player .bo-track { background: rgba(255,255,255,0.08)
 /* ---------- HOME: coloured glass bubbles (Shuffle, Favourites, History, Folders) ---------- */
 .bo-home .bo-tile {
   background:
-    radial-gradient(circle at 35% 25%, rgba(255,255,255,0.75), transparent 48%),
     color-mix(in srgb, var(--tile) 45%, transparent);
   border: 1px solid rgba(255,255,255,0.7);
   backdrop-filter: blur(16px) saturate(190%);
