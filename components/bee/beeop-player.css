@@ -1,19 +1,17 @@
 /* BeeOP: player + app shell (mini player and bottom nav).
-   Liquid glass: tinted and clear. No hard white rims, no moving white bands. */
+   Clean liquid glass: tinted and clear. No shine, no white highlights, no moving highlight bands. */
 
 /* ---------- glass bubble ---------- */
 .bo-player .bo-bubble {
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
   background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.4) 0 5%, transparent 20%),
-    radial-gradient(circle at 70% 88%, color-mix(in srgb, var(--bo-a) 32%, transparent) 0%, transparent 62%),
+    radial-gradient(circle at 70% 88%, color-mix(in srgb, var(--bo-a) 30%, transparent) 0%, transparent 62%),
     linear-gradient(150deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.2) 100%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   backdrop-filter: blur(14px) saturate(180%);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   box-shadow:
-    inset 0 1px 3px rgba(255, 255, 255, 0.45),
     inset 0 -6px 14px color-mix(in srgb, var(--bo-a) 18%, transparent),
     0 12px 24px -14px color-mix(in srgb, var(--bo-a) 50%, rgba(15, 29, 61, 0.45));
   color: #0f1d3d;
@@ -33,30 +31,12 @@
 .bo-player .size-\[30px\] { width: 56px; height: 56px; }
 .bo-player .size-\[30px\] svg { width: 22px; height: 22px; }
 
-/* coloured drift inside bubbles (replaces the white band) */
-.bo-player .bo-bubble::after,
-.bo-player .bo-play::after {
-  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%;
-  background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, var(--bo-a) 30%, transparent) 50%, transparent 100%);
-  filter: blur(12px); opacity: 0; pointer-events: none; z-index: 2;
-  transform: translateX(-100%);
-  animation: bo-glint 4.6s ease-in-out infinite;
-}
-.bo-player .bo-bubble:nth-child(2n)::after { animation-duration: 5.4s; animation-delay: -1.8s; }
-.bo-player .bo-bubble:nth-child(3n)::after { animation-duration: 6.2s; animation-delay: -3.1s; }
-@keyframes bo-glint {
-  0%, 60% { transform: translateX(-100%); opacity: 0; }
-  70% { opacity: 1; }
-  95%, 100% { transform: translateX(250%); opacity: 0; }
-}
-
 /* ---------- artwork frame: thin glass edge, no white ring ---------- */
 .bo-player .bo-frame {
   position: relative; padding: 12px; border-radius: 38px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.4),
     0 22px 48px -20px color-mix(in srgb, var(--bo-b) 70%, transparent),
     0 0 50px -10px color-mix(in srgb, var(--bo-a) 50%, transparent);
 }
@@ -65,19 +45,19 @@
 .bo-player .bo-play {
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background-color: color-mix(in srgb, var(--bo-b) 60%, #fff);
   background-image: linear-gradient(135deg,
     color-mix(in srgb, var(--bo-a) 72%, #fff) 0%,
     color-mix(in srgb, var(--bo-c) 68%, #fff) 100%);
   box-shadow:
-    inset 0 3px 8px rgba(255, 255, 255, 0.4),
     inset 0 -12px 24px color-mix(in srgb, var(--bo-c) 35%, transparent),
     0 20px 38px -14px color-mix(in srgb, var(--bo-a) 60%, transparent);
   color: #0f1d3d;
   transition: transform 380ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 220ms ease;
   will-change: transform;
 }
+/* colour swirl inside the ball: liquid movement, coloured not white */
 .bo-player .bo-play::before {
   content: ""; position: absolute; inset: -35%; z-index: 0; pointer-events: none;
   background: conic-gradient(from 0deg,
@@ -85,46 +65,36 @@
     color-mix(in srgb, var(--bo-b) 70%, #fff),
     color-mix(in srgb, var(--bo-c) 70%, #fff),
     color-mix(in srgb, var(--bo-a) 70%, #fff));
-  opacity: 0.4; filter: blur(14px);
+  opacity: 0.35; filter: blur(14px);
   animation: bo-swirl 10s linear infinite;
 }
 .bo-player .bo-play > * { position: relative; z-index: 1; }
 .bo-player .bo-play:active { transform: scale(0.95); }
 @keyframes bo-swirl { to { transform: rotate(360deg); } }
 
-/* ---------- seek and volume bars ---------- */
+/* ---------- seek and volume bars: plain coloured fill, no shine ---------- */
 .bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
 .bo-player .bo-track {
   position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
   border-radius: 9999px; overflow: hidden;
   background: rgba(255, 255, 255, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: inset 0 1px 3px rgba(15, 29, 61, 0.12);
   transition: transform 220ms cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 .bo-player .bo-fill {
-  position: relative; overflow: hidden; height: 100%; border-radius: 9999px;
+  height: 100%; border-radius: 9999px;
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--bo-a) 85%, transparent),
     color-mix(in srgb, var(--bo-b) 85%, transparent) 70%,
     color-mix(in srgb, var(--bo-c) 85%, transparent));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--bo-a) 40%, transparent);
 }
-.bo-player .bo-fill::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bo-c) 55%, transparent), transparent);
-  filter: blur(3px);
-  animation: bo-shine 3s linear infinite;
-}
-@keyframes bo-shine { 0% { transform: translateX(0); } 100% { transform: translateX(340%); } }
 .bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
 .bo-player .bo-thumb {
   position: absolute; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%);
   border-radius: 9999px; pointer-events: none;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.7) 0 12%, transparent 28%),
-    linear-gradient(145deg, color-mix(in srgb, var(--bo-a) 85%, #fff) 0%, color-mix(in srgb, var(--bo-b) 85%, #fff) 60%);
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bo-a) 85%, #fff) 0%, color-mix(in srgb, var(--bo-b) 85%, #fff) 60%);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--bo-a) 70%, transparent);
   transition: box-shadow 200ms ease;
 }
@@ -132,7 +102,7 @@
 
 .bo-player .bo-volume-icon { color: #0f1d3d; }
 
-/* ---------- background: pale glass sky tinted by the artwork ---------- */
+/* ---------- background: pale tinted sky from the artwork ---------- */
 .bo-player .bo-bg {
   background:
     radial-gradient(75% 55% at 18% 12%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 72%),
@@ -152,5 +122,56 @@ html[data-mode='dark'] .bo-player .bo-bg {
 }
 html[data-mode='dark'] .bo-player .bo-bubble {
   color: #f2f5ff;
-  background:
-    radial-gradient(circle at 32% 26
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.1) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 -6px 14px color-mix(in srgb, var(--bo-a) 20%, transparent),
+    0 14px 30px -12px rgba(0, 0, 0, 0.55);
+}
+html[data-mode='dark'] .bo-player .bo-frame {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+  border-color: rgba(255, 255, 255, 0.18);
+}
+html[data-mode='dark'] .bo-player .bo-play { color: #0b1020; }
+
+/* ---------- app shell: mini player (light iridescent pill, no shine) ---------- */
+html[data-theme='beeop'] .bm-mini-player.glass {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 246, 214, 0.55) 35%, rgba(240, 228, 255, 0.55) 70%, rgba(255, 255, 255, 0.85) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 12px 26px -14px rgba(15, 29, 61, 0.32) !important;
+  backdrop-filter: blur(16px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+  color: #0f1d3d !important;
+  padding: 8px 12px 8px 8px !important;
+}
+html[data-theme='beeop'] .bm-mini-player.glass::after { display: none !important; }
+html[data-theme='beeop'] .bm-mini-player > div:first-child {
+  width: 52px !important; height: 52px !important; border-radius: 14px !important;
+}
+html[data-theme='beeop'] .bm-mini-player button[aria-label='Play'],
+html[data-theme='beeop'] .bm-mini-player button[aria-label='Pause'] {
+  width: 46px !important; height: 46px !important; border-radius: 9999px !important;
+  background: #0f1d3d !important; color: #ffffff !important;
+  box-shadow: 0 8px 18px -8px rgba(15, 29, 61, 0.6) !important;
+}
+html[data-theme='beeop'] .bm-mini-player button[aria-label='Previous'],
+html[data-theme='beeop'] .bm-mini-player button[aria-label='Next'] {
+  background: transparent !important; color: #0f1d3d !important; box-shadow: none !important;
+}
+
+/* ---------- app shell: bottom nav (floating iridescent pill, no shine) ---------- */
+html[data-theme='beeop'] nav[aria-label='Main'] {
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 246, 214, 0.5) 30%, rgba(246, 230, 255, 0.5) 65%, rgba(255, 255, 255, 0.85) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 9999px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 14px 30px -14px rgba(15, 29, 61, 0.3) !important;
+  backdrop-filter: blur(16px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+}
+html[data-theme='beeop'] nav[aria-label='Main'] button {
+  background: transparent !important; box-shadow: none !important;
+  color: #0f1d3d !important; border-radius: 9999px !important;
+  font-size: 11px; font-weight: 600; padding: 6px 4px !important; gap: 3px;
+}
+html[data-theme='beeop'] nav[aria-label='Main'] button svg { width: 22px
