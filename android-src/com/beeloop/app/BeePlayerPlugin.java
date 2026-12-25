@@ -20,6 +20,22 @@ public class BeePlayerPlugin extends Plugin {
 
     private final Handler main = new Handler(Looper.getMainLooper());
 
+    // Capacitor returns boxed values (Double, Integer, Boolean); unbox them safely.
+    private static double dbl(PluginCall call, String name, double def) {
+        Double v = call.getDouble(name, def);
+        return v == null ? def : v;
+    }
+
+    private static int num(PluginCall call, String name, int def) {
+        Integer v = call.getInt(name, def);
+        return v == null ? def : v;
+    }
+
+    private static boolean flag(PluginCall call, String name, boolean def) {
+        Boolean v = call.getBoolean(name, def);
+        return v == null ? def : v;
+    }
+
     @Override
     public void load() {
         BeePlaybackService.setListener(new BeePlaybackService.Listener() {
@@ -112,7 +128,7 @@ public class BeePlayerPlugin extends Plugin {
         String title = call.getString("title", "BeeLoop");
         String artist = call.getString("artist", "");
         String album = call.getString("album", "");
-        int durMs = (int) Math.round(call.getDouble("duration", 0.0) * 1000);
+        int durMs = (int) Math.round(dbl(call, "duration", 0.0) * 1000.0);
         Uri uri = "file".equals(source) ? Uri.fromFile(new File(value)) : Uri.parse(value);
         onService(call, () -> {
             BeePlaybackService.instance().load(uri, title, artist, album, durMs);
@@ -146,7 +162,7 @@ public class BeePlayerPlugin extends Plugin {
 
     @PluginMethod
     public void seek(PluginCall call) {
-        int ms = (int) Math.round(call.getDouble("ms", 0.0));
+        int ms = (int) Math.round(dbl(call, "ms", 0.0));
         onService(call, () -> {
             BeePlaybackService.instance().seekMs(ms);
             call.resolve();
@@ -155,7 +171,7 @@ public class BeePlayerPlugin extends Plugin {
 
     @PluginMethod
     public void setVolume(PluginCall call) {
-        float v = (float) call.getDouble("value", 0.8);
+        float v = (float) dbl(call, "value", 0.8);
         onService(call, () -> {
             BeePlaybackService.instance().setVolume(v);
             call.resolve();
@@ -164,9 +180,9 @@ public class BeePlayerPlugin extends Plugin {
 
     @PluginMethod
     public void setEq(PluginCall call) {
-        boolean enabled = call.getBoolean("enabled", true);
-        int bass = call.getInt("bass", 0);
-        int virt = call.getInt("virtualizer", 0);
+        boolean enabled = flag(call, "enabled", true);
+        int bass = num(call, "bass", 0);
+        int virt = num(call, "virtualizer", 0);
         float[] bands = new float[8];
         try {
             JSArray arr = call.getArray("bands");
