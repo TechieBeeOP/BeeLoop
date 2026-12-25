@@ -2,6 +2,7 @@
 
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { startLiquid } from './liquid'
 
 export interface GlassValues {
   enabled: boolean
@@ -66,3 +67,4 @@ export const useGlass = create<GlassStore>()(
 
 useGlass.subscribe((s) => applyGlass(s))
 applyGlass(useGlass.getState())
+startLiquid()
