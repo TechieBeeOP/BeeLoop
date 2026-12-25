@@ -13,6 +13,7 @@ import { Cover, IconBtn } from './primitives'
 import { useGesture } from './gesture'
 import { SystemVolume } from './player'
 import './beeop-player.css'
+import './beeop-glass.css'
 
 const FALLBACK = ['rgb(79,140,255)', 'rgb(255,210,63)', 'rgb(160,190,255)']
 
