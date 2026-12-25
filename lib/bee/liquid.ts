@@ -96,7 +96,7 @@ function paint() {
     if (!w || !h) return
     const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2))
     // light mode: no extra saturation, or dark covers turn the glass into solid discs
-    const tone = root.dataset.mode === 'dark' ? 'saturate(170%) brightness(1.04)' : 'saturate(100%)'
+    const tone = root.dataset.mode === 'dark' ? 'saturate(170%) brightness(1.04)' : 'saturate(108%) brightness(1.03)'
     const value = `url(#${filterFor(w, h, r)}) ${tone}`
     if (el.style.getPropertyValue('backdrop-filter') === value) return
     el.style.setProperty('backdrop-filter', value, 'important')
