@@ -13,6 +13,7 @@ import { BrowseScreen, FavouritesScreen, LibraryScreen, ListScreen, PlaylistScre
 import { SettingsScreen } from './settings'
 import { SheetHost } from './sheets'
 import { initNative } from '@/lib/bee/native'
+import './liquid-glass.css'
 
 function RouteView() {
   const route = useBee((s) => s.routes[s.routes.length - 1])
