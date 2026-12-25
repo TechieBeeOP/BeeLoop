@@ -16,6 +16,7 @@ import { useGesture } from './gesture'
 import { SystemVolume } from './player'
 import './beeop-player.css'
 import './beeop-glass.css'
+import './beeop-look.css'
 
 const FALLBACK = ['rgb(79,140,255)', 'rgb(255,210,63)', 'rgb(160,190,255)']
 
@@ -170,7 +171,7 @@ export function BeeOpPlayer() {
   return (
     <div className="bo-player fixed inset-0 touch-none overflow-hidden" style={vars} {...gesture}>
       <div className="bo-bg" aria-hidden />
-      <div className="relative mx-auto flex h-full max-w-md flex-col gap-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="relative mx-auto flex h-full max-w-md flex-col gap-4 px-5 pb-[calc(env(safe-area-inset-bottom)+2.25rem)] pt-[max(0.75rem,env(safe-area-inset-top))]">
         {/* top bar: big glass bubbles */}
         <div className="flex shrink-0 items-center justify-between">
           <IconBtn label="Close player" onClick={s.closeOverlay} className="bo-bubble size-16">
@@ -226,8 +227,8 @@ export function BeeOpPlayer() {
 
         {/* transport: big glass bubbles, glossy play ball */}
         <div className="flex shrink-0 items-center justify-between">
-          <IconBtn label="Shuffle" aria-pressed={s.shuffle} onClick={s.toggleShuffle} className={cn('bo-bubble size-[30px]', s.shuffle && 'bo-on')}>
-            <Shuffle className="size-3" />
+          <IconBtn label="Shuffle" aria-pressed={s.shuffle} onClick={s.toggleShuffle} className={cn('bo-bubble size-[46px]', s.shuffle && 'bo-on')}>
+            <Shuffle className="size-5" />
           </IconBtn>
           <IconBtn label="Previous" onClick={() => void s.prev()} className="bo-bubble size-[72px]">
             <SkipBack className="size-7 fill-current" />
@@ -238,8 +239,8 @@ export function BeeOpPlayer() {
           <IconBtn label="Next" onClick={() => void s.next()} className="bo-bubble size-[72px]">
             <SkipForward className="size-7 fill-current" />
           </IconBtn>
-          <IconBtn label="Repeat" onClick={s.cycleRepeat} className={cn('bo-bubble size-[30px]', s.repeat !== 'off' && 'bo-on')}>
-            {s.repeat === 'one' ? <Repeat1 className="size-3" /> : <Repeat className="size-3" />}
+          <IconBtn label="Repeat" onClick={s.cycleRepeat} className={cn('bo-bubble size-[46px]', s.repeat !== 'off' && 'bo-on')}>
+            {s.repeat === 'one' ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
           </IconBtn>
         </div>
 
