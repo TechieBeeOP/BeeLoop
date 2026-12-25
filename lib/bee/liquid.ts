@@ -2,7 +2,7 @@
 // Uses an SVG displacement map as backdrop-filter. Works in Chromium / Android WebView;
 // other browsers keep the CSS glass from beeop-glass.css.
 const TARGETS =
-  ".bo-player .bo-bubble, .bo-player .bo-play, .bo-player .bo-thumb, .bo-home .bo-tile, .bm-mini-player.glass, nav[aria-label='Main']"
+  ".bo-player .bo-bubble, .bo-player .bo-play, .bo-home .bo-tile, .bm-mini-player.glass, nav[aria-label='Main']"
 const NS = 'http://www.w3.org/2000/svg'
 const made = new Set<string>()
 const applied = new Set<HTMLElement>()
@@ -95,7 +95,9 @@ function paint() {
     const h = el.offsetHeight
     if (!w || !h) return
     const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2))
-    const value = `url(#${filterFor(w, h, r)}) saturate(170%) brightness(1.04)`
+    // light mode: no extra saturation, or dark covers turn the glass into solid discs
+    const tone = root.dataset.mode === 'dark' ? 'saturate(170%) brightness(1.04)' : 'saturate(100%)'
+    const value = `url(#${filterFor(w, h, r)}) ${tone}`
     if (el.style.getPropertyValue('backdrop-filter') === value) return
     el.style.setProperty('backdrop-filter', value, 'important')
     el.style.setProperty('-webkit-backdrop-filter', value, 'important')
@@ -120,7 +122,7 @@ export function startLiquid() {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['class', 'data-theme', 'data-glass'],
+    attributeFilter: ['class', 'data-theme', 'data-glass', 'data-mode'],
   })
   window.addEventListener('resize', queue)
   queue()
