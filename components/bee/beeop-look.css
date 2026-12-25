@@ -1,12 +1,12 @@
 /* BeeOP player: match the approved reference, day and night.
-   Loaded after beeop-glass.css. All rules scoped under .bo-player. */
+   Loaded after beeop-glass.css. All rules scoped under .bo-player.
+   Glass, not steel: light edges and artwork-tinted refraction, no dark bevels. */
 
 /* ---------- layout: nothing overlaps, everything breathes with the screen height ---------- */
 .bo-player > div:nth-child(2) {
   gap: clamp(6px, 1.4dvh, 14px) !important;
   padding-bottom: calc(env(safe-area-inset-bottom) + 1rem) !important;
 }
-/* artwork box keeps its size and never shrinks into the bars around it */
 .bo-player > div:nth-child(2) > div:nth-child(2) {
   flex: 0 0 auto !important;
   min-height: 0;
@@ -25,7 +25,7 @@
 .bo-player button.h-7 { height: 34px !important; font-size: 15px; font-weight: 600; }
 .bo-player h1 { font-size: 28px; font-weight: 800; }
 
-/* ---------- seek and volume: thin track, oval glass thumb (reference) ---------- */
+/* ---------- seek and volume: thin track, oval glass thumb ---------- */
 .bo-player .bo-track { height: 11px !important; }
 .bo-player .bo-thumb {
   width: 40px !important; height: 24px !important;
@@ -40,70 +40,98 @@
 /* ---------- background: clear, so the glass reads ---------- */
 html[data-theme='beeop'] .bo-player .bo-bg { filter: saturate(125%) !important; transform: none !important; }
 
-/* ---------- DAY: bubbles tinted from the artwork colours ---------- */
+/* =====================================================================
+   DAY: glass bubbles. Light top edge, coloured refraction at the bottom, soft rim.
+   ===================================================================== */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble {
   background:
-    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.35) 100%),
     var(--bb, rgba(255, 255, 255, 0.35));
   border: none;
   box-shadow:
-    inset -5px -7px 12px -6px rgba(15, 29, 61, 0.16),
-    inset 3px 3px 6px -3px rgba(255, 255, 255, 0.9),
-    0 10px 22px -12px rgba(15, 29, 61, 0.28);
+    inset 0 2px 5px rgba(255, 255, 255, 0.9),
+    inset 0 -6px 12px -4px color-mix(in srgb, var(--bo-b) 45%, transparent),
+    0 12px 22px -12px rgba(15, 29, 61, 0.22);
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.6) 100%);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::after { display: none; }
 
 /* transport tints: follow the artwork */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[46px\] {
-  --bb: color-mix(in srgb, var(--bo-c) 30%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-c) 30%, transparent);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(2) {
-  --bb: color-mix(in srgb, var(--bo-a) 28%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-a) 28%, transparent);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .justify-between > button.size-\[72px\]:nth-child(4) {
-  --bb: color-mix(in srgb, var(--bo-b) 30%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-b) 30%, transparent);
 }
 
-/* action tints: follow the artwork (different role per action, but all from the same colours) */
+/* action tints: follow the artwork */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(1) > span:first-child {
-  --bb: color-mix(in srgb, var(--bo-a) 26%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-a) 26%, transparent);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(2) > span:first-child {
-  --bb: color-mix(in srgb, var(--bo-b) 18%, #e9eef6);
+  --bb: color-mix(in srgb, var(--bo-b) 18%, transparent);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(3) > span:first-child {
-  --bb: color-mix(in srgb, var(--bo-c) 28%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-c) 28%, transparent);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .grid > button:nth-child(4) > span:first-child {
-  --bb: color-mix(in srgb, var(--bo-b) 32%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-b) 32%, transparent);
 }
 
 /* pill buttons: artwork tint */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player button.h-7 {
-  --bb: color-mix(in srgb, var(--bo-a) 22%, #ffffff);
+  --bb: color-mix(in srgb, var(--bo-a) 22%, transparent);
 }
 
-/* day: play ball, liquid artwork colours (top-left = colour A, bottom-right = colour B) */
+/* day: play ball, clear liquid with artwork colours and a bright lower rim */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
   background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 95%, transparent) 0%, transparent 55%),
-    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 95%, transparent) 0%, transparent 55%),
-    linear-gradient(160deg, color-mix(in srgb, var(--bo-a) 25%, #ffffff), color-mix(in srgb, var(--bo-b) 30%, #ffffff));
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 58%),
+    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 70%, transparent) 0%, transparent 58%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.1));
   border: none;
-  box-shadow: inset 0 -6px 14px -6px rgba(15, 29, 61, 0.12), 0 16px 30px -14px rgba(15, 29, 61, 0.35);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.9),
+    inset 0 -4px 8px -2px rgba(255, 255, 255, 0.7),
+    0 16px 30px -14px color-mix(in srgb, var(--bo-a) 45%, rgba(15, 29, 61, 0.3));
   color: #0f1d3d;
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.6) 100%);
 }
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::after { display: none; }
 
-/* ---------- NIGHT: same layout, dark glass tinted by the artwork ---------- */
+/* day: seek and volume thumb: clear glass with a soft artwork tint, not grey */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-thumb {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.2)),
+    color-mix(in srgb, var(--bo-a) 30%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.9), 0 6px 12px -6px color-mix(in srgb, var(--bo-a) 55%, rgba(15, 29, 61, 0.35)) !important;
+}
+
+/* =====================================================================
+   NIGHT: same glass recipe on a dark background
+   ===================================================================== */
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble {
   background:
-    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.08) 100%),
     var(--bb-dark, rgba(255, 255, 255, 0.06));
   border: none;
-  box-shadow: inset -4px -6px 10px -5px rgba(0, 0, 0, 0.45), 0 12px 24px -14px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    inset 0 -6px 12px -4px color-mix(in srgb, var(--bo-b) 30%, transparent),
+    0 12px 24px -14px rgba(0, 0, 0, 0.6);
   color: #f2f5ff;
+}
+html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.3) 100%);
 }
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble::after { display: none; }
 html[data-theme='beeop'][data-mode='dark'] .bo-player .justify-between > button.size-\[46px\] {
@@ -135,12 +163,23 @@ html[data-theme='beeop'][data-mode='dark'] .bo-player button.h-7 {
 }
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play {
   background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 30%),
-    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 60%, transparent) 0%, transparent 55%),
-    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 55%, transparent) 0%, transparent 55%),
-    linear-gradient(160deg, rgba(20, 28, 52, 0.8), rgba(10, 16, 32, 0.9));
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 26% 30%, color-mix(in srgb, var(--bo-a) 55%, transparent) 0%, transparent 58%),
+    radial-gradient(circle at 78% 80%, color-mix(in srgb, var(--bo-b) 50%, transparent) 0%, transparent 58%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
   border: none;
-  box-shadow: inset 0 -6px 14px -6px rgba(0, 0, 0, 0.5), 0 16px 30px -14px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.3),
+    inset 0 -4px 8px -2px rgba(255, 255, 255, 0.12),
+    0 16px 30px -14px rgba(0, 0, 0, 0.6);
   color: #f2f5ff;
 }
+html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.3) 100%);
+}
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play::after { display: none; }
+html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-thumb {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04)), color-mix(in srgb, var(--bo-a) 35%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.4), 0 6px 12px -6px rgba(0, 0, 0, 0.55) !important;
+}
