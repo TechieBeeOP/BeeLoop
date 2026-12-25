@@ -33,7 +33,10 @@ export function applyGlass(v: GlassValues) {
   root.style.setProperty('--bm-tint', `${v.tint}%`)
   root.style.setProperty('--bm-refraction', String(v.refraction / 100))
   root.style.setProperty('--bm-depth', String(v.depth / 100))
-  root.style.setProperty('--bm-bg-strength', String(v.background / 100))
+  // Background slider: the colour shapes always stay visible (minimum 75%), and the slider now drives the blur.
+  // 0% = fully clear, 100% = the softest background.
+  root.style.setProperty('--bm-bg-strength', String(Math.max(0.75, v.background / 100)))
+  root.style.setProperty('--bm-bg-blur', `${(v.background / 100) * 12}px`)
 }
 
 interface GlassStore extends GlassValues {
