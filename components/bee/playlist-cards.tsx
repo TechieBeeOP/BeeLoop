@@ -116,7 +116,7 @@ export function SmartPlaylists() {
   const total = useBee((s) => s.songs.length)
   const items = [
     { key: 'favourites' as const, title: 'Favourites', count: favs, icon: <Heart className="size-6 fill-[#e5484d] text-[#e5484d]" />, cls: 'glass-strong' },
-    { key: 'most-played' as const, title: 'Most Played', count: played, icon: <img src="/covers/golden-hour-vibes.png" alt="" className="size-full object-cover" />, cls: 'glass-strong overflow-hidden' },
+    { key: 'most-played' as const, title: 'Most Played', count: played, icon: <img src="/placeholder.svg" alt="" className="size-full object-cover" />, cls: 'glass-strong overflow-hidden' },
     { key: 'recently-added' as const, title: 'Recently Added', count: Math.min(total, 24), icon: <Music className="size-6 text-bm-fg" />, cls: 'glass-strong' },
   ]
   return (

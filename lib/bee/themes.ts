@@ -38,7 +38,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Lime Charcoal',
     description: 'Neon lime on charcoal glass',
     swatches: ['#c8f031', '#2a2d2b', '#eef0ea'],
-    logo: '/brand/bee-charcoal.png',
+    logo: '/icon.svg',
     themeColor: '#eef0ea',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -55,7 +55,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       title: 'Feel the Beat',
       titleAccent: 'All Day Long',
       subtitle: 'Curated hits, fresh albums and top charts.',
-      art: '/art/featured-lime.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'circle',
@@ -71,7 +71,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Terracotta Brown',
     description: 'Warm clay tones on cream',
     swatches: ['#d4572e', '#5a2618', '#fbf0e6'],
-    logo: '/brand/bee-charcoal.png',
+    logo: '/icon.svg',
     themeColor: '#fbf0e6',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -86,7 +86,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       tag: 'FEATURED • TOP MIX',
       title: 'Evening Chill Mix',
       subtitle: 'Relaxing beats for your night',
-      art: '/art/featured-terracotta.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'circle',
@@ -102,7 +102,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Teal Yellow',
     description: 'Fresh teal with sunny yellow',
     swatches: ['#149a92', '#f7cf2e', '#f3f1e8'],
-    logo: '/brand/bee-teal.png',
+    logo: '/icon.svg',
     themeColor: '#f3f1e8',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -117,7 +117,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       tag: 'FEATURED PLAYLIST',
       title: 'Golden Hour Vibes',
       subtitle: 'Chill Beats for Your Day',
-      art: '/covers/golden-hour-vibes.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'circle',
@@ -133,7 +133,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Navy Coral',
     description: 'Deep navy with coral glow',
     swatches: ['#1f2f73', '#f26b45', '#f8efe6'],
-    logo: '/brand/bee-navy.png',
+    logo: '/icon.svg',
     themeColor: '#f8efe6',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -148,7 +148,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       tag: 'FEATURED',
       title: 'Golden Hour Vibes',
       subtitle: 'BeeMusic Picks',
-      art: '/art/featured-navy.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'circle',
@@ -164,7 +164,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Minimal White',
     description: 'Clean white, pure black',
     swatches: ['#141414', '#ffffff', '#e7e7ea'],
-    logo: '/brand/bee-charcoal.png',
+    logo: '/icon.svg',
     themeColor: '#f6f6f7',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -179,7 +179,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       tag: '',
       title: 'Golden Hour Vibes',
       subtitle: '',
-      art: '/covers/golden-hour-vibes.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'square',
@@ -195,7 +195,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Aurora Night',
     description: 'Dark glass with a green glow',
     swatches: ['#3ddc84', '#0b1110', '#1c6f9c'],
-    logo: '/brand/bee-charcoal.png',
+    logo: '/icon.svg',
     themeColor: '#0b1110',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -205,7 +205,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     ],
     micCenter: false,
     pills: ['all', 'folders', 'albums', 'artists'],
-    featured: { playlistId: 'pl-golden-hour', tag: '', title: '', subtitle: '', art: '/covers/golden-hour-vibes.png' },
+    featured: { playlistId: 'pl-golden-hour', tag: '', title: '', subtitle: '', art: '/placeholder.svg' },
     player: { art: 'square', actions: [], volume: 'below', extra: 'none', waveform: false, actionStatus: false },
   },
   beeop: {
@@ -213,7 +213,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'BeeOP Liquid Glass',
     description: 'Glass bubbles that take colour from the artwork',
     swatches: ['#4f8cff', '#ffd23f', '#f5f7ff'],
-    logo: '/brand/bee-charcoal.png',
+    logo: '/icon.svg',
     themeColor: '#f5f7ff',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -228,7 +228,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       tag: 'FEATURED',
       title: 'Feel the Beat',
       subtitle: 'Curated hits and fresh albums.',
-      art: '/art/featured-lime.png',
+      art: '/placeholder.svg',
     },
     player: {
       art: 'circle',

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'BeeMusic is an offline music player that plays songs stored on your device, with themes, equalizer, lyrics, playlists and sleep timer.',
   generator: 'v0.app',
   applicationName: 'BeeMusic',
-  icons: { icon: '/brand/bee-teal.png', apple: '/brand/bee-teal.png' },
+  icons: { icon: '/icon.svg', apple: '/icon.svg' },
 }
 
 export const viewport: Viewport = {
