@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { THEMES } from '@/lib/bee/themes'
 import { useBee, useCover } from '@/lib/bee/store'
 import type { Song } from '@/lib/bee/types'
-import { Bell, ChevronLeft, Music2, Pause, Play } from 'lucide-react'
+import { Bell, ChevronLeft, Music2, Pause, Play, Settings } from 'lucide-react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export function useTheme() {
@@ -183,7 +183,9 @@ export function Avatar({ className }: { className?: string }) {
       aria-label="Open profile and settings"
       className={cn('glass size-10 overflow-hidden rounded-full p-0.5', className)}
     >
-      <img src="/placeholder.svg" alt="" className="size-full rounded-full object-cover" />
+      <span className="flex size-full items-center justify-center rounded-full text-bm-fg">
+        <Settings className="size-5" aria-hidden />
+      </span>
     </button>
   )
 }

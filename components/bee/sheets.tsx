@@ -432,7 +432,7 @@ function PickSongs({ playlistId }: { playlistId: string }) {
 function About() {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <img src="/icon.svg" alt="" className="size-16 rounded-2xl" />
+      <img src="/bee.svg" alt="" className="size-16 rounded-2xl" />
       <p className="text-sm font-bold text-bm-fg">BeeMusic 1.0</p>
       <p className="text-pretty text-xs leading-relaxed text-bm-muted">
         An offline music player that runs entirely in your browser. Songs you add are stored in this browser (IndexedDB) and never uploaded. No account, no server.

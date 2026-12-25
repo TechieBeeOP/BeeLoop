@@ -38,7 +38,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Lime Charcoal',
     description: 'Neon lime on charcoal glass',
     swatches: ['#c8f031', '#2a2d2b', '#eef0ea'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#eef0ea',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -71,7 +71,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Terracotta Brown',
     description: 'Warm clay tones on cream',
     swatches: ['#d4572e', '#5a2618', '#fbf0e6'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#fbf0e6',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -102,7 +102,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Teal Yellow',
     description: 'Fresh teal with sunny yellow',
     swatches: ['#149a92', '#f7cf2e', '#f3f1e8'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#f3f1e8',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -133,7 +133,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Navy Coral',
     description: 'Deep navy with coral glow',
     swatches: ['#1f2f73', '#f26b45', '#f8efe6'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#f8efe6',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -164,7 +164,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Minimal White',
     description: 'Clean white, pure black',
     swatches: ['#141414', '#ffffff', '#e7e7ea'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#f6f6f7',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -195,7 +195,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'Aurora Night',
     description: 'Dark glass with a green glow',
     swatches: ['#3ddc84', '#0b1110', '#1c6f9c'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#0b1110',
     nav: [
       { tab: 'home', label: 'Home' },
@@ -213,7 +213,7 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
     name: 'BeeOP Liquid Glass',
     description: 'Glass bubbles that take colour from the artwork',
     swatches: ['#4f8cff', '#ffd23f', '#f5f7ff'],
-    logo: '/icon.svg',
+    logo: '/bee.svg',
     themeColor: '#f5f7ff',
     nav: [
       { tab: 'home', label: 'Home' },
