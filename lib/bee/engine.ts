@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { getAudio } from './db'
 import { synthTrack } from './synth'
 import type { EqState, Song } from './types'
@@ -18,8 +18,79 @@ export const EQ_PRESETS: Record<string, number[]> = {
 
 export const DEFAULT_EQ: EqState = { enabled: true, bands: [...EQ_PRESETS.Flat], bass: 0, virtualizer: 0, preset: 'Flat' }
 
+/* ---------- native (Android) player bridge ---------- */
+
+interface BeePlayerPlugin {
+  hasFile(o: { id: string }): Promise<{ exists: boolean; path: string }>
+  writeFile(o: { id: string; base64: string }): Promise<{ path: string }>
+  open(o: { source: 'uri' | 'file'; value: string; title: string; artist: string; album: string; duration: number }): Promise<void>
+  play(): Promise<void>
+  pause(): Promise<void>
+  stop(): Promise<void>
+  seek(o: { ms: number }): Promise<void>
+  setVolume(o: { value: number }): Promise<void>
+  setEq(o: { enabled: boolean; bands: number[]; bass: number; virtualizer: number }): Promise<void>
+  addListener(
+    event: 'timeupdate' | 'loaded' | 'playstate' | 'ended' | 'control',
+    cb: (d: Record<string, unknown>) => void,
+  ): Promise<PluginListenerHandle>
+}
+
+const BeePlayer = registerPlugin<BeePlayerPlugin>('BeePlayer')
+const NATIVE = Capacitor.isNativePlatform()
+
+/** Same events and fields as HTMLAudioElement, so store.ts works unchanged. Fed by the native service. */
+class NativeAudio extends EventTarget {
+  currentTime = 0
+  duration = 0
+  paused = true
+  src = ''
+  private wired = false
+
+  wire() {
+    if (this.wired) return
+    this.wired = true
+    void BeePlayer.addListener('timeupdate', (d) => {
+      this.currentTime = Number(d.position) || 0
+      if (Number(d.duration)) this.duration = Number(d.duration)
+      this.paused = !d.playing
+      this.emit('timeupdate')
+    })
+    void BeePlayer.addListener('loaded', (d) => {
+      this.duration = Number(d.duration) || 0
+      this.emit('loadedmetadata')
+    })
+    void BeePlayer.addListener('playstate', (d) => {
+      this.paused = !d.playing
+      this.emit(d.playing ? 'play' : 'pause')
+    })
+    void BeePlayer.addListener('ended', () => {
+      this.paused = true
+      this.emit('ended')
+    })
+    void BeePlayer.addListener('control', (d) => {
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bee-control', { detail: d.action }))
+    })
+  }
+
+  private emit(type: string) {
+    this.dispatchEvent(new Event(type))
+  }
+}
+
+async function blobToBase64(b: Blob): Promise<string> {
+  const bytes = new Uint8Array(await b.arrayBuffer())
+  let s = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) s += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  return btoa(s)
+}
+
+/* ---------- audio engine ---------- */
+
 class AudioEngine {
   audio: HTMLAudioElement
+  private native: NativeAudio | null = null
   private ctx: AudioContext | null = null
   private filters: BiquadFilterNode[] = []
   private bassNode: BiquadFilterNode | null = null
@@ -30,11 +101,19 @@ class AudioEngine {
   private eq: EqState = DEFAULT_EQ
 
   constructor() {
-    this.audio = new Audio()
-    this.audio.preload = 'auto'
+    if (NATIVE) {
+      const n = new NativeAudio()
+      n.wire()
+      this.native = n
+      this.audio = n as unknown as HTMLAudioElement
+    } else {
+      this.audio = new Audio()
+      this.audio.preload = 'auto'
+    }
   }
 
   private ensureGraph() {
+    if (NATIVE) return
     if (this.ctx) {
       if (this.ctx.state === 'suspended') void this.ctx.resume()
       return
@@ -82,6 +161,10 @@ class AudioEngine {
 
   applyEq(eq: EqState) {
     this.eq = eq
+    if (NATIVE) {
+      void BeePlayer.setEq({ enabled: eq.enabled, bands: eq.bands, bass: eq.bass, virtualizer: eq.virtualizer }).catch(() => {})
+      return
+    }
     if (!this.ctx || !this.wide || !this.bassNode) return
     const t = this.ctx.currentTime
     this.filters.forEach((f, i) => f.gain.setTargetAtTime(eq.enabled ? eq.bands[i] : 0, t, 0.05))
@@ -95,6 +178,10 @@ class AudioEngine {
 
   setVolume(v: number) {
     this.volume = v
+    if (NATIVE) {
+      void BeePlayer.setVolume({ value: v }).catch(() => {})
+      return
+    }
     if (this.master) {
       this.master.gain.value = v
       this.audio.volume = 1
@@ -120,13 +207,50 @@ class AudioEngine {
     return url
   }
 
+  /** Android: returns the file the native player should open. Copies the audio to the app cache once. */
+  private async resolveNativeSource(song: Song): Promise<{ source: 'uri' | 'file'; value: string } | null> {
+    if (song.deviceUri) return { source: 'uri', value: song.deviceUri }
+    const cached = this.urls.get(song.id)
+    if (cached) return { source: 'file', value: cached }
+    const has = await BeePlayer.hasFile({ id: song.id })
+    if (has.exists) {
+      this.urls.set(song.id, has.path)
+      return { source: 'file', value: has.path }
+    }
+    let blob: Blob | undefined
+    if (song.isSample) blob = synthTrack(song.sampleSeed ?? 1, song.duration || 40)
+    else blob = await getAudio(song.id)
+    if (!blob) return null
+    const written = await BeePlayer.writeFile({ id: song.id, base64: await blobToBase64(blob) })
+    this.urls.set(song.id, written.path)
+    return { source: 'file', value: written.path }
+  }
+
   forget(id: string) {
     const u = this.urls.get(id)
-    if (u) URL.revokeObjectURL(u)
+    if (u && !NATIVE) URL.revokeObjectURL(u)
     this.urls.delete(id)
   }
 
   async load(song: Song) {
+    if (NATIVE && this.native) {
+      const src = await this.resolveNativeSource(song)
+      if (!src) return false
+      if (this.native.src !== src.value) {
+        this.native.currentTime = 0
+        this.native.paused = true
+      }
+      this.native.src = src.value
+      await BeePlayer.open({
+        source: src.source,
+        value: src.value,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        duration: song.duration,
+      })
+      return true
+    }
     const url = await this.resolveUrl(song)
     if (!url) return false
     this.audio.src = url
@@ -134,6 +258,10 @@ class AudioEngine {
   }
 
   async play() {
+    if (NATIVE) {
+      await BeePlayer.play().catch(() => {})
+      return true
+    }
     this.ensureGraph()
     try {
       await this.audio.play()
@@ -144,17 +272,33 @@ class AudioEngine {
   }
 
   pause() {
+    if (NATIVE) {
+      void BeePlayer.pause().catch(() => {})
+      return
+    }
     this.audio.pause()
   }
 
   stop() {
+    if (NATIVE && this.native) {
+      void BeePlayer.stop().catch(() => {})
+      this.native.src = ''
+      this.native.paused = true
+      return
+    }
     this.audio.pause()
     this.audio.removeAttribute('src')
     this.audio.load()
   }
 
   seek(t: number) {
-    if (Number.isFinite(t)) this.audio.currentTime = Math.max(0, t)
+    if (!Number.isFinite(t)) return
+    if (NATIVE && this.native) {
+      this.native.currentTime = Math.max(0, t)
+      void BeePlayer.seek({ ms: Math.max(0, t) * 1000 }).catch(() => {})
+      return
+    }
+    this.audio.currentTime = Math.max(0, t)
   }
 }
 
