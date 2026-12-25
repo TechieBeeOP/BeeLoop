@@ -7,6 +7,7 @@ import { sortFilter, useBee } from '@/lib/bee/store'
 import { Cover, IconBtn } from './primitives'
 import { SongList } from './song-row'
 import './beeop-home.css'
+import './beeop-glass.css'
 
 function greeting() {
   const h = new Date().getHours()
@@ -15,7 +16,13 @@ function greeting() {
   return 'Good evening'
 }
 
-const TILE_COLORS = ['#ffe9a8', '#ffc9d6', '#d9ccff', '#bfe6ff']
+// tile background (glass tint) and icon colour, per bubble
+const TILE_COLORS = [
+  { bg: '#ffd84d', ico: '#e08a00' },
+  { bg: '#ff8fae', ico: '#e0325f' },
+  { bg: '#b9a4ff', ico: '#6a4bf0' },
+  { bg: '#8fd0ff', ico: '#1f7fe0' },
+]
 
 export function BeeOpHome() {
   const songs = useBee((s) => s.songs)
@@ -82,7 +89,7 @@ export function BeeOpHome() {
       <div className="flex justify-between px-1">
         {tiles.map((t, i) => (
           <button key={t.label} type="button" onClick={t.on} className="flex flex-col items-center gap-2">
-            <span className="bo-tile" style={{ '--tile': TILE_COLORS[i] } as CSSProperties}>
+            <span className="bo-tile" style={{ '--tile': TILE_COLORS[i].bg, '--ico': TILE_COLORS[i].ico } as CSSProperties}>
               <t.icon className="size-7" />
             </span>
             <span className="text-[13px] font-medium text-bm-fg">{t.label}</span>
