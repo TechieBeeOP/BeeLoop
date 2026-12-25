@@ -162,6 +162,7 @@ export function BeeOpPlayer() {
     '--bo-a': pal[0],
     '--bo-b': pal[1],
     '--bo-c': pal[2],
+    '--bo-art': cover ? `url("${cover}")` : 'none',
     '--lens-play': lensPlay ? `url("${lensPlay}")` : 'none',
     '--lens-bubble': lensBubble ? `url("${lensBubble}")` : 'none',
   } as CSSProperties
