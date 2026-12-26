@@ -211,8 +211,8 @@ export function VisualizerScreen() {
     background: 'linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.14))',
     backdropFilter: 'blur(18px) saturate(180%)',
     WebkitBackdropFilter: 'blur(18px) saturate(180%)',
-    border: '1.5px solid rgba(255,255,255,0.45)',
-    boxShadow: `inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -8px 18px -10px color-mix(in srgb, ${c3} 55%, transparent), 0 24px 48px -22px color-mix(in srgb, ${c3} 60%, transparent)`,
+    border: '1px solid rgba(255,255,255,0.12)',
+    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -8px 18px -10px color-mix(in srgb, ${c3} 55%, transparent), 0 24px 48px -22px color-mix(in srgb, ${c3} 60%, transparent)`,
   }
   const btn = 'flex items-center justify-center rounded-full text-white'
   const btnStyle: CSSProperties = {
@@ -251,7 +251,7 @@ export function VisualizerScreen() {
         </div>
 
         {/* bars across the horizon */}
-        <canvas ref={canvasRef} className="pointer-events-none absolute inset-x-0 bottom-[30%] h-[44%] w-full" aria-hidden />
+        <canvas ref={canvasRef} className="pointer-events-none absolute inset-x-0 bottom-[25%] h-[40%] w-full" aria-hidden />
 
         {/* bottom: glass panel with info (left) and seek + controls (right) */}
         <div className="absolute inset-x-6 bottom-[max(1rem,env(safe-area-inset-bottom))] flex items-end justify-between gap-6 rounded-[32px] px-6 py-4" style={panel}>
@@ -263,6 +263,23 @@ export function VisualizerScreen() {
             <p className="truncate text-sm text-white/65">{song.artist}</p>
           </div>
 
+            <div className="mt-2 flex items-center justify-center gap-4">
+              <button type="button" aria-label="Previous" onClick={() => void s.prev()} className={`${btn} size-11`} style={btnStyle}>
+                <SkipBack className="size-4 fill-current" />
+              </button>
+              <button
+                type="button"
+                aria-label={s.isPlaying ? 'Pause' : 'Play'}
+                onClick={() => void s.togglePlay()}
+                className={`${btn} size-13`}
+                style={{ ...btnStyle, background: `linear-gradient(160deg, ${c2}, ${c1})`, border: '1.5px solid rgba(255,255,255,0.55)' }}
+              >
+                {s.isPlaying ? <Pause className="size-5 fill-current" /> : <Play className="ml-1 size-5 fill-current" />}
+              </button>
+              <button type="button" aria-label="Next" onClick={() => void s.next()} className={`${btn} size-11`} style={btnStyle}>
+                <SkipForward className="size-4 fill-current" />
+              </button>
+            </div>
           <div className="w-[46%] min-w-[260px]">
             <div
               ref={seekRef}
@@ -283,23 +300,6 @@ export function VisualizerScreen() {
             <div className="mt-1 flex justify-between text-xs tabular-nums text-white/55">
               <span>{fmtTime(t)}</span>
               <span>{fmtTime(d)}</span>
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-5">
-              <button type="button" aria-label="Previous" onClick={() => void s.prev()} className={`${btn} size-12`} style={btnStyle}>
-                <SkipBack className="size-5 fill-current" />
-              </button>
-              <button
-                type="button"
-                aria-label={s.isPlaying ? 'Pause' : 'Play'}
-                onClick={() => void s.togglePlay()}
-                className={`${btn} size-16`}
-                style={{ ...btnStyle, background: `linear-gradient(160deg, ${c2}, ${c1})`, border: '1.5px solid rgba(255,255,255,0.55)' }}
-              >
-                {s.isPlaying ? <Pause className="size-7 fill-current" /> : <Play className="ml-1 size-7 fill-current" />}
-              </button>
-              <button type="button" aria-label="Next" onClick={() => void s.next()} className={`${btn} size-12`} style={btnStyle}>
-                <SkipForward className="size-5 fill-current" />
-              </button>
             </div>
           </div>
         </div>
