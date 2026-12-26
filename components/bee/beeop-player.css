@@ -1,58 +1,13 @@
-/* BeeOP player: layout, artwork frame and the full-screen colour haze.
-   Glass controls are styled in beeop-glass.css. All rules scoped under .bo-player. */
-
-.bo-player .bo-bg {
-  position: absolute;
-  inset: -2px;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
-  background:
-    radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 70%),
-    radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%),
-    radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 75%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 22%, #fff8f4), color-mix(in srgb, var(--bo-b) 16%, #fffaf4));
-  filter: saturate(155%);
-  transform: none;
-}
-
-html[data-mode='dark'] .bo-player .bo-bg {
-  background:
-    radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 70%),
-    radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 55%, transparent) 0%, transparent 70%),
-    radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 50%, transparent) 0%, transparent 75%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c));
-}
-
-.bo-player .bo-frame {
-  position: relative;
-  padding: 12px;
-  border-radius: 36px;
-  overflow: hidden;
-}
-
-.bo-player .bo-frame > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 26px;
-}
-
-/* Slider geometry kept untouched */
-.bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
-.bo-player .bo-track {
-  position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
-  border-radius: 9999px; overflow: hidden;
-}
+/* BeeOP player: layout, artwork frame, bars, and safe-area positioning. */
+.bo-player .bo-bg { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); background: radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 70%), radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%), radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 65%, transparent) 0%, transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 22%, #fff8f4), color-mix(in srgb, var(--bo-b) 16%, #fffaf4)); filter: saturate(155%); transform: none; }
+html[data-mode='dark'] .bo-player .bo-bg { background: radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 70%, transparent) 0%, transparent 70%), radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 55%, transparent) 0%, transparent 70%), radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 50%, transparent) 0%, transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c)); }
+.bo-player .bo-frame { position: relative; margin-top: -14px; margin-bottom: 6px; padding: 12px; border-radius: 36px; overflow: hidden; }
+.bo-player .bo-frame > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 26px; }
+.bo-player .bo-bar { position: relative; box-sizing: border-box; height: 36px; width: 100%; margin-block: 4px; cursor: pointer; touch-action: none; user-select: none; outline: none; }
+.bo-player .bo-track { position: absolute; left: 0; right: 0; top: 50%; height: 14px; transform: translateY(-50%); border-radius: 9999px; overflow: hidden; }
 .bo-player .bo-fill { height: 100%; border-radius: 9999px; }
-.bo-player .bo-thumb {
-  position: absolute; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%);
-  border-radius: 9999px; pointer-events: none;
-}
-.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
-
-.bo-player .bo-panel {
-  margin-inline: 0;
-  margin-bottom: env(safe-area-inset-bottom);
-  border-radius: 32px;
-}
+.bo-player .bo-thumb { position: absolute; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 9999px; pointer-events: none; }
+.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.15); }
+.bo-player .bo-panel { box-sizing: border-box; margin-top: -6px; margin-inline: 0; margin-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 12px)); padding-inline: 16px; padding-top: 12px; padding-bottom: 12px; border-radius: 32px; }
+.bo-player .bo-panel span, .bo-player .bo-panel small { white-space: nowrap; }
+.bo-player .bo-lyrics, .bo-player .bo-lyrics-btn { position: relative; z-index: 4; margin-top: 4px; margin-bottom: 0; }
