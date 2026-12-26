@@ -5,7 +5,7 @@ import { fmtTime, relativeDay } from '@/lib/bee/format'
 import { useBee, useCurrentSong } from '@/lib/bee/store'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import type { FilterKey, Sheet, SortKey } from '@/lib/bee/types'
-import { Bell, Check, Headphones, Heart, Info, ListEnd, ListPlus, Mic2, Moon, Pencil, Plus, Share2, Smartphone, Trash2, X, Bluetooth } from 'lucide-react'
+import { Activity, Bell, Check, Headphones, Heart, Info, ListEnd, ListPlus, Mic2, Moon, Pencil, Plus, Share2, Smartphone, Trash2, X, Bluetooth } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Cover } from './primitives'
 import { shareSong } from './share'
@@ -212,6 +212,7 @@ function PlayerMenu() {
       <Item icon={<Plus className="size-4" />} label="Add to playlist" onClick={() => s.openSheet({ type: 'add-to-playlist', songIds: [song.id] })} />
       <Item icon={<Share2 className="size-4" />} label="Share" onClick={() => (s.closeSheet(), void shareSong(song, s.showToast))} />
       <Item icon={<Moon className="size-4" />} label="Sleep timer" onClick={() => s.openSheet({ type: 'sleep' })} />
+      <Item icon={<Activity className="size-4" />} label="Visualizer" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'visualizer' }))} />
       <Item icon={<Mic2 className="size-4" />} label="Lyrics" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'lyrics' }))} />
       <Item icon={<Info className="size-4" />} label="Song info" onClick={() => s.openSheet({ type: 'song-info', songId: song.id })} />
     </>
