@@ -134,7 +134,7 @@ const defaultData = (): Data => ({
   notifications: [
     { id: 'n-welcome', title: 'Welcome to BeeMusic', body: 'Tap "Add songs" in Settings to import music from your device. Everything stays offline on this device.', at: Date.now(), read: false },
   ],
-  theme: 'lime',
+  theme: 'beeop',
   mode: 'light',
   volume: 0.8,
   eq: { ...DEFAULT_EQ, bands: [...DEFAULT_EQ.bands] },
