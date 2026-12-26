@@ -386,9 +386,8 @@ html[data-mode='dark'] .bo-player .bo-panel {
 /* ---------- PANEL + BUBBLES, reference look: thick glass edge band and round 3D controls ---------- */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-panel {
   box-shadow:
-    inset 0 0 0 7px rgba(255,255,255,0.14),
-    inset 0 0 0 8px rgba(255,255,255,0.5),
-    inset 0 3px 0 rgba(255,255,255,0.9),
+    inset 0 0 0 1.5px rgba(255,255,255,0.45),
+    inset 0 3px 0 rgba(255,255,255,0.85),
     inset 0 -10px 22px -12px color-mix(in srgb, var(--bo-c) 60%, transparent),
     0 26px 50px -24px color-mix(in srgb, var(--bo-b) 60%, transparent),
     0 10px 24px -14px rgba(15,29,61,0.3);
@@ -399,4 +398,14 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble {
     inset 0 -6px 10px -4px color-mix(in srgb, var(--bo-c) 55%, transparent),
     inset 0 0 0 2px rgba(255,255,255,0.45),
     0 12px 22px -12px rgba(15,23,42,0.45);
+}
+
+/* artwork frame: clear glass rim with a bright edge (matches the reference) */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-frame {
+  background: linear-gradient(150deg, rgba(255,255,255,0.42), rgba(255,255,255,0.10));
+  border: 2px solid rgba(255,255,255,0.6);
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,0.9),
+    inset 0 -4px 8px -4px color-mix(in srgb, var(--bo-c) 45%, transparent),
+    0 18px 36px -16px color-mix(in srgb, var(--bo-b) 60%, transparent);
 }
