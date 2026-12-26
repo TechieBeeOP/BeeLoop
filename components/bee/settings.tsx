@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import { openFilePicker, useBee } from '@/lib/bee/store'
 import { GLASS_DEFAULTS, useGlass } from '@/lib/bee/glass'
+import { BEEOP_GLASS_DEFAULTS, useBeeOpGlass } from '@/lib/bee/beeop-glass'
 import { Check, ChevronLeft, ChevronRight, Droplets, FolderPlus, History, Info, ListMusic, Moon, Music, RotateCcw, SlidersHorizontal, Sun, Timer } from 'lucide-react'
 import { scanDeviceMusic } from '@/lib/bee/native'
 import { useState, type ReactNode } from 'react'
@@ -56,6 +57,10 @@ function GlassScreen({ onBack }: { onBack: () => void }) {
   const update = useGlass((s) => s.update)
   const reset = useGlass((s) => s.reset)
   const showToast = useBee((s) => s.showToast)
+  const theme = useBee((s) => s.theme)
+  const beeOpGlass = useBeeOpGlass()
+  const updateBeeOpGlass = useBeeOpGlass((s) => s.update)
+  const resetBeeOpGlass = useBeeOpGlass((s) => s.reset)
   const now = new Date()
   const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 
@@ -77,35 +82,64 @@ function GlassScreen({ onBack }: { onBack: () => void }) {
         </div>
       </div>
 
-      <section className="glass overflow-hidden rounded-3xl">
-        <Row
-          icon={<Droplets className="size-4" />}
-          title="Glass effect"
-          detail={v.enabled ? 'On' : 'Off (solid cards)'}
-          onClick={() => update({ enabled: !v.enabled })}
-          right={<Switch on={v.enabled} />}
-        />
-      </section>
+      {theme === 'beeop' ? (
+        <>
+          <h2 className="px-1 text-sm font-semibold text-bm-primary">BeeOP Advanced Liquid Glass</h2>
+          <section className="glass overflow-hidden rounded-3xl">
+            <Row
+              icon={<Droplets className="size-4" />}
+              title="Advanced Reflection"
+              detail={beeOpGlass.enabled ? 'On • Independent crystal lens' : 'Off • Standard soft glass'}
+              onClick={() => updateBeeOpGlass({ enabled: !beeOpGlass.enabled })}
+              right={<Switch on={beeOpGlass.enabled} />}
+            />
+          </section>
+          <SliderRow title="Lens Refraction" value={beeOpGlass.refraction} min={0} max={100} unit="%" def={BEEOP_GLASS_DEFAULTS.refraction} onChange={(n) => updateBeeOpGlass({ refraction: n })} />
+          <SliderRow title="Light Reflection" value={beeOpGlass.reflection} min={0} max={100} unit="%" def={BEEOP_GLASS_DEFAULTS.reflection} onChange={(n) => updateBeeOpGlass({ reflection: n })} />
+          <SliderRow title="Crystal Depth" value={beeOpGlass.depth} min={0} max={100} unit="%" def={BEEOP_GLASS_DEFAULTS.depth} onChange={(n) => updateBeeOpGlass({ depth: n })} />
+          <button
+            type="button"
+            onClick={() => {
+              resetBeeOpGlass()
+              showToast('BeeOP Liquid Glass settings reset')
+            }}
+            className="glass rounded-full py-2.5 text-center text-sm font-semibold text-bm-fg"
+          >
+            Reset BeeOP glass
+          </button>
+        </>
+      ) : (
+        <>
+          <section className="glass overflow-hidden rounded-3xl">
+            <Row
+              icon={<Droplets className="size-4" />}
+              title="Glass effect"
+              detail={v.enabled ? 'On' : 'Off (solid cards)'}
+              onClick={() => update({ enabled: !v.enabled })}
+              right={<Switch on={v.enabled} />}
+            />
+          </section>
 
-      <h2 className="px-1 text-sm font-semibold text-bm-primary">Widgets</h2>
-      <SliderRow title="Blur" value={v.blur} min={0} max={24} unit="px" def={GLASS_DEFAULTS.blur} onChange={(n) => update({ blur: n })} />
-      <SliderRow title="Tint" value={v.tint} min={0} max={60} unit="%" def={GLASS_DEFAULTS.tint} onChange={(n) => update({ tint: n })} />
-      <SliderRow title="Background" value={v.background} min={0} max={100} unit="%" def={GLASS_DEFAULTS.background} onChange={(n) => update({ background: n })} />
+          <h2 className="px-1 text-sm font-semibold text-bm-primary">Widgets</h2>
+          <SliderRow title="Blur" value={v.blur} min={0} max={24} unit="px" def={GLASS_DEFAULTS.blur} onChange={(n) => update({ blur: n })} />
+          <SliderRow title="Tint" value={v.tint} min={0} max={60} unit="%" def={GLASS_DEFAULTS.tint} onChange={(n) => update({ tint: n })} />
+          <SliderRow title="Background" value={v.background} min={0} max={100} unit="%" def={GLASS_DEFAULTS.background} onChange={(n) => update({ background: n })} />
 
-      <h2 className="px-1 text-sm font-semibold text-bm-primary">Advanced</h2>
-      <SliderRow title="Refraction" value={v.refraction} min={0} max={300} unit="%" def={GLASS_DEFAULTS.refraction} onChange={(n) => update({ refraction: n })} />
-      <SliderRow title="Depth" value={v.depth} min={0} max={200} unit="%" def={GLASS_DEFAULTS.depth} onChange={(n) => update({ depth: n })} />
-
-      <button
-        type="button"
-        onClick={() => {
-          reset()
-          showToast('Glass settings reset')
-        }}
-        className="glass rounded-full py-2.5 text-center text-sm font-semibold text-bm-fg"
-      >
-        Reset all
-      </button>
+          <h2 className="px-1 text-sm font-semibold text-bm-primary">Advanced</h2>
+          <SliderRow title="Refraction" value={v.refraction} min={0} max={300} unit="%" def={GLASS_DEFAULTS.refraction} onChange={(n) => update({ refraction: n })} />
+          <SliderRow title="Depth" value={v.depth} min={0} max={200} unit="%" def={GLASS_DEFAULTS.depth} onChange={(n) => update({ depth: n })} />
+          <button
+            type="button"
+            onClick={() => {
+              reset()
+              showToast('Glass settings reset')
+            }}
+            className="glass rounded-full py-2.5 text-center text-sm font-semibold text-bm-fg"
+          >
+            Reset all
+          </button>
+        </>
+      )}
     </div>
   )
 }
