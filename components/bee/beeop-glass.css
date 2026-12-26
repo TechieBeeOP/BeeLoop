@@ -14,7 +14,7 @@ nav[aria-label='Main'] {
   position: relative;
 }
 
-/* ---------- 1.6px coloured glass rim (border mask trick) ---------- */
+/* ---------- 1.8px coloured glass rim (border mask trick) ---------- */
 .bo-player .bo-bubble::before,
 .bo-player .bo-play::before,
 .bo-player .bo-frame::before,
