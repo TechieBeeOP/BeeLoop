@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BeeVolumePlugin.class);
         registerPlugin(BeePlayerPlugin.class);
+        registerPlugin(BeeVisualizerPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
