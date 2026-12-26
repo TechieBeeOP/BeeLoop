@@ -3,6 +3,10 @@
 
 /* full-screen haze: pale sky tinted by the artwork colours (light) / deep glow (dark) */
 .bo-player .bo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   background:
     radial-gradient(70% 45% at 12% 8%, color-mix(in srgb, var(--bo-a) 75%, transparent) 0%, transparent 70%),
     radial-gradient(60% 40% at 92% 30%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%),
@@ -44,6 +48,10 @@ html[data-mode='dark'] .bo-player .bo-bg {
 
 /* ---------- FULL-PLAYER ARTWORK AURA: the whole screen takes the artwork colour ---------- */
 .bo-player .bo-bg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   background:
     radial-gradient(120% 80% at 20% 8%, color-mix(in srgb, var(--bo-a) 80%, transparent) 0%, transparent 70%),
     radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 70%, transparent) 0%, transparent 70%),
@@ -58,4 +66,13 @@ html[data-mode='dark'] .bo-player .bo-bg {
     radial-gradient(110% 80% at 88% 55%, color-mix(in srgb, var(--bo-c) 55%, transparent) 0%, transparent 70%),
     radial-gradient(120% 90% at 35% 100%, color-mix(in srgb, var(--bo-b) 50%, transparent) 0%, transparent 75%),
     linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c));
+}
+
+/* ---------- FIX: panel full-bleed to the sides + clear of the navigation bar ----------
+   Reference (teal): the glass panel runs almost edge to edge with a coloured
+   glass edge, no white side bands; the Lyrics pill sits above the nav bar. */
+.bo-player .bo-panel {
+  margin-inline: -14px;
+  margin-bottom: calc(env(safe-area-inset-bottom) + 10px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 18px) !important;
 }
