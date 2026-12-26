@@ -1,4 +1,5 @@
-/* BeeOP player: layout, artwork frame and the full-screen colour haze.
+/* BeeOP player: layout, artwork frame, full-screen colour haze,
+   and safe-area clearance above the Android navigation bar.
    Glass controls are styled in beeop-glass.css. All rules scoped under .bo-player. */
 
 /* Full-screen artwork aura: the whole screen takes the artwork colour */
@@ -81,8 +82,18 @@ html[data-mode='dark'] .bo-player .bo-bg {
   transform: translateY(-50%) scaleY(1.2);
 }
 
-/* Panel: symmetric sides, respect bottom safe area */
+/* Panel: symmetric sides + safe bottom clearance for Android nav bar */
 .bo-player .bo-panel {
   margin-inline: 0;
-  margin-bottom: env(safe-area-inset-bottom);
+  margin-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px));
+}
+
+/* Lyrics button: keeps breathing room above the bottom edge / nav bar */
+.bo-player .bo-lyrics,
+.bo-player .bo-lyrics-btn {
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+  margin-bottom: max(12px, env(safe-area-inset-bottom, 0px));
 }
