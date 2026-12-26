@@ -154,7 +154,7 @@ jobs:
         run: |
           mkdir -p ~/.android
           if [ -n "${{ secrets.BEE_KEYSTORE_BASE64 }}" ]; then
-            echo "${{ secrets.BEE_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore && cp ~/.android/debug.keystore android/app/debug.keystore && echo "Installed secret keystore to android/app/debug.keystore (Capacitor/Gradle debug signing path)."
+            echo "${{ secrets.BEE_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore && cp ~/.android/debug.keystore android/app/debug.keystore && cp ~/.android/debug.keystore android/debug.keystore && python3 -c "import pathlib,re; p=pathlib.Path('android/app/build.gradle'); t=p.read_text(); t2=re.sub(r\"storeFile\s+file\([^)]*debug\.keystore[^)]*\)\", \"storeFile file('$HOME/.android/debug.keystore')\", t); p.write_text(t2); print('Gradle debug storeFile patched to secret keystore:', t!=t2)" && grep -n -A6 signingConfigs android/app/build.gradle || echo "no signingConfigs block in android/app/build.gradle"
             echo "Using BEE_KEYSTORE_BASE64 from repository secrets." && keytool -list -v -keystore android/app/debug.keystore -storepass android 2>/dev/null | grep -E "SHA256:|SHA1:" || echo "WARNING: could not list keystore fingerprint"
           else
             echo "::error::BEE_KEYSTORE_BASE64 secret is missing; refusing to sign with a generated keystore."
