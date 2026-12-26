@@ -253,8 +253,11 @@ export function VisualizerScreen() {
         {/* bars across the horizon */}
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-x-0 bottom-[25%] h-[40%] w-full" aria-hidden />
 
-        {/* bottom: glass panel with info (left) and seek + controls (right) */}
-        <div className="absolute inset-x-6 bottom-[max(1rem,env(safe-area-inset-bottom))] flex items-end justify-between gap-6 rounded-[32px] px-6 py-4" style={{ ...panel, border: 'none' }}>
+        {/* bottom: no panel/bar at all — only title (left), buttons (centre), progress (right) */}
+        <div
+          className="absolute inset-x-6 bottom-[max(1rem,env(safe-area-inset-bottom))] flex items-end justify-between gap-6 px-6 py-4"
+          style={{ background: 'transparent', border: 'none', boxShadow: 'none', backdropFilter: 'none', WebkitBackdropFilter: 'none' }}
+        >
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.25em]" style={{ color: c2 }}>
               NOW PLAYING
