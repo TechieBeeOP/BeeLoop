@@ -40,6 +40,7 @@ import { AuroraPlayer } from './aurora'
 import { MinimalPlayer } from './minimal'
 import { useGesture } from './gesture'
 import { BeeOpPlayer } from './beeop-player'
+import { LiveRing } from './live-ring'
 
 export function Transport({ big }: { big?: boolean }) {
   const theme = useTheme()
@@ -439,12 +440,15 @@ export function PlayerScreen() {
             <Cover song={song} className="aspect-square w-full" rounded="rounded-none" />
           </div>
         ) : cfg.art === 'circle' ? (
-          <div data-shape={theme.id} className="glass-ring aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
-            <Cover
-              song={song}
-              className={cn('h-full w-full', theme.id === 'lime' && 'bm-spin', !isPlaying && 'bm-paused')}
-              rounded="rounded-[inherit]"
-            />
+          <div className="relative aspect-square max-h-full w-[min(70vw,clamp(10.5rem,26dvh,16.5rem))]">
+            {theme.id === 'lime' && <LiveRing />}
+            <div data-shape={theme.id} className="glass-ring h-full w-full">
+              <Cover
+                song={song}
+                className={cn('h-full w-full', theme.id === 'lime' && 'bm-spin', !isPlaying && 'bm-paused')}
+                rounded="rounded-[inherit]"
+              />
+            </div>
           </div>
         ) : (
           <Cover
