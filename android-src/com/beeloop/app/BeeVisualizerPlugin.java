@@ -44,6 +44,7 @@ public class BeeVisualizerPlugin extends Plugin {
     private Visualizer visualizer = null;
     private int attachedSessionId = -1;
     private final int[] outBins = new int[BIN_COUNT];
+    private final double[] smoothed = new double[BIN_COUNT]; // Poweramp-like temporal smoothing
 
     @PluginMethod
     public void start(PluginCall call) {
@@ -68,12 +69,18 @@ public class BeeVisualizerPlugin extends Plugin {
     }
 
     private void startCapture(PluginCall call) {
-        // Explicit sessionId from JS wins; otherwise the session the playback
-        // service published; 0 = global output mix (last resort, needs
-        // MODIFY_AUDIO_SETTINGS and hears every app — avoid if possible).
+        // Explicit sessionId from JS wins; otherwise BeePlaybackService's player session.
         int requested = call.getInt("sessionId", -1);
-        int sessionId = requested > 0 ? requested
-                : (BeeAudioSession.sessionId > 0 ? BeeAudioSession.sessionId : 0);
+        // Direct from BeeLoop's own player only (like Poweramp): never session 0 / global mix.
+        int sessionId = requested > 0 ? requested : BeeAudioSession.sessionId;
+        if (sessionId <= 0) {
+            JSObject ret = new JSObject();
+            ret.put("started", false);
+            ret.put("reason", "No player audioSessionId yet");
+            ret.put("sessionId", sessionId);
+            call.resolve(ret);
+            return;
+        }
 
         if (visualizer != null && attachedSessionId == sessionId) {
             resolveStarted(call, sessionId, true);
@@ -87,7 +94,7 @@ public class BeeVisualizerPlugin extends Plugin {
             int[] range = Visualizer.getCaptureSizeRange();
             // 1024 gives 512 FFT points; folded into 128 log-spaced bins.
             viz.setCaptureSize(Math.min(Math.max(1024, range[0]), range[1]));
-            int rate = Math.min(Visualizer.getMaxCaptureRate(), 30000); // millihertz -> 30 fps
+            int rate = Visualizer.getMaxCaptureRate(); // fastest direct FFT rate the device allows
             viz.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override
                 public void onWaveFormDataCapture(Visualizer v, byte[] waveform, int samplingRate) {}
@@ -96,7 +103,7 @@ public class BeeVisualizerPlugin extends Plugin {
                 public void onFftDataCapture(Visualizer v, byte[] fft, int samplingRate) {
                     emitFft(fft, sessionId);
                 }
-            }, rate, false, true);
+            }, rate, true, true); // waveform + FFT, both direct from player session
             viz.setEnabled(true);
             visualizer = viz;
             attachedSessionId = sessionId;
@@ -172,15 +179,24 @@ public class BeeVisualizerPlugin extends Plugin {
             int lo = Math.max(1, (int) (Math.pow((double) i / BIN_COUNT, 1.7) * (fftBins - 1)));
             int hi = Math.max(lo + 1, (int) (Math.pow((double) (i + 1) / BIN_COUNT, 1.7) * (fftBins - 1)));
             double peak = 0;
+            double sum = 0;
+            int count = 0;
             for (int k = lo; k < hi && k < fftBins; k++) {
                 double re = fft[2 * k];
                 double im = fft[2 * k + 1];
                 double mag = Math.sqrt(re * re + im * im);
                 if (mag > peak) peak = mag;
+                sum += mag;
+                count++;
             }
-            double db = peak <= 0.5 ? -60.0 : Math.max(-60.0, 20.0 * Math.log10(peak / 181.0));
-            int v = (int) ((db + 60.0) / 60.0 * 255.0);
-            outBins[i] = Math.max(0, Math.min(255, v));
+            // Lower gain, wider dB window (-78..-8): loud hits no longer saturate/jump.
+            double mag = Math.max(sum / Math.max(1, count), peak * 0.55);
+            double db = mag <= 0.5 ? -78.0 : Math.max(-78.0, Math.min(-8.0, 20.0 * Math.log10(mag / 181.0)));
+            double v = (db + 78.0) / 70.0 * 255.0;
+            // Smooth attack/decay in the plugin so bars glide like Poweramp, not jump.
+            double rate2 = v > smoothed[i] ? 0.55 : 0.26;
+            smoothed[i] += (v - smoothed[i]) * rate2;
+            outBins[i] = Math.max(0, Math.min(255, (int) Math.round(smoothed[i])));
         }
         JSArray arr = new JSArray();
         for (int v : outBins) arr.put(v);
