@@ -1,5 +1,4 @@
-/* BeeOP player: layout, artwork frame, full-screen colour haze,
-   and safe-area clearance above the Android navigation bar.
+/* BeeOP player: layout, artwork frame and the full-screen colour haze.
    Glass controls are styled in beeop-glass.css. All rules scoped under .bo-player. */
 
 .bo-player .bo-bg {
@@ -24,11 +23,8 @@ html[data-mode='dark'] .bo-player .bo-bg {
     linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c));
 }
 
-/* Artwork shifted slightly upward for tighter, cleaner vertical balance */
 .bo-player .bo-frame {
   position: relative;
-  margin-top: -12px;
-  margin-bottom: 8px;
   padding: 12px;
   border-radius: 36px;
   overflow: hidden;
@@ -42,77 +38,21 @@ html[data-mode='dark'] .bo-player .bo-bg {
   border-radius: 26px;
 }
 
-/* Seek & volume bars: slightly wider feel while staying strictly inside .bo-panel */
-.bo-player .bo-bar {
-  position: relative;
-  box-sizing: border-box;
-  height: 38px;
-  width: 100%;
-  max-width: 100%;
-  margin-block: 6px;
-  padding-inline: 2px;
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-  outline: none;
-  overflow: visible;
-}
-
+/* Slider geometry kept untouched */
+.bo-player .bo-bar { position: relative; height: 34px; width: 100%; cursor: pointer; touch-action: none; user-select: none; outline: none; }
 .bo-player .bo-track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 18px;
-  transform: translateY(-50%);
-  border-radius: 9999px;
-  overflow: hidden;
+  position: absolute; left: 0; right: 0; top: 50%; height: 16px; transform: translateY(-50%);
+  border-radius: 9999px; overflow: hidden;
 }
-
-.bo-player .bo-fill {
-  height: 100%;
-  border-radius: 9999px;
-}
-
+.bo-player .bo-fill { height: 100%; border-radius: 9999px; }
 .bo-player .bo-thumb {
-  position: absolute;
-  top: 50%;
-  width: 36px;
-  height: 36px;
-  transform: translate(-50%, -50%);
-  border-radius: 9999px;
-  pointer-events: none;
+  position: absolute; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%);
+  border-radius: 9999px; pointer-events: none;
 }
+.bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
 
-.bo-player .bo-bar:active .bo-track {
-  transform: translateY(-50%) scaleY(1.16);
-}
-
-/* Panel pulled slightly upward; inner horizontal padding keeps bars inside the glass rim */
 .bo-player .bo-panel {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: -6px;
   margin-inline: 0;
-  margin-bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 14px));
-  padding-inline: 16px;
-  padding-top: 12px;
-  padding-bottom: 12px;
+  margin-bottom: env(safe-area-inset-bottom);
   border-radius: 32px;
-  overflow: hidden;
-}
-
-/* Keep utility labels single-line so Sleep / Timer / Equalizer / Queue never wrap */
-.bo-player .bo-panel .bo-util-label,
-.bo-player .bo-panel span {
-  white-space: nowrap;
-}
-
-/* Lyrics button pulled up inside the panel */
-.bo-player .bo-lyrics,
-.bo-player .bo-lyrics-btn {
-  position: relative;
-  z-index: 4;
-  margin-top: 4px;
-  margin-bottom: 2px;
 }
