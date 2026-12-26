@@ -171,7 +171,7 @@ export function BeeOpPlayer() {
   return (
     <div className="bo-player fixed inset-0 touch-none overflow-hidden" style={vars} {...gesture}>
       <div className="bo-bg" aria-hidden />
-      <div className="relative mx-auto flex h-full max-w-md flex-col gap-4 px-5 pb-[calc(env(safe-area-inset-bottom)+2.25rem)] pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="relative mx-auto flex h-full max-w-md flex-col gap-3 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[max(0.75rem,env(safe-area-inset-top))]">
         {/* top bar: big glass bubbles */}
         <div className="flex shrink-0 items-center justify-between">
           <IconBtn label="Close player" onClick={s.closeOverlay} className="bo-bubble size-16">
@@ -197,7 +197,7 @@ export function BeeOpPlayer() {
         </div>
 
         {/* glass panel: title, seek, transport, volume, actions, lyrics */}
-        <div className="bo-panel flex shrink-0 flex-col gap-4 rounded-[36px] p-5">
+        <div className="bo-panel flex shrink-0 flex-col gap-2.5 rounded-[36px] px-4 pb-3 pt-3.5">
         {/* title + favourite */}
         <div className="flex shrink-0 items-end justify-between gap-3">
           <div className="min-w-0">
