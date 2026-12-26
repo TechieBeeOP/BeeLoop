@@ -411,3 +411,15 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-frame {
     inset 0 -4px 8px -4px color-mix(in srgb, var(--bo-c) 45%, transparent),
     0 18px 36px -16px color-mix(in srgb, var(--bo-b) 60%, transparent);
 }
+
+/* artwork only: no frame/cover border around album art */
+.bo-player .bo-frame,
+html[data-theme='beeop'] .bo-player .bo-frame {
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.bo-player .bo-frame::before { display: none !important; content: none !important; }
