@@ -186,6 +186,7 @@ public class BeePlaybackService extends Service {
         currentUri = uri;
         durationMs = durMs;
         player = new MediaPlayer();
+        BeeAudioSession.sessionId = player.getAudioSessionId();
         try {
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
