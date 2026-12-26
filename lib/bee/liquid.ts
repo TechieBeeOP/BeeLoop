@@ -1,160 +1,244 @@
-// Liquid Glass for the BeeOP theme: real edge refraction (no frosted blur).
-// Uses an SVG displacement map on a synchronized copy of BeeOP’s own ambient artwork gradient.
-// This avoids relying on live-backdrop displacement, which modern browser engines restrict.
-const TARGETS =
-  ".bo-frame, .bo-panel, .bo-bubble, .bo-play"
+'use client'
+
+/**
+ * BeeOP-only real backdrop refraction for Chromium / Android WebView.
+ *
+ * The displacement image is neutral outside the rounded-rectangle silhouette.
+ * That is important: a rectangular SVG filter region must not bend pixels in
+ * the transparent corner area, otherwise round controls show square patches.
+ *
+ * This engine deliberately reads data-bo-liquid, never data-glass. The shared
+ * Glass Effect setting therefore cannot switch BeeOP's independent engine off.
+ */
+
+export interface BeeOpLiquidValues {
+  enabled: boolean
+  refraction: number
+  reflection: number
+  depth: number
+}
+
+const TARGETS = [
+  '.bo-player .bo-bubble',
+  '.bo-player .bo-play',
+  '.bo-player .bo-frame',
+  '.bo-player .bo-panel',
+  '.bo-home .bo-tile',
+  'body .bm-mini-player.glass',
+  "body nav[aria-label='Main']",
+].join(',')
+
 const NS = 'http://www.w3.org/2000/svg'
+const XLINK = 'http://www.w3.org/1999/xlink'
 const made = new Set<string>()
 const applied = new Set<HTMLElement>()
 let defs: SVGSVGElement | null = null
+let started = false
 
-// Red/green channels say how far each pixel bends: strong at the rim, zero in the middle.
-function lensMap(w: number, h: number, r: number, bezel: number): string {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const ctx = c.getContext('2d')!
-  const img = ctx.createImageData(w, h)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const px = x + 0.5 - w / 2
-      const py = y + 0.5 - h / 2
-      const qx = Math.abs(px) - (w / 2 - r)
-      const qy = Math.abs(py) - (h / 2 - r)
-      const ox = Math.max(qx, 0)
-      const oy = Math.max(qy, 0)
-      const len = Math.hypot(ox, oy)
-      const inside = r - len - Math.min(Math.max(qx, qy), 0)
-      let nx = 0
-      let ny = 0
-      if (len > 0) {
-        nx = (ox / len) * Math.sign(px)
-        ny = (oy / len) * Math.sign(py)
-      } else if (qx > qy) nx = Math.sign(px)
-      else ny = Math.sign(py)
-      const t = Math.pow(Math.max(0, 1 - Math.max(0, inside) / bezel), 2)
-      const i = (y * w + x) * 4
-      img.data[i] = 128 - nx * t * 127
-      img.data[i + 1] = 128 - ny * t * 127
-      img.data[i + 2] = 128
-      img.data[i + 3] = 255
-    }
-  }
-  ctx.putImageData(img, 0, 0)
-  return c.toDataURL()
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value / 100))
+
+export function applyBeeOpLiquid(values: BeeOpLiquidValues) {
+  if (typeof document === 'undefined') return
+
+  const root = document.documentElement
+  const enabled = values.enabled
+  const refraction = enabled ? clamp01(values.refraction) : 0
+  const reflection = enabled ? clamp01(values.reflection) : 0
+  const depth = enabled ? clamp01(values.depth) : 0
+
+  root.dataset.boLiquid = enabled
+    ? `on-${Math.round(refraction * 100)}-${Math.round(reflection * 100)}-${Math.round(depth * 100)}`
+    : 'off'
+  root.style.setProperty('--bo-refraction', String(refraction))
+  root.style.setProperty('--bo-reflection', String(reflection))
+  root.style.setProperty('--bo-depth', String(depth))
 }
 
-function filterFor(w: number, h: number, r: number): string {
-  const id = `bo-lq-${w}-${h}-${r}`
-  if (made.has(id)) return id
+/** Signed-distance lens map for a rounded rectangle. Outside = neutral map. */
+function lensMap(width: number, height: number, radius: number, bezel: number): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) return ''
+
+  const image = context.createImageData(width, height)
+  const data = image.data
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2))
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const px = x + 0.5 - width / 2
+      const py = y + 0.5 - height / 2
+      const qx = Math.abs(px) - (width / 2 - r)
+      const qy = Math.abs(py) - (height / 2 - r)
+      const ox = Math.max(qx, 0)
+      const oy = Math.max(qy, 0)
+      const outsideCorner = Math.hypot(ox, oy)
+      const signedDistance = outsideCorner + Math.min(Math.max(qx, qy), 0) - r
+
+      // Pixels beyond the rounded silhouette get a neutral 128/128 map.
+      // The earlier map clamped negative distance to zero, creating maximum
+      // displacement in the square corners — the visible artefact in the UI.
+      let nx = 0
+      let ny = 0
+      let amount = 0
+      if (signedDistance <= 0) {
+        if (outsideCorner > 0) {
+          nx = (ox / outsideCorner) * Math.sign(px)
+          ny = (oy / outsideCorner) * Math.sign(py)
+        } else if (qx > qy) {
+          nx = Math.sign(px)
+        } else {
+          ny = Math.sign(py)
+        }
+        const distanceToEdge = Math.max(0, -signedDistance)
+        amount = Math.pow(Math.max(0, 1 - distanceToEdge / bezel), 2)
+      }
+
+      const index = (y * width + x) * 4
+      data[index] = Math.round(128 - nx * amount * 127)
+      data[index + 1] = Math.round(128 - ny * amount * 127)
+      data[index + 2] = 128
+      data[index + 3] = 255
+    }
+  }
+
+  context.putImageData(image, 0, 0)
+  return canvas.toDataURL('image/png')
+}
+
+function filterFor(width: number, height: number, radius: number, strength: number): string {
+  const level = Math.round(Math.max(0, Math.min(1, strength)) * 100)
+  const id = `beeop-lens-${width}-${height}-${radius}`
+  if (made.has(id)) {
+    const existing = defs?.querySelector<SVGFEDisplacementMapElement>(`#${id} feDisplacementMap`)
+    existing?.setAttribute('scale', String(Math.round(Math.max(0, Math.min(16, Math.min(width, height) * 0.18)) * (level / 100))))
+    return id
+  }
+
   if (!defs) {
     defs = document.createElementNS(NS, 'svg')
     defs.setAttribute('aria-hidden', 'true')
-    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'
+    defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none'
     document.body.appendChild(defs)
   }
-  const bezel = Math.max(6, Math.min(26, Math.min(w, h) * 0.3))
-  const f = document.createElementNS(NS, 'filter')
-  const box = { x: '0', y: '0', width: String(w), height: String(h) }
-  Object.entries({ ...box, id, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }).forEach(
-    ([k, v]) => f.setAttribute(k, v),
-  )
+
+  const bezel = Math.max(5, Math.min(24, Math.min(width, height) * 0.28))
+  const mapUrl = lensMap(width, height, radius, bezel)
+  if (!mapUrl) return ''
+
+  const filter = document.createElementNS(NS, 'filter')
+  filter.setAttribute('id', id)
+  filter.setAttribute('x', '0')
+  filter.setAttribute('y', '0')
+  filter.setAttribute('width', String(width))
+  filter.setAttribute('height', String(height))
+  filter.setAttribute('filterUnits', 'userSpaceOnUse')
+  filter.setAttribute('primitiveUnits', 'userSpaceOnUse')
+  filter.setAttribute('color-interpolation-filters', 'sRGB')
+
   const map = document.createElementNS(NS, 'feImage')
-  Object.entries({ ...box, result: 'map', preserveAspectRatio: 'none', href: lensMap(w, h, r, bezel) }).forEach(
-    ([k, v]) => map.setAttribute(k, v),
-  )
-  const bend = document.createElementNS(NS, 'feDisplacementMap')
-  Object.entries({
-    in: 'SourceGraphic',
-    in2: 'map',
-    scale: String(Math.round(bezel * 1.8)),
-    xChannelSelector: 'R',
-    yChannelSelector: 'G',
-  }).forEach(([k, v]) => bend.setAttribute(k, v))
-  f.append(map, bend)
-  defs.appendChild(f)
+  map.setAttribute('x', '0')
+  map.setAttribute('y', '0')
+  map.setAttribute('width', String(width))
+  map.setAttribute('height', String(height))
+  map.setAttribute('preserveAspectRatio', 'none')
+  map.setAttribute('href', mapUrl)
+  map.setAttributeNS(XLINK, 'xlink:href', mapUrl)
+  map.setAttribute('result', 'beeopDisplacementMap')
+
+  const displacement = document.createElementNS(NS, 'feDisplacementMap')
+  displacement.setAttribute('in', 'SourceGraphic')
+  displacement.setAttribute('in2', 'beeopDisplacementMap')
+  displacement.setAttribute('scale', String(Math.round(Math.max(0, Math.min(16, Math.min(width, height) * 0.18)) * (level / 100))))
+  displacement.setAttribute('xChannelSelector', 'R')
+  displacement.setAttribute('yChannelSelector', 'G')
+
+  filter.append(map, displacement)
+  defs.appendChild(filter)
   made.add(id)
   return id
 }
 
-function clear(el: HTMLElement) {
-  el.querySelector(':scope > [data-bo-lens-layer]')?.remove()
-  applied.delete(el)
+function clear(element: HTMLElement) {
+  element.style.removeProperty('backdrop-filter')
+  element.style.removeProperty('-webkit-backdrop-filter')
+  element.style.removeProperty('clip-path')
+  element.style.removeProperty('-webkit-clip-path')
+  applied.delete(element)
 }
 
-function setStyle(el: HTMLElement, name: string, value: string) {
-  if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value)
+function readSettings(root: HTMLElement) {
+  const match = /^on-(\d+)-(\d+)-(\d+)$/.exec(root.dataset.boLiquid ?? '')
+  if (!match) return null
+  return {
+    refraction: Math.max(0, Math.min(100, Number(match[1]))) / 100,
+    reflection: Math.max(0, Math.min(100, Number(match[2]))) / 100,
+    depth: Math.max(0, Math.min(100, Number(match[3]))) / 100,
+  }
 }
 
 function paint() {
   const root = document.documentElement
-  if (root.dataset.theme !== 'beeop') {
+  const settings = root.dataset.theme === 'beeop' ? readSettings(root) : null
+  if (!settings || settings.refraction <= 0 || !document.body) {
     applied.forEach(clear)
     return
   }
 
-  const player = document.querySelector<HTMLElement>('.bo-player')
-  const background = player?.querySelector<HTMLElement>('.bo-bg')
-  if (!player || !background) {
-    applied.forEach(clear)
-    return
-  }
+  applied.forEach((element) => !element.isConnected && applied.delete(element))
 
-  const playerRect = player.getBoundingClientRect()
-  const bgStyle = getComputedStyle(background)
-  const image = bgStyle.backgroundImage
-  const color = bgStyle.backgroundColor
+  document.querySelectorAll<HTMLElement>(TARGETS).forEach((element) => {
+    const width = element.offsetWidth
+    const height = element.offsetHeight
+    if (!width || !height) return
 
-  applied.forEach((el) => {
-    if (!el.isConnected || !player.contains(el)) clear(el)
-  })
+    const computed = getComputedStyle(element)
+    const radius = Math.round(Math.min(
+      Number.parseFloat(computed.borderTopLeftRadius) || 0,
+      width / 2,
+      height / 2,
+    ))
+    // A broad player sheet receives a gentler lens so text stays crisp; small
+    // crystal controls and the album frame get the full edge refraction.
+    const isPanel = element.classList.contains('bo-panel')
+    const localRefraction = settings.refraction * (isPanel ? 0.34 : 1)
+    const id = filterFor(width, height, radius, localRefraction)
+    if (!id) return
 
-  player.querySelectorAll<HTMLElement>(TARGETS).forEach((el) => {
-    const w = el.offsetWidth
-    const h = el.offsetHeight
-    if (!w || !h) return
+    const tone = root.dataset.mode === 'dark'
+      ? 'brightness(1.045) saturate(1.24)'
+      : 'brightness(1.018) saturate(1.12)'
+    const contrast = 1 + settings.refraction * 0.08 + settings.depth * 0.025
+    const saturation = 1 + settings.reflection * 0.22
+    const blur = isPanel ? 18 : 1
+    const value = `url(#${id}) blur(${blur}px) ${tone} contrast(${contrast.toFixed(3)}) saturate(${saturation.toFixed(3)})`
+    // Chromium can expose a backdrop-filter's rectangular offscreen surface
+    // around rounded controls. Clip the filtered output to the actual radius.
+    // This is the key guard against the square patches seen in the previous build.
+    const hardClip = element.matches('.bo-player .bo-bubble, .bo-player .bo-play, .bo-home .bo-tile')
+    const clip = hardClip ? `inset(0 round ${radius}px)` : ''
 
-    const rect = el.getBoundingClientRect()
-    const radius = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2))
-    const id = filterFor(w, h, radius)
-    let layer = el.querySelector<HTMLElement>(':scope > [data-bo-lens-layer]')
-    if (!layer) {
-      layer = document.createElement('div')
-      layer.dataset.boLensLayer = 'true'
-      layer.setAttribute('aria-hidden', 'true')
-      el.prepend(layer)
+    if (element.style.getPropertyValue('backdrop-filter') === value && element.style.getPropertyValue('clip-path') === clip) return
+    element.style.setProperty('backdrop-filter', value, 'important')
+    element.style.setProperty('-webkit-backdrop-filter', value, 'important')
+    if (clip) {
+      element.style.setProperty('clip-path', clip, 'important')
+      element.style.setProperty('-webkit-clip-path', clip, 'important')
+    } else {
+      element.style.removeProperty('clip-path')
+      element.style.removeProperty('-webkit-clip-path')
     }
-
-    // The player background is generated by BeeLoop itself from the current
-    // album palette. Refract this safe, app-owned gradient copy instead of
-    // sampling arbitrary live WebView pixels (which Chromium restricts).
-    const offsetX = rect.left - playerRect.left + 2
-    const offsetY = rect.top - playerRect.top + 2
-    const declarations: Record<string, string> = {
-      position: 'absolute',
-      inset: '0',
-      overflow: 'hidden',
-      'border-radius': 'inherit',
-      'pointer-events': 'none',
-      'z-index': '0',
-      opacity: el.classList.contains('bo-panel') || el.classList.contains('bo-frame') ? '0.24' : '0.34',
-      'background-image': image,
-      'background-color': color,
-      'background-repeat': 'no-repeat',
-      'background-size': `${playerRect.width + 4}px ${playerRect.height + 4}px`,
-      'background-position': `-${offsetX}px -${offsetY}px`,
-      filter: `url(#${id}) saturate(1.16)`,
-    }
-    Object.entries(declarations).forEach(([name, value]) => setStyle(layer!, name, value))
-    applied.add(el)
+    applied.add(element)
   })
 }
 
-let started = false
 export function startLiquid() {
   if (started || typeof window === 'undefined' || !/Chrome\//.test(navigator.userAgent)) return
   started = true
   let queued = false
+
   const queue = () => {
     if (queued) return
     queued = true
@@ -163,11 +247,12 @@ export function startLiquid() {
       paint()
     })
   }
+
   new MutationObserver(queue).observe(document.documentElement, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['class', 'style', 'data-theme', 'data-glass', 'data-mode'],
+    attributeFilter: ['class', 'data-theme', 'data-bo-liquid', 'data-mode'],
   })
   window.addEventListener('resize', queue)
   queue()
