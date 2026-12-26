@@ -1,6 +1,5 @@
 /* =====================================================================
-   BeeOP optical glass: clean refraction, no plastic bevels,
-   artwork colours (--bo-a, --bo-b, --bo-c) synced in both modes.
+   BeeOP optical glass: full bars + glass controls + artwork color sync.
    ===================================================================== */
 
 .bo-player .bo-bubble,
@@ -12,7 +11,6 @@ nav[aria-label='Main'] {
   position: relative;
 }
 
-/* Thin optical edge highlight (no thick plastic ring) */
 .bo-player .bo-bubble::before,
 .bo-player .bo-play::before,
 .bo-player .bo-frame::before,
@@ -29,123 +27,101 @@ nav[aria-label='Main']::before {
   z-index: 3;
   background: linear-gradient(
     140deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    color-mix(in srgb, var(--bo-a, #5eead4) 45%, transparent) 38%,
-    rgba(255, 255, 255, 0.14) 65%,
-    color-mix(in srgb, var(--bo-c, #0d9488) 45%, transparent) 100%
+    rgba(255, 255, 255, 0.8) 0%,
+    color-mix(in srgb, var(--bo-a, #5eead4) 48%, transparent) 38%,
+    rgba(255, 255, 255, 0.16) 65%,
+    color-mix(in srgb, var(--bo-c, #0d9488) 48%, transparent) 100%
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
 
-/* Artwork frame: clear optical glass rim */
 .bo-player .bo-frame {
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.48);
   background: linear-gradient(
     160deg,
     rgba(255, 255, 255, 0.22),
-    color-mix(in srgb, var(--bo-a, #5eead4) 10%, transparent)
+    color-mix(in srgb, var(--bo-a, #5eead4) 12%, transparent)
   );
   backdrop-filter: blur(14px) saturate(155%);
   -webkit-backdrop-filter: blur(14px) saturate(155%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
     0 18px 36px -18px color-mix(in srgb, var(--bo-c, #0d9488) 38%, rgba(15, 23, 42, 0.25));
 }
 
-/* Round controls: clear glass without toy/plastic sheen */
 .bo-player .bo-bubble {
   border: 0;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
     0 8px 18px -12px rgba(15, 29, 61, 0.28);
   color: #0f1d3d;
 }
 
 .bo-player .bo-bubble.bo-on {
   box-shadow:
-    inset 0 0 12px color-mix(in srgb, var(--bo-a) 40%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--bo-a) 42%, transparent),
     0 0 0 1.5px color-mix(in srgb, var(--bo-a) 75%, transparent),
     0 10px 22px -12px color-mix(in srgb, var(--bo-a) 55%, transparent);
 }
 
-/* Play control: soft translucent tint */
 .bo-player .bo-play {
   border: 0;
   background: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--bo-a) 36%, rgba(255, 255, 255, 0.32)),
-    color-mix(in srgb, var(--bo-c) 28%, rgba(255, 255, 255, 0.16))
+    color-mix(in srgb, var(--bo-a) 38%, rgba(255, 255, 255, 0.34)),
+    color-mix(in srgb, var(--bo-c) 30%, rgba(255, 255, 255, 0.18))
   );
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.65),
+    inset 0 1px 2px rgba(255, 255, 255, 0.68),
     0 14px 28px -14px color-mix(in srgb, var(--bo-a) 48%, rgba(15, 23, 42, 0.28));
   color: #0f1d3d;
 }
 
-/* Player panel: unified optical glass */
+/* Bars: visible track, colored fill, glass thumb */
+.bo-player .bo-track {
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.16);
+}
+
+.bo-player .bo-fill {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bo-a, #fb923c) 85%, #ffffff 15%),
+    color-mix(in srgb, var(--bo-c, #f97316) 85%, transparent)
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--bo-a, #fb923c) 45%, transparent);
+}
+
+.bo-player .bo-thumb {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid color-mix(in srgb, var(--bo-a, #fb923c) 55%, #ffffff);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+}
+
 .bo-player .bo-panel {
   background: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.1) 55%,
-    rgba(255, 255, 255, 0.2) 100%
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.12) 55%,
+    rgba(255, 255, 255, 0.22) 100%
   );
   -webkit-backdrop-filter: blur(20px) saturate(155%);
   backdrop-filter: blur(20px) saturate(155%);
-  border: 1px solid color-mix(in srgb, var(--bo-c) 35%, rgba(255, 255, 255, 0.5));
+  border: 1px solid color-mix(in srgb, var(--bo-c) 36%, rgba(255, 255, 255, 0.55));
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65),
     0 20px 42px -22px color-mix(in srgb, var(--bo-b) 42%, rgba(15, 23, 42, 0.25));
 }
 
-/* Home tiles */
-.bo-home .bo-tile {
-  background: color-mix(in srgb, var(--tile) 16%, rgba(255, 255, 255, 0.24));
-  border: 0;
-  backdrop-filter: blur(14px) saturate(155%);
-  -webkit-backdrop-filter: blur(14px) saturate(155%);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.6),
-    0 12px 24px -16px rgba(15, 29, 61, 0.28);
-  color: var(--ico);
-}
-
-/* Mini player + bottom nav */
-html[data-theme='beeop'] body .bm-mini-player.glass,
-html[data-theme='beeop'] body nav[aria-label='Main'] {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.16) 55%, rgba(255, 255, 255, 0.28) 100%),
-    radial-gradient(90% 140% at 10% 0%, color-mix(in srgb, var(--bo-a, #ffd23f) 18%, transparent), transparent 60%),
-    radial-gradient(90% 140% at 90% 100%, color-mix(in srgb, var(--bo-c, #4f8cff) 16%, transparent), transparent 60%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 12px 26px -14px rgba(15, 29, 61, 0.28) !important;
-  color: #0f1d3d !important;
-}
-
-html[data-theme='beeop'] body nav[aria-label='Main'] button {
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #0f1d3d !important;
-}
-
-html[data-theme='beeop'] body nav[aria-label='Main'] button[aria-current='page'] {
-  background: color-mix(in srgb, var(--bo-a, #ffd23f) 42%, rgba(255, 255, 255, 0.35)) !important;
-  border: 0 !important;
-  border-radius: 9999px !important;
-}
-
-/* Light mode aura & text */
+/* Light & Dark overrides */
 html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bg {
   --pa: color-mix(in srgb, var(--bo-a) 62%, #ffffff);
   --pb: color-mix(in srgb, var(--bo-b) 62%, #ffffff);
@@ -166,16 +142,10 @@ html[data-theme='beeop']:not([data-mode='dark']) .bo-player p {
   color: #3d4b6b;
 }
 
-html[data-theme='beeop']:not([data-mode='dark']) .bo-home { color: #0f1d3d; }
-html[data-theme='beeop']:not([data-mode='dark']) .bo-home p { color: #5b6b86; }
-
-/* Dark mode glass */
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-bubble {
   background: rgba(255, 255, 255, 0.08);
   color: #f2f5ff;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    0 10px 20px -12px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 10px 20px -12px rgba(0, 0, 0, 0.55);
 }
 
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play { color: #0b1020; }
@@ -183,19 +153,10 @@ html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-play { color: #0b1020;
 html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(255, 255, 255, 0.07) 100%);
   border-color: color-mix(in srgb, var(--bo-c) 35%, rgba(255, 255, 255, 0.2));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.22),
-    0 22px 44px -22px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 22px 44px -22px rgba(0, 0, 0, 0.65);
 }
 
-html[data-theme='beeop'][data-mode='dark'] body .bm-mini-player.glass,
-html[data-theme='beeop'][data-mode='dark'] body nav[aria-label='Main'] {
-  background: rgba(10, 16, 32, 0.32) !important;
-  color: #f2f5ff !important;
+html[data-theme='beeop'][data-mode='dark'] .bo-player .bo-track {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
 }
-
-html[data-theme='beeop'][data-mode='dark'] body nav[aria-label='Main'] button { color: #f2f5ff !important; }
-html[data-theme='beeop'][data-mode='dark'] .bo-home,
-html[data-theme='beeop'][data-mode='dark'] .bo-home h1,
-html[data-theme='beeop'][data-mode='dark'] .bo-home h2 { color: #0f1d3d; }
-html[data-theme='beeop'][data-mode='dark'] .bo-home p { color: #3d4b66; }
