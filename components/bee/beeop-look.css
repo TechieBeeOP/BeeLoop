@@ -485,3 +485,70 @@ html[data-theme='beeop']:not([data-mode='dark']) body .bm-mini-player .glass {
   }
 }
 
+
+
+/* FINAL REFERENCE MATCH OVERRIDES — BeeOP only
+   The background remains artwork-reactive. The seek/volume liquid uses a
+   deliberately vivid turquoise accent, as in the approved reference. */
+html[data-theme='beeop'] .bo-player .bo-track {
+  height: 13px !important;
+  border: 1px solid rgba(255,255,255,.94) !important;
+  background: linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.12) 48%,rgba(255,255,255,.32)) !important;
+  box-shadow: inset 0 2px 3px rgba(9,55,58,.20), inset 0 -1px 1px rgba(255,255,255,.96), 0 0 0 1px rgba(255,255,255,.24), 0 2px 8px rgba(0,155,142,.16) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(220%) !important;
+  backdrop-filter: blur(12px) saturate(220%) !important;
+}
+html[data-theme='beeop'] .bo-player .bo-fill {
+  min-height: 100% !important;
+  background: linear-gradient(90deg,#42f2d7 0%,#05cdb6 52%,#00a995 100%) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.96), inset 0 -2px 3px rgba(0,94,83,.30), 0 0 8px rgba(0,226,198,.68), 0 0 16px rgba(0,190,170,.42) !important;
+}
+html[data-theme='beeop'] .bo-player .bo-fill::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 3px !important; right: 3px !important; top: 1px !important;
+  height: 42% !important;
+  border-radius: inherit !important;
+  background: linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.12)) !important;
+  opacity: .9 !important;
+}
+html[data-theme='beeop'] .bo-player .bo-thumb {
+  width: 42px !important; height: 25px !important;
+  border: 1.5px solid rgba(255,255,255,.98) !important;
+  background: radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.98),rgba(255,255,255,.48) 42%,rgba(91,244,222,.38) 78%), linear-gradient(145deg,rgba(255,255,255,.62),rgba(29,210,190,.24)) !important;
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.98), inset 0 -2px 5px rgba(0,150,136,.26), 0 4px 10px rgba(7,45,55,.18), 0 0 13px rgba(0,224,198,.48) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(220%) !important;
+  backdrop-filter: blur(14px) saturate(220%) !important;
+}
+
+/* A clearer, less chalky liquid surface: keep artwork colour visible through glass. */
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-panel {
+  background:
+    radial-gradient(110% 72% at 8% 0%,rgba(255,255,255,.42),transparent 62%),
+    linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.075) 48%,color-mix(in srgb,var(--bo-c,#24cdbb) 20%,rgba(255,255,255,.10))) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(210%) contrast(1.04) !important;
+  backdrop-filter: blur(30px) saturate(210%) contrast(1.04) !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.96), inset 0 -10px 20px -8px color-mix(in srgb,var(--bo-c,#24cdbb) 34%,transparent), 0 0 0 1px rgba(255,255,255,.28), 0 20px 42px -18px rgba(5,55,60,.30) !important;
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble,
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play {
+  border: 1px solid rgba(255,255,255,.88) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(220%) contrast(1.05) !important;
+  backdrop-filter: blur(24px) saturate(220%) contrast(1.05) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.98), inset 0 -5px 10px rgba(0,150,140,.16), 0 0 0 1px rgba(255,255,255,.25), 0 9px 20px -10px rgba(5,55,60,.28) !important;
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-bubble::after,
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-play::after {
+  display: block !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.34),transparent 34%,transparent 68%,rgba(255,255,255,.18)) !important;
+  box-shadow: inset 1px 1px 2px rgba(255,255,255,.76), inset -1px -2px 4px rgba(0,140,135,.12) !important;
+}
+html[data-theme='beeop']:not([data-mode='dark']) .bo-player .bo-frame {
+  padding: 7px !important;
+  border: 1px solid rgba(255,255,255,.92) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.52),rgba(255,255,255,.10) 48%,color-mix(in srgb,var(--bo-c,#24cdbb) 26%,transparent)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(210%) !important;
+  backdrop-filter: blur(22px) saturate(210%) !important;
+  box-shadow: inset 0 2px 5px rgba(255,255,255,.98), inset 0 -5px 12px rgba(0,155,145,.22), 0 0 0 1px rgba(255,255,255,.34), 0 0 24px color-mix(in srgb,var(--bo-a,#39e6d0) 48%,transparent), 0 16px 36px rgba(5,45,55,.22) !important;
+}
