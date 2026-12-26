@@ -68,11 +68,19 @@ html[data-mode='dark'] .bo-player .bo-bg {
     linear-gradient(180deg, color-mix(in srgb, var(--bo-a) 35%, #080a14), color-mix(in srgb, var(--bo-b) 25%, #05060c));
 }
 
-/* ---------- FIX: panel full-bleed to the sides + clear of the navigation bar ----------
-   Reference (teal): the glass panel runs almost edge to edge with a coloured
-   glass edge, no white side bands; the Lyrics pill sits above the nav bar. */
+/* ---------- Panel: symmetric sides, small safe-area only ----------
+   No negative margin (that made one side wider than the other) and no
+   extra bottom padding (that pushed the Lyrics pill too low). The
+   component's own padding stands; only the safe area is respected. */
 .bo-player .bo-panel {
-  margin-inline: -14px;
-  margin-bottom: calc(env(safe-area-inset-bottom) + 10px);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 18px) !important;
+  margin-inline: 0;
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+/* artwork only: no frame/cover border around album art */
+.bo-player .bo-frame {
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
 }
