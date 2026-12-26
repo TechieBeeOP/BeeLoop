@@ -140,10 +140,10 @@ export function VisualizerScreen() {
         let bass = 0
         for (let k = 1; k <= 8; k++) bass += bins[k] / 255
         bass /= 8
-        if (bass > bassAvg * 1.25 && bass > 0.18) beatPulse = 1
+        if (bass > bassAvg * 1.35 && bass > 0.22) beatPulse = 0.7
         bassAvg += (bass - bassAvg) * 0.04 * step
       }
-      beatPulse *= Math.pow(0.82, step) // sharp hit, fast decay
+      beatPulse *= Math.pow(0.88, step) // gentle pulse, smooth decay
 
       for (let i = 0; i < BARS; i++) {
         let target: number
@@ -158,7 +158,7 @@ export function VisualizerScreen() {
             if (bins[k] > peak) peak = bins[k]
           }
           const v = Math.max(sum / Math.max(1, hi - lo), peak * 0.75) / 255
-          target = playing ? Math.min(1, Math.pow(Math.max(0, v - 0.04) / 0.96, 0.72) * (1 + beatPulse * 0.22)) : 0.04
+          target = playing ? Math.min(0.88, Math.pow(Math.max(0, v - 0.08) / 0.92, 0.95) * 0.92 * (1 + beatPulse * 0.08)) : 0.04
         } else if (playing) {
           // Fast pseudo-beat fallback ONLY (not song-synced): ~132 BPM kick + 8th-note hats,
           // per-bar deterministic variation, sharp attack and exponential decay like a real meter.
@@ -176,11 +176,13 @@ export function VisualizerScreen() {
           target = 0.04
         }
         // Fast attack, fast-but-visible decay (was 0.55 / 0.14 — the slow, floaty look).
-        const rate = target > levels[i] ? 0.92 : 0.42
+        const rate = target > levels[i] ? 0.55 : 0.18 // Poweramp-like smooth attack/decay, less jumping
         levels[i] += (target - levels[i]) * (1 - Math.pow(1 - rate, step))
-        peaks[i] = Math.max(levels[i], peaks[i] * Math.pow(0.94, step))
+        peaks[i] = Math.max(levels[i], peaks[i] * Math.pow(0.97, step))
       }
 
+      // neighbour smoothing: bars move as a wave, not individually jumping
+      for (let i = 1; i < BARS - 1; i++) levels[i] = levels[i] * 0.7 + (levels[i - 1] + levels[i + 1]) * 0.15
       ctx.clearRect(0, 0, w, h)
       const [c1, c2, c3] = palRef.current
       const base = h * 0.98
