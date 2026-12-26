@@ -215,7 +215,7 @@ jobs:
           done
           test -f app/build/outputs/apk/debug/app-debug.apk
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk BeeLoop-v${{ env.VERSION_NAME }}.apk && echo "APK signer certificate:" && (APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1); if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs BeeLoop-v${{ env.VERSION_NAME }}.apk; else keytool -printcert -jarfile BeeLoop-v${{ env.VERSION_NAME }}.apk; fi) 2>/dev/null | grep -E "SHA-256|SHA256|SHA-1|Signer" || echo "WARNING: could not print APK certificate"
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk BeeLoop-v${{ env.VERSION_NAME }}.apk && echo "APK signer certificate" && (APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -1); if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs BeeLoop-v${{ env.VERSION_NAME }}.apk; else keytool -printcert -jarfile BeeLoop-v${{ env.VERSION_NAME }}.apk; fi) 2>/dev/null | grep -E "SHA-256|SHA256|SHA-1|Signer" || echo "WARNING - could not print APK certificate"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
