@@ -1,9 +1,9 @@
 /* BeeOP home: scoped under .bo-home. Clean glass: tinted, no shine, no moving highlights. */
 
 /* Light yellow haze behind the whole home screen. Content sits above it. */
-.bo-home { position: relative; display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
-.bo-home > *:not(.bo-glow) { position: relative; z-index: 1; }
-.bo-home .bo-glow {
+html[data-theme='beeop'] .bo-home { position: relative; display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
+html[data-theme='beeop'] .bo-home > *:not(.bo-glow) { position: relative; z-index: 1; }
+html[data-theme='beeop'] .bo-home .bo-glow {
   position: absolute; inset: -60px -16px -40px; pointer-events: none; z-index: 0;
   background:
     radial-gradient(70% 38% at 12% 2%, rgba(255, 236, 150, 0.85), transparent 70%),
@@ -13,7 +13,7 @@
 }
 
 /* Shuffle / Favourites / History / Folders: clear tinted glass bubbles */
-.bo-home .bo-tile {
+html[data-theme='beeop'] .bo-home .bo-tile {
   position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center; border-radius: 9999px;
   width: 92px; height: 92px;
@@ -29,10 +29,10 @@
   color: #0f1d3d;
   transition: transform 220ms cubic-bezier(0.34, 1.6, 0.5, 1);
 }
-.bo-home .bo-tile:active { transform: scale(0.93, 0.95); }
+html[data-theme='beeop'] .bo-home .bo-tile:active { transform: scale(0.93, 0.95); }
 
 /* small glass pills / bell */
-.bo-home .bo-glass {
+html[data-theme='beeop'] .bo-home .bo-glass {
   position: relative; overflow: hidden;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1));
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -42,7 +42,7 @@
 }
 
 /* play dot on the cards */
-.bo-home .bo-play-dot {
+html[data-theme='beeop'] .bo-home .bo-play-dot {
   position: absolute; right: 10px; bottom: 10px; z-index: 2;
   display: flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border-radius: 9999px;
@@ -53,20 +53,21 @@
 }
 
 /* "For You" cards */
-.bo-home .bo-card {
+html[data-theme='beeop'] .bo-home .bo-card {
   position: relative; flex-shrink: 0; width: 150px; height: 150px; border-radius: 24px; overflow: hidden;
   background: #e9eefb;
   box-shadow: 0 16px 28px -18px rgba(15, 29, 61, 0.5);
   border: 2px solid rgba(255, 255, 255, 0.9);
 }
-.bo-home .bo-card-shade {
+html[data-theme='beeop'] .bo-home .bo-card-shade {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, transparent 45%, rgba(10, 16, 36, 0.72) 100%);
 }
-.bo-home .bo-card-text { position: absolute; left: 10px; right: 46px; bottom: 10px; min-width: 0; }
-.bo-home .bo-card .bo-play-dot { width: 34px; height: 34px; right: 8px; bottom: 8px; }
-.bo-home .bo-pill-btn {
+html[data-theme='beeop'] .bo-home .bo-card-text { position: absolute; left: 10px; right: 46px; bottom: 10px; min-width: 0; }
+html[data-theme='beeop'] .bo-home .bo-card .bo-play-dot { width: 34px; height: 34px; right: 8px; bottom: 8px; }
+html[data-theme='beeop'] .bo-home .bo-pill-btn {
   height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 0 18px; font-size: 14px; font-weight: 600; color: #0f1d3d;
 }
-.bo-home .bo-shuffle { background: linear-gradient(145deg, #ffe27a, #ffc53d); border: 1px solid #fff; box-shadow: 0 12px 24px -12px rgba(255, 180, 30, 0.6); }
+html[data-theme='beeop'] .bo-home .bo-shuffle { background: linear-gradient(145deg, #ffe27a, #ffc53d); border: 1px solid #fff; box-shadow: 0 12px 24px -12px rgba(255, 180, 30, 0.6); }
+
