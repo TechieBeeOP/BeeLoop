@@ -40,7 +40,7 @@ html[data-mode='dark'] .bo-player .bo-bg {
 .bo-player .bo-bar:active .bo-track { transform: translateY(-50%) scaleY(1.2); }
 
 /* artwork covers the whole glass frame (no inner gap) */
-.bo-player .bo-frame { padding: 0; }
+.bo-player .bo-frame { padding: 12px; }
 
 /* ---------- FULL-PLAYER ARTWORK AURA: the whole screen takes the artwork colour ---------- */
 .bo-player .bo-bg {
