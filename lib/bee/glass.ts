@@ -14,7 +14,7 @@ export interface GlassValues {
 }
 
 export const GLASS_DEFAULTS: GlassValues = {
-  enabled: true,
+  enabled: false,
   blur: 0,
   tint: 0,
   refraction: 0,
