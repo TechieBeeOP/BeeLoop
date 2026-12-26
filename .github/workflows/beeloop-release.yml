@@ -157,8 +157,8 @@ jobs:
             echo "${{ secrets.BEE_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/debug.keystore
             echo "Using BEE_KEYSTORE_BASE64 from repository secrets."
           else
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BeeLoop,OU=Bee,O=TechieBeeOP,L=Rajshahi,S=Rajshahi,C=BD"
-            echo "Generated fallback debug.keystore."
+            echo "::error::BEE_KEYSTORE_BASE64 secret is missing; refusing to sign with a generated keystore."
+            exit 1
           fi
       - name: Generate app icon
         run: |
