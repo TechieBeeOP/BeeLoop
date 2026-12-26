@@ -196,6 +196,8 @@ export function BeeOpPlayer() {
           </div>
         </div>
 
+        {/* glass panel: title, seek, transport, volume, actions, lyrics */}
+        <div className="bo-panel flex shrink-0 flex-col gap-4 rounded-[36px] p-5">
         {/* title + favourite */}
         <div className="flex shrink-0 items-end justify-between gap-3">
           <div className="min-w-0">
@@ -271,6 +273,7 @@ export function BeeOpPlayer() {
           <button type="button" onClick={() => s.openOverlay({ name: 'lyrics' })} className="bo-bubble flex h-7 items-center gap-1 rounded-full px-4 text-[11px] font-medium">
             <Mic2 className="size-3" /> Lyrics <span aria-hidden>›</span>
           </button>
+        </div>
         </div>
       </div>
     </div>
