@@ -96,6 +96,7 @@ class AudioEngine {
   private bassNode: BiquadFilterNode | null = null
   private wide: { ll: GainNode; lr: GainNode; rl: GainNode; rr: GainNode } | null = null
   private master: GainNode | null = null
+  private analyser: AnalyserNode | null = null
   private urls = new Map<string, string>()
   private volume = 0.8
   private eq: EqState = DEFAULT_EQ
@@ -154,9 +155,24 @@ class AudioEngine {
     this.wide.lr.connect(merger, 0, 1)
     merger.connect(this.master)
     this.master.connect(ctx.destination)
+    // read-only tap for the visualizer: the analyser has no output, so sound is unchanged
+    this.analyser = ctx.createAnalyser()
+    this.analyser.fftSize = 256
+    this.analyser.smoothingTimeConstant = 0.8
+    this.master.connect(this.analyser)
     this.ctx = ctx
     this.applyEq(this.eq)
     this.setVolume(this.volume)
+  }
+
+  /** True when raw frequency data is available (web audio). Native Android returns false. */
+  hasSpectrum(): boolean {
+    return this.analyser !== null
+  }
+
+  /** Fills `out` with 0-255 frequency magnitudes. Only call when hasSpectrum() is true. */
+  readSpectrum(out: Uint8Array<ArrayBuffer>): void {
+    this.analyser?.getByteFrequencyData(out)
   }
 
   applyEq(eq: EqState) {
