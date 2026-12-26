@@ -1,14 +1,18 @@
 'use client'
 
 // Live music visualizer, landscape only. Own dark canvas: it never reads or changes the app theme.
-// Bars use real frequency data (Web Audio AnalyserNode) when available; on native Android, where the
-// WebView does not expose FFT data, a smooth playback-driven animation is used so bars never look dead.
+// Bars use REAL frequency data, synchronised with the song:
+//   1. Native Android: BeeVisualizerPlugin (android.media.audiofx.Visualizer on the player's
+//      audioSessionId) -> lib/bee/spectrum.ts -> readNativeSpectrum() below.
+//   2. Web: engine.hasSpectrum/readSpectrum() (Web Audio AnalyserNode), when available.
+//   3. Only if neither delivers frames: fast pseudo-beat fallback (NOT song-synced).
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
 import { ChevronDown, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { artworkDataUrl } from '@/lib/bee/artwork'
 import { getEngine } from '@/lib/bee/engine'
 import { fmtTime } from '@/lib/bee/format'
 import { paletteFor } from '@/lib/bee/palette'
+import { hasNativeSpectrum, readNativeSpectrum, startNativeSpectrum, stopNativeSpectrum } from '@/lib/bee/spectrum'
 import { useBee, useClock, useCover, useCurrentSong } from '@/lib/bee/store'
 import { Cover } from './primitives'
 
@@ -34,6 +38,15 @@ export function VisualizerScreen() {
     document.body.setAttribute('data-player-open', '')
     return () => document.body.removeAttribute('data-player-open')
   }, [])
+
+  // native FFT capture while this screen is open; re-attach on track change
+  // (the player may recreate its audio session for a new song)
+  useEffect(() => {
+    void startNativeSpectrum()
+    return () => {
+      void stopNativeSpectrum()
+    }
+  }, [song?.id])
 
   // landscape: request the lock where the platform allows it; the layout itself is landscape-only
   useEffect(() => {
@@ -77,6 +90,11 @@ export function VisualizerScreen() {
     let dpr = 1
     let raf = 0
     let phase = 0
+    let lastTs = 0
+    let beatClock = 0
+    let bassAvg = 0
+    let beatPulse = 0
+    const peaks = new Float32Array(BARS)
 
     const size = () => {
       dpr = window.devicePixelRatio || 1
@@ -102,23 +120,65 @@ export function VisualizerScreen() {
       sv[k] = 0.3 + Math.random() * 0.7
     }
 
-    const frame = () => {
+    const frame = (ts: number) => {
       raf = requestAnimationFrame(frame)
-      const live = engine.hasSpectrum()
-      if (live) engine.readSpectrum(bins)
+      const dt = lastTs ? Math.min(50, Math.max(1, ts - lastTs)) : 16.7
+      lastTs = ts
+      const step = dt / 16.7 // 1 = one 60fps frame; keeps motion speed frame-rate independent
+      // real data first: native FFT plugin, then web analyser, else fallback
+      const nativeLive = hasNativeSpectrum()
+      const engineLive = !nativeLive && typeof engine.hasSpectrum === 'function' && engine.hasSpectrum()
+      const live = nativeLive || engineLive
+      if (nativeLive) readNativeSpectrum(bins)
+      else if (engineLive) engine.readSpectrum(bins)
       const playing = playingRef.current
-      phase += playing ? 0.035 : 0.006
+      phase += (playing ? 0.09 : 0.01) * step
+      if (playing) beatClock += dt
+
+      // Real-spectrum beat detection: low-frequency energy vs its rolling average.
+      if (live && playing) {
+        let bass = 0
+        for (let k = 1; k <= 8; k++) bass += bins[k] / 255
+        bass /= 8
+        if (bass > bassAvg * 1.25 && bass > 0.18) beatPulse = 1
+        bassAvg += (bass - bassAvg) * 0.04 * step
+      }
+      beatPulse *= Math.pow(0.82, step) // sharp hit, fast decay
+
       for (let i = 0; i < BARS; i++) {
         let target: number
         if (live) {
-          const idx = Math.min(bins.length - 1, Math.floor(Math.pow(i / BARS, 1.6) * bins.length))
-          target = bins[idx] / 255
+          // Log-frequency mapping, averaging the bin range each bar covers (real song data).
+          const lo = Math.floor(Math.pow(i / BARS, 1.7) * (bins.length - 2)) + 1
+          const hi = Math.max(lo + 1, Math.floor(Math.pow((i + 1) / BARS, 1.7) * (bins.length - 2)) + 1)
+          let sum = 0
+          let peak = 0
+          for (let k = lo; k < hi && k < bins.length; k++) {
+            sum += bins[k]
+            if (bins[k] > peak) peak = bins[k]
+          }
+          const v = Math.max(sum / Math.max(1, hi - lo), peak * 0.75) / 255
+          target = playing ? Math.min(1, Math.pow(Math.max(0, v - 0.04) / 0.96, 0.72) * (1 + beatPulse * 0.22)) : 0.04
+        } else if (playing) {
+          // Fast pseudo-beat fallback ONLY (not song-synced): ~132 BPM kick + 8th-note hats,
+          // per-bar deterministic variation, sharp attack and exponential decay like a real meter.
+          const beatMs = 60000 / 132
+          const beatPos = (beatClock % beatMs) / beatMs
+          const eighthPos = (beatClock % (beatMs / 2)) / (beatMs / 2)
+          const beatIndex = Math.floor(beatClock / beatMs)
+          const hash = Math.abs(Math.sin(beatIndex * 127.1 + i * 311.7) * 43758.5453) % 1
+          const hash2 = Math.abs(Math.sin(beatIndex * 269.5 + i * 183.3) * 28001.8384) % 1
+          const kick = Math.exp(-beatPos * 7) * (i < BARS * 0.45 ? 1 : 0.35)
+          const hat = Math.exp(-eighthPos * 10) * (i >= BARS * 0.4 ? 0.75 : 0.25)
+          const body = 0.18 + 0.5 * hash * Math.exp(-beatPos * 3.5) + 0.28 * hash2 * Math.exp(-eighthPos * 5)
+          target = Math.min(1, 0.08 + body + kick * 0.42 + hat * 0.3)
         } else {
-          target = playing
-            ? 0.16 + 0.6 * Math.abs(Math.sin(phase * 1.7 + i * 0.45) * Math.cos(phase * 0.9 + i * 0.21))
-            : 0.05
+          target = 0.04
         }
-        levels[i] += (target - levels[i]) * (target > levels[i] ? 0.55 : 0.14)
+        // Fast attack, fast-but-visible decay (was 0.55 / 0.14 — the slow, floaty look).
+        const rate = target > levels[i] ? 0.92 : 0.42
+        levels[i] += (target - levels[i]) * (1 - Math.pow(1 - rate, step))
+        peaks[i] = Math.max(levels[i], peaks[i] * Math.pow(0.94, step))
       }
 
       ctx.clearRect(0, 0, w, h)
