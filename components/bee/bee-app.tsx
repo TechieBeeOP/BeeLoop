@@ -9,6 +9,7 @@ import { HomeScreen } from './home'
 import { LyricsScreen } from './lyrics'
 import { PlayerScreen } from './player'
 import { QueueScreen } from './queue'
+import { VisualizerScreen } from './visualizer'
 import { BrowseScreen, FavouritesScreen, LibraryScreen, ListScreen, PlaylistScreen, PlaylistsScreen, SongsScreen } from './screens'
 import { SettingsScreen } from './settings'
 import { SheetHost } from './sheets'
@@ -49,6 +50,7 @@ function OverlayView() {
         {overlay.name === 'equalizer' && <EqualizerScreen />}
         {overlay.name === 'lyrics' && <LyricsScreen key={overlay.songId ?? 'cur'} songId={overlay.songId} edit={overlay.edit} />}
         {overlay.name === 'queue' && <QueueScreen />}
+        {overlay.name === 'visualizer' && <VisualizerScreen />}
       </div>
     </div>
   )
