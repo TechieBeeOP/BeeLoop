@@ -1,0 +1,100 @@
+'use client'
+
+// Live ring around the album art (Lime theme). Bars jump with the music:
+// real frequency data via the engine's AnalyserNode on web; on native Android (no FFT in the WebView)
+// a smooth playback-driven animation is used, so the ring never looks dead.
+import { useEffect, useRef } from 'react'
+import { getEngine } from '@/lib/bee/engine'
+import { useBee } from '@/lib/bee/store'
+
+const BARS = 72
+
+export function LiveRing() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const playingRef = useRef(false)
+  playingRef.current = useBee((s) => s.isPlaying)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const engine = getEngine()
+    const bins = new Uint8Array(128)
+    const levels = new Float32Array(BARS)
+    let w = 0
+    let h = 0
+    let dpr = 1
+    let raf = 0
+    let phase = 0
+    let frame = 0
+    let accent = '#c6f500'
+
+    const size = () => {
+      dpr = window.devicePixelRatio || 1
+      const r = canvas.getBoundingClientRect()
+      w = r.width
+      h = r.height
+      canvas.width = Math.max(1, Math.round(w * dpr))
+      canvas.height = Math.max(1, Math.round(h * dpr))
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    const ro = new ResizeObserver(size)
+    ro.observe(canvas)
+    size()
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      frame++
+      if (frame % 30 === 1) {
+        const v = getComputedStyle(document.documentElement).getPropertyValue('--bm-primary').trim()
+        if (v) accent = v
+      }
+      const live = engine.hasSpectrum()
+      if (live) engine.readSpectrum(bins)
+      const playing = playingRef.current
+      phase += playing ? 0.04 : 0.006
+
+      for (let i = 0; i < BARS; i++) {
+        let target: number
+        if (live) {
+          // wrap the spectrum around the ring so the bass sits at the top
+          const idx = Math.min(bins.length - 1, Math.floor(Math.pow(Math.abs(i - BARS / 2) / (BARS / 2), 1.4) * bins.length))
+          target = bins[idx] / 255
+        } else {
+          target = playing
+            ? 0.14 + 0.62 * Math.abs(Math.sin(phase * 1.9 + i * 0.37) * Math.cos(phase * 0.8 + i * 0.19))
+            : 0.04
+        }
+        levels[i] += (target - levels[i]) * (target > levels[i] ? 0.6 : 0.16)
+      }
+
+      ctx.clearRect(0, 0, w, h)
+      const cx = w / 2
+      const cy = h / 2
+      const inner = Math.min(w, h) * 0.3 // radius of the artwork circle inside the canvas
+      const maxLen = Math.min(w, h) * 0.2
+      ctx.lineCap = 'round'
+      ctx.lineWidth = Math.max(2, (2 * Math.PI * inner) / BARS * 0.42)
+      for (let i = 0; i < BARS; i++) {
+        const a = (i / BARS) * Math.PI * 2 - Math.PI / 2
+        const len = 4 + levels[i] * maxLen
+        const x1 = cx + Math.cos(a) * (inner + 6)
+        const y1 = cy + Math.sin(a) * (inner + 6)
+        const x2 = cx + Math.cos(a) * (inner + 6 + len)
+        const y2 = cy + Math.sin(a) * (inner + 6 + len)
+        ctx.strokeStyle = levels[i] > 0.2 ? accent : 'rgba(0,0,0,0.14)'
+        ctx.beginPath()
+        ctx.moveTo(x1, y1)
+        ctx.lineTo(x2, y2)
+        ctx.stroke()
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
+  }, [])
+
+  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute -inset-[22%] h-[144%] w-[144%]" />
+}
