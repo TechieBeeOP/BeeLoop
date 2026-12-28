@@ -138,7 +138,7 @@ export function TagEditorScreen({ songId }: { songId: string }) {
         <button
           type="button"
           onClick={() => s.showToast('Online tag lookup is not available yet')}
-          className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/90 font-semibold text-black"
+          className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#e4e4e4] text-[17px] font-bold text-black"
         >
           <Download className="size-5" /> Download tags
         </button>
@@ -146,7 +146,7 @@ export function TagEditorScreen({ songId }: { songId: string }) {
         <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-white/50">METADATA · {FIELDS.length} FIELDS</p>
         <div className="mt-3 space-y-3">
           {FIELDS.map((f) => (
-            <label key={f.key} className="block rounded-2xl border border-white/25 px-4 py-2.5 focus-within:border-white/70">
+            <label key={f.key} className="block rounded-2xl border border-[#8f8f8f] px-4 py-3 focus-within:border-white">
               <span className="block text-xs text-white/50">{f.label}</span>
               <input
                 value={draft[f.key] ?? ''}
@@ -166,7 +166,7 @@ export function TagEditorScreen({ songId }: { songId: string }) {
         aria-label="Save tags"
         onClick={save}
         disabled={!dirty || saving}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-6 z-20 flex size-16 items-center justify-center rounded-2xl bg-white text-black shadow-xl disabled:opacity-40"
+        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-6 z-20 flex size-16 items-center justify-center rounded-2xl bg-[#9b9b9b] text-black shadow-xl disabled:opacity-40"
       >
         <Save className="size-7" />
       </button>
