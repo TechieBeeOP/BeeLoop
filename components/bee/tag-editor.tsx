@@ -2,7 +2,7 @@
 
 // Full tag editor, opened from the player menu (replaces Share). Save writes the tags into the real song file
 // through the native tag writer, then updates the app's copy. Songs with no device file are saved in the app only.
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowLeft, Download, Pencil, Save, Trash2 } from 'lucide-react'
 import { useBee, useCover } from '@/lib/bee/store'
 import { writeSongTags } from '@/lib/bee/tags'
@@ -43,6 +43,11 @@ export function TagEditorScreen({ songId }: { songId: string }) {
   const [removeCover, setRemoveCover] = useState(false)
   const [saving, setSaving] = useState(false)
 
+  useEffect(() => {
+    document.body.setAttribute('data-player-open', '')
+    return () => document.body.removeAttribute('data-player-open')
+  }, [])
+
   if (!song) return null
 
   const save = async () => {
@@ -50,6 +55,13 @@ export function TagEditorScreen({ songId }: { songId: string }) {
     for (const f of FIELDS) (patch as Record<string, string>)[f.key] = draft[f.key] ?? ''
     const g = (k: string) => draft[k] ?? ''
     const coverBase64 = pendingCover ? pendingCover.split(',')[1] : undefined
+    const isMp3 = /\.mp3$/i.test(song.fileName ?? '')
+    if (song.deviceUri && !isMp3) {
+      s.updateSong(song.id, patch)
+      s.showToast('Only MP3 tags are saved to the file for now. Saved in the app.')
+      setDirty(false)
+      return
+    }
     if (!song.deviceUri) {
       s.updateSong(song.id, patch)
       s.showToast('Saved in the app only (this song is not on device storage)')
@@ -110,7 +122,15 @@ export function TagEditorScreen({ songId }: { songId: string }) {
         <button type="button" aria-label="Back" onClick={s.closeOverlay} className="flex size-10 items-center justify-center rounded-full">
           <ArrowLeft className="size-6" />
         </button>
-        <h1 className="text-[22px] font-semibold">Tag editor</h1>
+        <h1 className="flex-1 text-[22px] font-semibold">Tag editor</h1>
+        <button
+          type="button"
+          onClick={save}
+          disabled={!dirty || saving}
+          className="flex h-10 items-center gap-2 rounded-full bg-[#e4e4e4] px-5 text-[15px] font-bold text-black disabled:opacity-40"
+        >
+          <Save className="size-4" /> {saving ? 'Saving…' : 'Save'}
+        </button>
       </div>
 
       <div className="px-6 pb-40">
@@ -159,17 +179,18 @@ export function TagEditorScreen({ songId }: { songId: string }) {
             </label>
           ))}
         </div>
+
+        {/* Save at the end of the form: always visible, not hidden by the mini player */}
+        <button
+          type="button"
+          onClick={save}
+          disabled={!dirty || saving}
+          className="mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#9b9b9b] text-[17px] font-bold text-black disabled:opacity-40"
+        >
+          <Save className="size-5" /> {saving ? 'Saving…' : 'Save tags to file'}
+        </button>
       </div>
 
-      <button
-        type="button"
-        aria-label="Save tags"
-        onClick={save}
-        disabled={!dirty || saving}
-        className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-6 z-20 flex size-16 items-center justify-center rounded-2xl bg-[#9b9b9b] text-black shadow-xl disabled:opacity-40"
-      >
-        <Save className="size-7" />
-      </button>
     </div>
   )
 }
