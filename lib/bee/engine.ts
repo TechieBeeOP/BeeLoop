@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { getAudio } from './db'
+import { notificationArtwork } from './artwork'
 import { synthTrack } from './synth'
 import type { EqState, Song } from './types'
 
@@ -23,7 +24,7 @@ export const DEFAULT_EQ: EqState = { enabled: true, bands: [...EQ_PRESETS.Flat],
 interface BeePlayerPlugin {
   hasFile(o: { id: string }): Promise<{ exists: boolean; path: string }>
   writeFile(o: { id: string; base64: string }): Promise<{ path: string }>
-  open(o: { source: 'uri' | 'file'; value: string; title: string; artist: string; album: string; duration: number }): Promise<void>
+  open(o: { source: 'uri' | 'file'; value: string; title: string; artist: string; album: string; duration: number; artwork?: string }): Promise<void>
   play(): Promise<void>
   pause(): Promise<void>
   stop(): Promise<void>
@@ -248,10 +249,11 @@ class AudioEngine {
     this.urls.delete(id)
   }
 
-  async load(song: Song) {
+  async load(song: Song, cover?: string) {
     if (NATIVE && this.native) {
       const src = await this.resolveNativeSource(song)
       if (!src) return false
+      const artwork = await notificationArtwork(song.id, cover ?? song.cover)
       if (this.native.src !== src.value) {
         this.native.currentTime = 0
         this.native.paused = true
@@ -264,6 +266,7 @@ class AudioEngine {
         artist: song.artist,
         album: song.album,
         duration: song.duration,
+        artwork,
       })
       return true
     }

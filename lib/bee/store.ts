@@ -89,6 +89,7 @@ interface Actions {
   moveInQueue: (from: number, to: number) => void
   clearQueue: () => void
   toggleFavourite: (id: string) => void
+  updateSong: (id: string, patch: Partial<Song>) => void
   setFavourites: (ids: string[], on: boolean) => void
   createPlaylist: (name: string, songIds?: string[]) => string
   renamePlaylist: (id: string, name: string) => void
@@ -201,7 +202,7 @@ export const useBee = create<BeeState>()(
         if (prev) {
           set((s) => ({ positions: { ...s.positions, [prev]: engine.audio.currentTime || 0 } }))
         }
-        const ok = await engine.load(song)
+        const ok = await engine.load(song, get().covers[id] ?? song.cover)
         if (!ok) {
           get().showToast('Audio file not found on this device.')
           return
@@ -544,6 +545,10 @@ export const useBee = create<BeeState>()(
             return cur ? { queue: [cur], queueIndex: 0 } : { queue: [], queueIndex: 0 }
           })
           get().showToast('Up next cleared')
+        },
+
+        updateSong: (id, patch) => {
+          set((s) => ({ songs: s.songs.map((x) => (x.id === id ? { ...x, ...patch } : x)) }))
         },
 
         toggleFavourite: (id) => {
