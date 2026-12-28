@@ -6,9 +6,9 @@ import { useBee, useCurrentSong } from '@/lib/bee/store'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import type { FilterKey, Sheet, SortKey } from '@/lib/bee/types'
 import { Activity, Bell, Check, Headphones, Heart, Info, ListEnd, ListPlus, Mic2, Moon, Pencil, Plus, Share2, Smartphone, Trash2, X, Bluetooth } from 'lucide-react'
+import { shareSong } from './share'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Cover } from './primitives'
-import { shareSong } from './share'
 
 function Item({ icon, label, onClick, danger, right }: { icon: ReactNode; label: string; onClick: () => void; danger?: boolean; right?: ReactNode }) {
   return (
@@ -41,7 +41,7 @@ function SongMenu({ sheet }: { sheet: Extract<Sheet, { type: 'song-menu' }> }) {
       <Item icon={<Plus className="size-4" />} label="Add to playlist" onClick={() => s.openSheet({ type: 'add-to-playlist', songIds: [song.id] })} />
       <Item icon={<Heart className={cn('size-4', fav && 'fill-current')} />} label={fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => (s.toggleFavourite(song.id), s.closeSheet())} />
       <Item icon={<Mic2 className="size-4" />} label="Edit lyrics" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'lyrics', songId: song.id, edit: true }))} />
-      <Item icon={<Share2 className="size-4" />} label="Share" onClick={() => (s.closeSheet(), void shareSong(song, s.showToast))} />
+      <Item icon={<Pencil className="size-4" />} label="Tag editor" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'tagEditor', songId: song.id }))} />
       <Item icon={<Info className="size-4" />} label="Song info" onClick={() => s.openSheet({ type: 'song-info', songId: song.id })} />
       {sheet.playlistId && <Item icon={<X className="size-4" />} label="Remove from this playlist" onClick={() => (s.removeFromPlaylist(sheet.playlistId!, song.id), s.closeSheet())} />}
       <Item
@@ -202,6 +202,19 @@ function ThemeSection() {
   )
 }
 
+function MenuRow({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center gap-4 px-4 py-3.5 text-left text-[15px] font-medium text-bm-fg hover:bg-bm-surface">
+      <span className="flex size-6 items-center justify-center text-bm-fg/80">{icon}</span>
+      <span className="flex-1">{label}</span>
+    </button>
+  )
+}
+
+function MenuGroup({ children }: { children: ReactNode }) {
+  return <div className="mb-3 overflow-hidden rounded-2xl border border-bm-line bg-bm-surface/60 [&>button+button]:border-t [&>button+button]:border-bm-line">{children}</div>
+}
+
 function PlayerMenu() {
   const song = useCurrentSong()
   const s = useBee()
@@ -209,12 +222,20 @@ function PlayerMenu() {
   return (
     <>
       <ThemeSection />
-      <Item icon={<Plus className="size-4" />} label="Add to playlist" onClick={() => s.openSheet({ type: 'add-to-playlist', songIds: [song.id] })} />
-      <Item icon={<Share2 className="size-4" />} label="Share" onClick={() => (s.closeSheet(), void shareSong(song, s.showToast))} />
-      <Item icon={<Moon className="size-4" />} label="Sleep timer" onClick={() => s.openSheet({ type: 'sleep' })} />
-      <Item icon={<Activity className="size-4" />} label="Visualizer" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'visualizer' }))} />
-      <Item icon={<Mic2 className="size-4" />} label="Lyrics" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'lyrics' }))} />
-      <Item icon={<Info className="size-4" />} label="Song info" onClick={() => s.openSheet({ type: 'song-info', songId: song.id })} />
+      <MenuGroup>
+        <MenuRow icon={<Activity className="size-5" />} label="Visualizer" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'visualizer' }))} />
+        <MenuRow icon={<Moon className="size-5" />} label="Sleep timer" onClick={() => s.openSheet({ type: 'sleep' })} />
+        <MenuRow icon={<Mic2 className="size-5" />} label="Lyrics" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'lyrics' }))} />
+      </MenuGroup>
+      <MenuGroup>
+        <MenuRow icon={<Plus className="size-5" />} label="Add to playlist" onClick={() => s.openSheet({ type: 'add-to-playlist', songIds: [song.id] })} />
+        <MenuRow icon={<Pencil className="size-5" />} label="Tag editor" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'tagEditor', songId: song.id }))} />
+        <MenuRow icon={<Mic2 className="size-5" />} label="Edit lyrics" onClick={() => (s.closeSheet(), s.openOverlay({ name: 'lyrics', songId: song.id, edit: true }))} />
+      </MenuGroup>
+      <MenuGroup>
+        <MenuRow icon={<Info className="size-5" />} label="Song info" onClick={() => s.openSheet({ type: 'song-info', songId: song.id })} />
+        <MenuRow icon={<Share2 className="size-5" />} label="Share song file" onClick={() => (s.closeSheet(), void shareSong(song, s.showToast))} />
+      </MenuGroup>
     </>
   )
 }
