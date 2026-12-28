@@ -2,6 +2,9 @@ package com.beeloop.app;
 
 import android.app.PendingIntent;
 import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.database.Cursor;
+import android.provider.MediaStore;
 import android.content.IntentSender;
 import android.net.Uri;
 import android.os.Build;
@@ -65,6 +68,27 @@ public class BeeTagsPlugin extends Plugin {
         }
     }
 
+    /**
+     * A plain file path (/storage/emulated/0/...) cannot be written on Android 11+ (no MANAGE_EXTERNAL_STORAGE).
+     * Look the file up in MediaStore instead and write through its content:// URI, which the permission dialog allows.
+     */
+    private Uri mediaUriForPath(String path) {
+        try {
+            ContentResolver cr = getContext().getContentResolver();
+            try (Cursor c = cr.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    new String[]{MediaStore.Audio.Media._ID},
+                    MediaStore.Audio.Media.DATA + " = ?",
+                    new String[]{path}, null)) {
+                if (c != null && c.moveToFirst()) {
+                    long id = c.getLong(0);
+                    return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
     private void requestWriteAccess(PluginCall call, Uri uri, SecurityException se) {
         try {
             IntentSender sender;
@@ -113,6 +137,14 @@ public class BeeTagsPlugin extends Plugin {
             try {
                 Uri uri = Uri.parse(uriStr);
                 boolean isContent = "content".equals(uri.getScheme());
+                if (!isContent) {
+                    String path = uri.getPath() != null ? uri.getPath() : uriStr;
+                    Uri media = mediaUriForPath(path);
+                    if (media != null) {
+                        uri = media;
+                        isContent = true;
+                    }
+                }
                 File work;
                 if (isContent) {
                     String ext = fileName.contains(".") ? fileName.substring(fileName.lastIndexOf('.')) : ".mp3";
