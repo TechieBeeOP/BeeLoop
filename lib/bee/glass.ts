@@ -36,6 +36,8 @@ export function applyGlass(v: GlassValues) {
   // Background slider: 100% = full colour shapes and softest blur, 0% = faint, sharp shapes.
   root.style.setProperty('--bm-bg-strength', String(0.15 + (v.background / 100) * 0.85))
   root.style.setProperty('--bm-bg-blur', `${(v.background / 100) * 12}px`)
+  // lets CSS remove the blur layer completely at 0% or when glass is off (no backdrop work at all)
+  root.dataset.bgBlur = v.enabled && v.background > 0 ? 'on' : 'off'
 }
 
 interface GlassStore extends GlassValues {
