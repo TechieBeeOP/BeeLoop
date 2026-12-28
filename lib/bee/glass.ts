@@ -11,6 +11,14 @@ export interface GlassValues {
   refraction: number // %
   depth: number // %
   background: number // %, strength of the shapes behind the app
+  style: GlassStyle
+}
+
+export type GlassStyle = 'liquid' | 'frosted' | 'material'
+export const GLASS_STYLE_LABEL: Record<GlassStyle, string> = {
+  liquid: 'Liquid glass',
+  frosted: 'Frosted glass',
+  material: 'Material UI',
 }
 
 export const GLASS_DEFAULTS: GlassValues = {
@@ -20,6 +28,7 @@ export const GLASS_DEFAULTS: GlassValues = {
   refraction: 0,
   depth: 0,
   background: 100,
+  style: 'liquid',
 }
 
 // Bump this whenever the defaults change, so saved old values are replaced on update.
@@ -29,6 +38,7 @@ export function applyGlass(v: GlassValues) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   root.dataset.glass = v.enabled ? 'on' : 'off'
+  root.dataset.glassStyle = v.style ?? 'liquid'
   root.style.setProperty('--bm-blur', `${v.blur}px`)
   root.style.setProperty('--bm-tint', `${v.tint}%`)
   root.style.setProperty('--bm-refraction', String(v.refraction / 100))
@@ -64,6 +74,7 @@ export const useGlass = create<GlassStore>()(
         refraction: s.refraction,
         depth: s.depth,
         background: s.background,
+        style: s.style,
       }),
     },
   ),
