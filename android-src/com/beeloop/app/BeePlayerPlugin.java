@@ -3,6 +3,8 @@ package com.beeloop.app;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -129,9 +131,20 @@ public class BeePlayerPlugin extends Plugin {
         String artist = call.getString("artist", "");
         String album = call.getString("album", "");
         int durMs = (int) Math.round(dbl(call, "duration", 0.0) * 1000.0);
+        String artB64 = call.getString("artwork", "");
+        Bitmap art = null;
+        if (artB64 != null && !artB64.isEmpty()) {
+            try {
+                byte[] bytes = Base64.decode(artB64, Base64.DEFAULT);
+                art = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            } catch (Exception ignored) {
+                art = null;
+            }
+        }
         Uri uri = "file".equals(source) ? Uri.fromFile(new File(value)) : Uri.parse(value);
+        final Bitmap artFinal = art;
         onService(call, () -> {
-            BeePlaybackService.instance().load(uri, title, artist, album, durMs);
+            BeePlaybackService.instance().load(uri, title, artist, album, durMs, artFinal);
             call.resolve();
         });
     }

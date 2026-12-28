@@ -63,6 +63,7 @@ public class BeePlaybackService extends Service {
     private String title = "BeeLoop";
     private String artist = "";
     private String album = "";
+    private android.graphics.Bitmap art;
     private int durationMs;
     private boolean eqEnabled;
     private float[] eqBands = new float[EQ_BANDS_HZ.length];
@@ -169,10 +170,11 @@ public class BeePlaybackService extends Service {
     // Playback
     // ------------------------------------------------------------------
 
-    void load(Uri uri, String t, String a, String al, int durMs) {
+    void load(Uri uri, String t, String a, String al, int durMs, android.graphics.Bitmap bmp) {
         title = t;
         artist = a;
         album = al;
+        art = bmp;
         if (uri.equals(currentUri) && player != null) {
             // Same track is already in the service (the app was reopened): just report its state.
             if (prepared) {
@@ -431,6 +433,8 @@ public class BeePlaybackService extends Service {
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
                 .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
+                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
+                .putBitmap(MediaMetadata.METADATA_KEY_ART, art)
                 .build());
     }
 
@@ -469,6 +473,7 @@ public class BeePlaybackService extends Service {
                 .setStyle(new Notification.MediaStyle()
                         .setShowActionsInCompactView(0, 1, 2)
                         .setMediaSession(session == null ? null : session.getSessionToken()));
+        if (art != null) b.setLargeIcon(art);
         return b.build();
     }
 
