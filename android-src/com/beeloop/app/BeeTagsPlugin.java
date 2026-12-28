@@ -1,7 +1,11 @@
 package com.beeloop.app;
 
+import android.app.PendingIntent;
 import android.content.ContentResolver;
+import android.content.IntentSender;
 import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -13,6 +17,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Collections;
 import org.jaudiotagger.audio.AudioFile;
 import org.jaudiotagger.audio.AudioFileIO;
 import org.jaudiotagger.tag.FieldKey;
@@ -20,9 +25,20 @@ import org.jaudiotagger.tag.Tag;
 import org.jaudiotagger.tag.images.Artwork;
 import org.jaudiotagger.tag.images.ArtworkFactory;
 
-/** Writes tags into the real audio file. Works on file paths and on content:// URIs from MediaStore. */
+/**
+ * Writes tags into the real audio file (MP3 first). Works on file paths and on content:// URIs from MediaStore.
+ * When Android needs the user's permission to change a file, shows the system dialog and retries after "Allow".
+ */
 @CapacitorPlugin(name = "BeeTags")
 public class BeeTagsPlugin extends Plugin {
+
+    private static BeeTagsPlugin instance;
+    private static PluginCall pendingCall;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
 
     private static void put(Tag tag, FieldKey key, String value) throws Exception {
         if (value == null) return;
@@ -35,6 +51,43 @@ public class BeeTagsPlugin extends Plugin {
         int n;
         while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
         out.flush();
+    }
+
+    /** Called by MainActivity when the system permission dialog closes. */
+    static void onWriteResult(boolean granted) {
+        PluginCall call = pendingCall;
+        pendingCall = null;
+        if (call == null || instance == null) return;
+        if (granted) {
+            instance.write(call);
+        } else {
+            call.reject("permission denied: tags were not saved");
+        }
+    }
+
+    private void requestWriteAccess(PluginCall call, Uri uri, SecurityException se) {
+        try {
+            IntentSender sender;
+            if (se instanceof android.app.RecoverableSecurityException) {
+                sender = ((android.app.RecoverableSecurityException) se).getUserAction().getActionIntent().getIntentSender();
+            } else if (Build.VERSION.SDK_INT >= 30) {
+                PendingIntent pi = MediaStore.createWriteRequest(getContext().getContentResolver(), Collections.singletonList(uri));
+                sender = pi.getIntentSender();
+            } else {
+                call.reject("no write access to the song file", se);
+                return;
+            }
+            pendingCall = call;
+            getActivity().runOnUiThread(() -> {
+                if (getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).launchWriteRequest(sender);
+                } else {
+                    onWriteResult(false);
+                }
+            });
+        } catch (Exception e) {
+            call.reject("could not ask for permission: " + e.getMessage(), e);
+        }
     }
 
     @PluginMethod
@@ -105,6 +158,10 @@ public class BeeTagsPlugin extends Plugin {
                          OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
                         if (out == null) throw new IllegalStateException("no write access to the song file");
                         copy(in, out);
+                    } catch (SecurityException se) {
+                        // Android needs the user's OK to change this file: show the system dialog, retry on "Allow"
+                        requestWriteAccess(call, uri, se);
+                        return;
                     }
                 }
                 JSObject r = new JSObject();
