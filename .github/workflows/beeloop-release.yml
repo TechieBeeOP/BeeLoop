@@ -60,6 +60,7 @@ jobs:
           cp android-src/com/beeloop/app/BeePlayerPlugin.java "$DIR/"
           cp android-src/com/beeloop/app/MainActivity.java "$DIR/" && cp android-src/com/beeloop/app/BeeVisualizerPlugin.java "$DIR/" && cp android-src/com/beeloop/app/BeeAudioSession.java "$DIR/"
           cp android-src/com/beeloop/app/BeeTagsPlugin.java "$DIR/"
+          cp android-src/com/beeloop/app/BeeSharePlugin.java "$DIR/"
           echo "native playback sources copied"
       - name: Add tag writer dependency
         run: |
