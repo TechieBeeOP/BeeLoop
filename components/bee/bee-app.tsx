@@ -10,6 +10,7 @@ import { LyricsScreen } from './lyrics'
 import { PlayerScreen } from './player'
 import { QueueScreen } from './queue'
 import { VisualizerScreen } from './visualizer'
+import { TagEditorScreen } from './tag-editor'
 import { BrowseScreen, FavouritesScreen, LibraryScreen, ListScreen, PlaylistScreen, PlaylistsScreen, SongsScreen } from './screens'
 import { SettingsScreen } from './settings'
 import { SheetHost } from './sheets'
@@ -51,6 +52,7 @@ function OverlayView() {
         {overlay.name === 'lyrics' && <LyricsScreen key={overlay.songId ?? 'cur'} songId={overlay.songId} edit={overlay.edit} />}
         {overlay.name === 'queue' && <QueueScreen />}
         {overlay.name === 'visualizer' && <VisualizerScreen />}
+        {overlay.name === 'tagEditor' && <TagEditorScreen songId={overlay.songId} />}
       </div>
     </div>
   )
