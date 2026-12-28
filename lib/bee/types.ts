@@ -80,6 +80,7 @@ export type Overlay =
   | { name: 'lyrics'; songId?: string; edit?: boolean }
   | { name: 'queue' }
   | { name: 'visualizer' }
+| { name: 'tagEditor'; songId: string }
 
 export type Sheet =
   | { type: 'song-menu'; songId: string; playlistId?: string }
