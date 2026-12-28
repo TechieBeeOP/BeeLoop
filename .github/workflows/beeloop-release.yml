@@ -59,7 +59,19 @@ jobs:
           cp android-src/com/beeloop/app/BeePlaybackService.java "$DIR/"
           cp android-src/com/beeloop/app/BeePlayerPlugin.java "$DIR/"
           cp android-src/com/beeloop/app/MainActivity.java "$DIR/" && cp android-src/com/beeloop/app/BeeVisualizerPlugin.java "$DIR/" && cp android-src/com/beeloop/app/BeeAudioSession.java "$DIR/"
+          cp android-src/com/beeloop/app/BeeTagsPlugin.java "$DIR/"
           echo "native playback sources copied"
+      - name: Add tag writer dependency
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          dep = "implementation 'net.jthink:jaudiotagger:3.0.1'"
+          if 'jaudiotagger' not in s:
+              s = s.replace('dependencies {', 'dependencies {\n    ' + dep, 1)
+              open(p, 'w').write(s)
+          print('tag writer dependency present:', 'jaudiotagger' in s)
+          PY
       - name: Patch Android manifest
         run: |
           python3 - <<'PY'
