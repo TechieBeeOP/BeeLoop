@@ -21,16 +21,21 @@ const FALLBACK = ['rgb(255,122,64)', 'rgb(255,190,110)', 'rgb(255,70,40)']
 
 export function VisualizerScreen() {
   const song = useCurrentSong()
-  const s = useBee()
+  const isPlaying = useBee((x) => x.isPlaying)
+  const closeOverlay = useBee((x) => x.closeOverlay)
+  const seek = useBee((x) => x.seek)
+  const prev = useBee((x) => x.prev)
+  const next = useBee((x) => x.next)
+  const togglePlay = useBee((x) => x.togglePlay)
   const t = useClock((c) => c.currentTime)
   const d = useClock((c) => c.duration) || song?.duration || 0
   const cover = useCover(song)
   const [pal, setPal] = useState<string[]>(FALLBACK)
   const palRef = useRef<string[]>(FALLBACK)
-  const playingRef = useRef(s.isPlaying)
+  const playingRef = useRef(isPlaying)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const seekRef = useRef<HTMLDivElement>(null)
-  playingRef.current = s.isPlaying
+  playingRef.current = isPlaying
   palRef.current = pal
 
   // hide the mini player and the nav while this screen is open (same as the full player)
@@ -97,7 +102,7 @@ export function VisualizerScreen() {
     const peaks = new Float32Array(BARS)
 
     const size = () => {
-      dpr = window.devicePixelRatio || 1
+      dpr = Math.min(2, window.devicePixelRatio || 1)
       const r = canvas.getBoundingClientRect()
       w = r.width
       h = r.height
@@ -257,7 +262,7 @@ export function VisualizerScreen() {
     const r = seekRef.current?.getBoundingClientRect()
     if (!r || !d) return
     const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
-    s.seek(ratio * d)
+    seek(ratio * d)
   }
 
   if (!song) return null
@@ -298,7 +303,7 @@ export function VisualizerScreen() {
       <div className="absolute inset-0 hidden landscape:block">
         {/* top bar */}
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button type="button" aria-label="Close visualizer" onClick={s.closeOverlay} className={`${btn} size-12`} style={btnStyle}>
+          <button type="button" aria-label="Close visualizer" onClick={closeOverlay} className={`${btn} size-12`} style={btnStyle}>
             <ChevronDown className="size-6" />
           </button>
           <span className="text-[11px] tracking-[0.35em] text-white/55">VISUALIZER</span>
@@ -329,19 +334,19 @@ export function VisualizerScreen() {
           </div>
 
             <div className="mt-2 flex items-center justify-center gap-4">
-              <button type="button" aria-label="Previous" onClick={() => void s.prev()} className={`${btn} size-11`} style={btnStyle}>
+              <button type="button" aria-label="Previous" onClick={() => void prev()} className={`${btn} size-11`} style={btnStyle}>
                 <SkipBack className="size-4 fill-current" />
               </button>
               <button
                 type="button"
-                aria-label={s.isPlaying ? 'Pause' : 'Play'}
-                onClick={() => void s.togglePlay()}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                onClick={() => void togglePlay()}
                 className={`${btn} size-13`}
                 style={{ ...btnStyle, background: `linear-gradient(160deg, ${c2}, ${c1})`, border: '1.5px solid rgba(255,255,255,0.55)' }}
               >
-                {s.isPlaying ? <Pause className="size-5 fill-current" /> : <Play className="ml-1 size-5 fill-current" />}
+                {isPlaying ? <Pause className="size-5 fill-current" /> : <Play className="ml-1 size-5 fill-current" />}
               </button>
-              <button type="button" aria-label="Next" onClick={() => void s.next()} className={`${btn} size-11`} style={btnStyle}>
+              <button type="button" aria-label="Next" onClick={() => void next()} className={`${btn} size-11`} style={btnStyle}>
                 <SkipForward className="size-4 fill-current" />
               </button>
             </div>

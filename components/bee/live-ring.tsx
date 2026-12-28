@@ -30,7 +30,7 @@ export function LiveRing() {
     let accent = '#c6f500'
 
     const size = () => {
-      dpr = window.devicePixelRatio || 1
+      dpr = Math.min(2, window.devicePixelRatio || 1)
       const r = canvas.getBoundingClientRect()
       w = r.width
       h = r.height
@@ -42,8 +42,15 @@ export function LiveRing() {
     ro.observe(canvas)
     size()
 
+    let settled = false
+    const schedule = () => {
+      // while paused and settled, run at ~8 fps instead of every frame
+      if (settled && !playingRef.current) raf = window.setTimeout(tick, 120) as unknown as number
+      else raf = requestAnimationFrame(tick)
+    }
     const tick = () => {
-      raf = requestAnimationFrame(tick)
+      schedule()
+      if (document.hidden) return
       frame++
       if (frame % 30 === 1) {
         const v = getComputedStyle(document.documentElement).getPropertyValue('--bm-primary').trim()
@@ -68,6 +75,7 @@ export function LiveRing() {
         levels[i] += (target - levels[i]) * (target > levels[i] ? 0.6 : 0.16)
       }
 
+      settled = !playing && levels.every((l) => l < 0.06)
       ctx.clearRect(0, 0, w, h)
       const cx = w / 2
       const cy = h / 2
@@ -92,6 +100,7 @@ export function LiveRing() {
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
+      window.clearTimeout(raf)
       ro.disconnect()
     }
   }, [])
