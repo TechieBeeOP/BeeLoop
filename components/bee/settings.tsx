@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils'
 import { THEMES, THEME_ORDER } from '@/lib/bee/themes'
 import { openFilePicker, useBee } from '@/lib/bee/store'
-import { GLASS_DEFAULTS, useGlass } from '@/lib/bee/glass'
+import { GLASS_DEFAULTS, GLASS_STYLE_LABEL, useGlass, type GlassStyle } from '@/lib/bee/glass'
 import { BEEOP_GLASS_DEFAULTS, useBeeOpGlass } from '@/lib/bee/beeop-glass'
 import { Check, ChevronLeft, ChevronRight, Droplets, FolderPlus, History, Info, ListMusic, Moon, Music, RotateCcw, SlidersHorizontal, Sun, Timer } from 'lucide-react'
 import { scanDeviceMusic } from '@/lib/bee/native'
@@ -118,6 +118,20 @@ function GlassScreen({ onBack }: { onBack: () => void }) {
               onClick={() => update({ enabled: !v.enabled })}
               right={<Switch on={v.enabled} />}
             />
+          </section>
+
+          <p className="mb-2 mt-5 px-1 text-xs font-semibold tracking-wide text-bm-muted">Glass style</p>
+          <section className="glass overflow-hidden rounded-3xl">
+            {(['liquid', 'frosted', 'material'] as GlassStyle[]).map((k) => (
+              <Row
+                key={k}
+                icon={<Droplets className="size-4" />}
+                title={GLASS_STYLE_LABEL[k]}
+                detail={k === 'liquid' ? 'Lens, rim and refraction' : k === 'frosted' ? 'Soft frosted blur, flat light' : 'Solid surfaces, Material elevation'}
+                onClick={() => update({ style: k })}
+                right={<Switch on={v.style === k} />}
+              />
+            ))}
           </section>
 
           <h2 className="px-1 text-sm font-semibold text-bm-primary">Widgets</h2>
