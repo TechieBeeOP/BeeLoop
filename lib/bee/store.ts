@@ -151,6 +151,24 @@ const defaultData = (): Data => ({
 let sleepTimer: ReturnType<typeof setTimeout> | null = null
 let wired = false
 let lastPosSave = 0
+const POS_KEY = 'beemusic-pos'
+
+function loadPositions(): Record<string, number> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(POS_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, number>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function savePositions(positions: Record<string, number>) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(POS_KEY, JSON.stringify(positions))
+  } catch {}
+}
 
 function shuffled<T>(arr: T[]) {
   const a = [...arr]
@@ -230,9 +248,11 @@ export const useBee = create<BeeState>()(
           useClock.setState({ currentTime: a.currentTime })
           const now = Date.now()
           const cur = get().currentId
-          if (cur && now - lastPosSave > 5000) {
+          if (cur && now - lastPosSave > 10000) {
             lastPosSave = now
-            set((s) => ({ positions: { ...s.positions, [cur]: a.currentTime } }))
+            const nextPos = { ...get().positions, [cur]: a.currentTime }
+            get().positions = nextPos
+            savePositions(nextPos)
           }
         })
         a.addEventListener('loadedmetadata', () => {
@@ -292,6 +312,8 @@ export const useBee = create<BeeState>()(
                 if (b) covers[s.id] = URL.createObjectURL(b)
               }),
           )
+          const storedPos = loadPositions()
+          if (Object.keys(storedPos).length) set({ positions: { ...storedPos, ...get().positions } })
           set({ covers, ready: true })
           const cur = get().currentId
           if (cur && songById(cur)) {
@@ -603,6 +625,7 @@ export const useBee = create<BeeState>()(
         },
 
         clearHistory: () => {
+          savePositions({})
           set({ history: [], playCounts: {}, positions: {} })
           get().showToast('History cleared')
         },
@@ -700,7 +723,7 @@ export const useBee = create<BeeState>()(
         playCounts: s.playCounts,
         history: s.history,
         lyrics: s.lyrics,
-        positions: s.positions,
+        positions: {},
         notifications: s.notifications,
         theme: s.theme,
         mode: s.mode,

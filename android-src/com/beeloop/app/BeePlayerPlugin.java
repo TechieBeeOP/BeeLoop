@@ -1,10 +1,10 @@
 package com.beeloop.app;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -15,6 +15,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONObject;
 
 /** JavaScript bridge to BeePlaybackService. */
 @CapacitorPlugin(name = "BeePlayer")
@@ -75,6 +78,14 @@ public class BeePlayerPlugin extends Plugin {
                 o.put("action", action);
                 notifyListeners("control", o);
             }
+
+            @Override
+            public void onTrackChanged(String id, int index) {
+                JSObject o = new JSObject();
+                o.put("id", id);
+                o.put("index", index);
+                notifyListeners("trackchanged", o);
+            }
         });
     }
 
@@ -125,6 +136,7 @@ public class BeePlayerPlugin extends Plugin {
 
     @PluginMethod
     public void open(PluginCall call) {
+        String id = call.getString("id", "");
         String source = call.getString("source", "uri");
         String value = call.getString("value", "");
         String title = call.getString("title", "BeeLoop");
@@ -144,7 +156,45 @@ public class BeePlayerPlugin extends Plugin {
         Uri uri = "file".equals(source) ? Uri.fromFile(new File(value)) : Uri.parse(value);
         final Bitmap artFinal = art;
         onService(call, () -> {
-            BeePlaybackService.instance().load(uri, title, artist, album, durMs, artFinal);
+            BeePlaybackService.instance().loadWithId(uri, id.isEmpty() ? null : id, title, artist, album, durMs, artFinal);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void setQueue(PluginCall call) {
+        JSArray arr = call.getArray("tracks");
+        int index = num(call, "index", -1);
+        List<BeePlaybackService.Track> tracks = new ArrayList<>();
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                try {
+                    JSONObject obj = arr.getJSONObject(i);
+                    String id = obj.optString("id", "");
+                    String source = obj.optString("source", "uri");
+                    String value = obj.optString("value", "");
+                    if (id.isEmpty() || value.isEmpty()) continue;
+                    String title = obj.optString("title", "BeeLoop");
+                    String artist = obj.optString("artist", "");
+                    String album = obj.optString("album", "");
+                    int durMs = (int) Math.round(obj.optDouble("duration", 0.0) * 1000.0);
+                    Uri uri = "file".equals(source) ? Uri.fromFile(new File(value)) : Uri.parse(value);
+                    tracks.add(new BeePlaybackService.Track(id, uri, title, artist, album, durMs));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        onService(call, () -> {
+            BeePlaybackService.instance().setQueue(tracks, index);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void setRepeat(PluginCall call) {
+        String mode = call.getString("mode", "off");
+        onService(call, () -> {
+            BeePlaybackService.instance().setRepeat(mode);
             call.resolve();
         });
     }

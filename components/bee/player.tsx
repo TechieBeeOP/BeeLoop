@@ -127,10 +127,13 @@ export function VolumeBar() {
     if (!native) return
     // Keep the app at full level so the phone volume is the only control.
     setAppVolume(1)
-    const read = () => void SystemVolume.get().then((r) => setSystemVolume(r.value)).catch(() => {})
+    const read = () => {
+      if (document.hidden) return
+      void SystemVolume.get().then((r) => setSystemVolume(r.value)).catch(() => {})
+    }
     read()
     // Picks up changes made with the hardware volume keys.
-    const timer = setInterval(read, 800)
+    const timer = setInterval(read, 1200)
     return () => clearInterval(timer)
   }, [native, setAppVolume])
 

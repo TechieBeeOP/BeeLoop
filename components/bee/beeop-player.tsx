@@ -97,9 +97,12 @@ function BeeVolume() {
   useEffect(() => {
     if (!native) return
     setAppVolume(1)
-    const read = () => void SystemVolume.get().then((r) => setSys(r.value)).catch(() => {})
+    const read = () => {
+      if (document.hidden) return
+      void SystemVolume.get().then((r) => setSys(r.value)).catch(() => {})
+    }
     read()
-    const timer = setInterval(read, 800)
+    const timer = setInterval(read, 1200)
     return () => clearInterval(timer)
   }, [native, setAppVolume])
 

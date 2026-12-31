@@ -43,9 +43,11 @@ function RouteView() {
 
 function OverlayView() {
   const overlay = useBee((s) => s.overlays[s.overlays.length - 1])
+  const theme = useBee((s) => s.theme)
   if (!overlay) return null
+  const ownFullBg = overlay.name === 'player' && (theme === 'beeop' || theme === 'aurora')
   return (
-    <div className="bm-backdrop fixed inset-0 z-40 overflow-y-auto">
+    <div className={ownFullBg ? 'fixed inset-0 z-40 overflow-y-auto' : 'bm-backdrop fixed inset-0 z-40 overflow-y-auto'}>
       <div className="mx-auto min-h-dvh w-full max-w-md px-4 pb-32 pt-[max(1rem,env(safe-area-inset-top))]">
         {overlay.name === 'player' && <PlayerScreen />}
         {overlay.name === 'equalizer' && <EqualizerScreen />}
@@ -120,7 +122,11 @@ export function BeeApp() {
     <div className="bm-backdrop min-h-dvh">
       <input ref={filesRef} type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple hidden onChange={onPick} />
       <input ref={folderRef} type="file" multiple hidden onChange={onPick} />
-      <main className="mx-auto w-full max-w-md px-4 pb-48 pt-[max(1rem,env(safe-area-inset-top))]">
+      <main
+        aria-hidden={hasOverlay || undefined}
+        style={hasOverlay ? { visibility: 'hidden', pointerEvents: 'none', contain: 'strict' } : undefined}
+        className="mx-auto w-full max-w-md px-4 pb-48 pt-[max(1rem,env(safe-area-inset-top))]"
+      >
         {ready ? (
           <RouteView />
         ) : (

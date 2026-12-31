@@ -52,7 +52,7 @@ export function LiveRing() {
       schedule()
       if (document.hidden) return
       frame++
-      if (frame % 30 === 1) {
+      if (frame === 1 || frame % 120 === 0) {
         const v = getComputedStyle(document.documentElement).getPropertyValue('--bm-primary').trim()
         if (v) accent = v
       }
@@ -83,19 +83,26 @@ export function LiveRing() {
       const maxLen = Math.min(w, h) * 0.2
       ctx.lineCap = 'round'
       ctx.lineWidth = Math.max(2, (2 * Math.PI * inner) / BARS * 0.42)
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)'
+      ctx.beginPath()
       for (let i = 0; i < BARS; i++) {
+        if (levels[i] > 0.2) continue
         const a = (i / BARS) * Math.PI * 2 - Math.PI / 2
         const len = 4 + levels[i] * maxLen
-        const x1 = cx + Math.cos(a) * (inner + 6)
-        const y1 = cy + Math.sin(a) * (inner + 6)
-        const x2 = cx + Math.cos(a) * (inner + 6 + len)
-        const y2 = cy + Math.sin(a) * (inner + 6 + len)
-        ctx.strokeStyle = levels[i] > 0.2 ? accent : 'rgba(0,0,0,0.14)'
-        ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x2, y2)
-        ctx.stroke()
+        ctx.moveTo(cx + Math.cos(a) * (inner + 6), cy + Math.sin(a) * (inner + 6))
+        ctx.lineTo(cx + Math.cos(a) * (inner + 6 + len), cy + Math.sin(a) * (inner + 6 + len))
       }
+      ctx.stroke()
+      ctx.strokeStyle = accent
+      ctx.beginPath()
+      for (let i = 0; i < BARS; i++) {
+        if (levels[i] <= 0.2) continue
+        const a = (i / BARS) * Math.PI * 2 - Math.PI / 2
+        const len = 4 + levels[i] * maxLen
+        ctx.moveTo(cx + Math.cos(a) * (inner + 6), cy + Math.sin(a) * (inner + 6))
+        ctx.lineTo(cx + Math.cos(a) * (inner + 6 + len), cy + Math.sin(a) * (inner + 6 + len))
+      }
+      ctx.stroke()
     }
     raf = requestAnimationFrame(tick)
     return () => {
