@@ -21,10 +21,22 @@ export const DEFAULT_EQ: EqState = { enabled: true, bands: [...EQ_PRESETS.Flat],
 
 /* ---------- native (Android) player bridge ---------- */
 
+export interface NativeQueueTrack {
+  id: string
+  source: 'uri' | 'file'
+  value: string
+  title: string
+  artist: string
+  album: string
+  duration: number
+}
+
 interface BeePlayerPlugin {
   hasFile(o: { id: string }): Promise<{ exists: boolean; path: string }>
   writeFile(o: { id: string; base64: string }): Promise<{ path: string }>
-  open(o: { source: 'uri' | 'file'; value: string; title: string; artist: string; album: string; duration: number; artwork?: string }): Promise<void>
+  open(o: { id?: string; source: 'uri' | 'file'; value: string; title: string; artist: string; album: string; duration: number; artwork?: string }): Promise<void>
+  setQueue(o: { tracks: NativeQueueTrack[]; index: number }): Promise<void>
+  setRepeat(o: { mode: 'off' | 'all' | 'one' }): Promise<void>
   play(): Promise<void>
   pause(): Promise<void>
   stop(): Promise<void>
@@ -32,7 +44,7 @@ interface BeePlayerPlugin {
   setVolume(o: { value: number }): Promise<void>
   setEq(o: { enabled: boolean; bands: number[]; bass: number; virtualizer: number }): Promise<void>
   addListener(
-    event: 'timeupdate' | 'loaded' | 'playstate' | 'ended' | 'control',
+    event: 'timeupdate' | 'loaded' | 'playstate' | 'ended' | 'control' | 'trackchanged',
     cb: (d: Record<string, unknown>) => void,
   ): Promise<PluginListenerHandle>
 }
@@ -71,6 +83,11 @@ class NativeAudio extends EventTarget {
     })
     void BeePlayer.addListener('control', (d) => {
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('bee-control', { detail: d.action }))
+    })
+    void BeePlayer.addListener('trackchanged', (d) => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('bee-trackchanged', { detail: { id: String(d.id ?? ''), index: Number(d.index ?? -1) } }))
+      }
     })
   }
 
@@ -243,6 +260,24 @@ class AudioEngine {
     return { source: 'file', value: written.path }
   }
 
+  /** Returns a native source only if it is already directly playable (no file encoding). */
+  getCachedNativeSource(song: Song): { source: 'uri' | 'file'; value: string } | null {
+    if (song.deviceUri) return { source: 'uri', value: song.deviceUri }
+    const cached = this.urls.get(song.id)
+    if (cached && !cached.startsWith('blob:')) return { source: 'file', value: cached }
+    return null
+  }
+
+  syncQueue(tracks: NativeQueueTrack[], index: number) {
+    if (!NATIVE) return
+    void BeePlayer.setQueue({ tracks, index }).catch(() => {})
+  }
+
+  syncRepeat(mode: 'off' | 'all' | 'one') {
+    if (!NATIVE) return
+    void BeePlayer.setRepeat({ mode }).catch(() => {})
+  }
+
   forget(id: string) {
     const u = this.urls.get(id)
     if (u && !NATIVE) URL.revokeObjectURL(u)
@@ -260,6 +295,7 @@ class AudioEngine {
       }
       this.native.src = src.value
       await BeePlayer.open({
+        id: song.id,
         source: src.source,
         value: src.value,
         title: song.title,

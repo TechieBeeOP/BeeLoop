@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.media.AudioAttributes;
 import android.media.MediaMetadata;
 import android.media.MediaPlayer;
@@ -20,12 +21,14 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Owns playback. Runs as a foreground service, so music keeps playing
- * after the app is swiped away from the recents list.
+ * Owns playback, queue, repeat mode, and auto-advance. Runs as a foreground
+ * service with a partial wake lock, so music keeps advancing smoothly when the
+ * app is backgrounded, the screen is locked, or the app is swiped away.
  */
 public class BeePlaybackService extends Service {
 
@@ -35,6 +38,25 @@ public class BeePlaybackService extends Service {
         void onPlayState(boolean playing);
         void onEnded();
         void onControl(String action);
+        void onTrackChanged(String id, int index);
+    }
+
+    static class Track {
+        final String id;
+        final Uri uri;
+        final String title;
+        final String artist;
+        final String album;
+        final int durationMs;
+
+        Track(String id, Uri uri, String title, String artist, String album, int durationMs) {
+            this.id = id;
+            this.uri = uri;
+            this.title = title;
+            this.artist = artist;
+            this.album = album;
+            this.durationMs = durationMs;
+        }
     }
 
     static final String ACTION_PLAY_PAUSE = "com.beeloop.app.PLAY_PAUSE";
@@ -50,12 +72,17 @@ public class BeePlaybackService extends Service {
     private static final List<Runnable> pending = new ArrayList<>();
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final List<Track> queue = new ArrayList<>();
+    private int queueIndex = -1;
+    private String repeatMode = "off"; // "off" | "all" | "one"
+
     private MediaPlayer player;
     private MediaSession session;
     private Equalizer equalizer;
     private BassBoost bassBoost;
     private Virtualizer virtualizer;
     private Uri currentUri;
+    private String currentId;
     private boolean prepared;
     private boolean playWhenReady;
     private boolean ticking;
@@ -63,7 +90,7 @@ public class BeePlaybackService extends Service {
     private String title = "BeeLoop";
     private String artist = "";
     private String album = "";
-    private android.graphics.Bitmap art;
+    private Bitmap art;
     private int durationMs;
     private boolean eqEnabled;
     private float[] eqBands = new float[EQ_BANDS_HZ.length];
@@ -122,8 +149,8 @@ public class BeePlaybackService extends Service {
             @Override public void onPlay() { play(); }
             @Override public void onPause() { pause(); }
             @Override public void onStop() { pause(); }
-            @Override public void onSkipToNext() { emitControl("next"); }
-            @Override public void onSkipToPrevious() { emitControl("prev"); }
+            @Override public void onSkipToNext() { nextTrack(false); }
+            @Override public void onSkipToPrevious() { prevTrack(); }
             @Override public void onSeekTo(long pos) { seekMs((int) pos); }
         });
         session.setActive(true);
@@ -141,9 +168,9 @@ public class BeePlaybackService extends Service {
             if (isPlaying()) pause();
             else play();
         } else if (ACTION_NEXT.equals(a)) {
-            emitControl("next");
+            nextTrack(false);
         } else if (ACTION_PREV.equals(a)) {
-            emitControl("prev");
+            prevTrack();
         }
         return START_STICKY;
     }
@@ -167,29 +194,133 @@ public class BeePlaybackService extends Service {
     }
 
     // ------------------------------------------------------------------
+    // Queue & repeat control (works even when WebView is suspended/killed)
+    // ------------------------------------------------------------------
+
+    void setQueue(List<Track> tracks, int index) {
+        queue.clear();
+        if (tracks != null) queue.addAll(tracks);
+        if (queue.isEmpty()) {
+            queueIndex = -1;
+            return;
+        }
+        if (index >= 0 && index < queue.size()) {
+            queueIndex = index;
+        } else if (currentId != null) {
+            int found = findIndexById(currentId);
+            queueIndex = found >= 0 ? found : 0;
+        } else {
+            queueIndex = 0;
+        }
+    }
+
+    void setRepeat(String mode) {
+        if ("one".equals(mode) || "all".equals(mode) || "off".equals(mode)) {
+            repeatMode = mode;
+        }
+    }
+
+    private int findIndexById(String id) {
+        if (id == null) return -1;
+        for (int i = 0; i < queue.size(); i++) {
+            if (id.equals(queue.get(i).id)) return i;
+        }
+        return -1;
+    }
+
+    private void playAt(int index) {
+        if (index < 0 || index >= queue.size()) return;
+        queueIndex = index;
+        Track t = queue.get(index);
+        // Clear stale album art when advancing natively so wrong artwork is never shown.
+        loadInternal(t.uri, t.id, t.title, t.artist, t.album, t.durationMs, null, true);
+        if (listener != null) listener.onTrackChanged(t.id, index);
+    }
+
+    void nextTrack(boolean auto) {
+        if (queue.isEmpty()) {
+            if (auto) {
+                onPlayingChanged(false);
+                if (listener != null) listener.onEnded();
+            } else {
+                emitControl("next");
+            }
+            return;
+        }
+        if (auto && "one".equals(repeatMode)) {
+            seekMs(0);
+            play();
+            return;
+        }
+        int next = queueIndex + 1;
+        if (next >= queue.size()) {
+            if (auto && "off".equals(repeatMode)) {
+                onPlayingChanged(false);
+                seekMs(0);
+                if (listener != null) listener.onEnded();
+                return;
+            }
+            next = 0;
+        }
+        playAt(next);
+    }
+
+    void prevTrack() {
+        if (currentSeconds() > 3.0 || queue.isEmpty()) {
+            if (queue.isEmpty()) {
+                emitControl("prev");
+            } else {
+                seekMs(0);
+            }
+            return;
+        }
+        int prev = queueIndex - 1;
+        if (prev < 0) prev = "all".equals(repeatMode) ? queue.size() - 1 : 0;
+        playAt(prev);
+    }
+
+    // ------------------------------------------------------------------
     // Playback
     // ------------------------------------------------------------------
 
-    void load(Uri uri, String t, String a, String al, int durMs, android.graphics.Bitmap bmp) {
+    void load(Uri uri, String t, String a, String al, int durMs, Bitmap bmp) {
+        loadInternal(uri, currentId, t, a, al, durMs, bmp, false);
+    }
+
+    void loadWithId(Uri uri, String id, String t, String a, String al, int durMs, Bitmap bmp) {
+        loadInternal(uri, id, t, a, al, durMs, bmp, false);
+    }
+
+    private void loadInternal(Uri uri, String id, String t, String a, String al, int durMs, Bitmap bmp, boolean autoPlay) {
         title = t;
         artist = a;
         album = al;
         art = bmp;
+        currentId = id;
+        if (id != null) {
+            int idx = findIndexById(id);
+            if (idx >= 0) queueIndex = idx;
+        }
         if (uri.equals(currentUri) && player != null) {
-            // Same track is already in the service (the app was reopened): just report its state.
+            // Same track is already in the service (e.g. app reopened or artwork arrived): update metadata & sync state.
             if (prepared) {
                 updateMetadata();
+                updateNotification(isPlaying());
                 if (listener != null) listener.onLoaded(durationMs / 1000.0);
                 onPlayingChanged(isPlaying());
+            } else if (autoPlay) {
+                playWhenReady = true;
             }
             return;
         }
         releasePlayer();
         currentUri = uri;
         durationMs = durMs;
+        playWhenReady = autoPlay;
         player = new MediaPlayer();
         BeeAudioSession.sessionId = player.getAudioSessionId();
         try {
+            player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -207,15 +338,21 @@ public class BeePlaybackService extends Service {
                     play();
                 } else {
                     updateSession(false);
+                    updateNotification(false);
                 }
             });
             player.setOnCompletionListener(mp -> {
-                onPlayingChanged(false);
-                if (listener != null) listener.onEnded();
+                // Keep service active and advance directly in native code.
+                nextTrack(true);
             });
             player.setOnErrorListener((mp, what, extra) -> {
                 prepared = false;
-                onPlayingChanged(false);
+                if (!queue.isEmpty()) {
+                    // Skip unreadable tracks gracefully instead of stalling playback.
+                    main.post(() -> nextTrack(true));
+                } else {
+                    onPlayingChanged(false);
+                }
                 return true;
             });
             player.prepareAsync();
@@ -276,6 +413,7 @@ public class BeePlaybackService extends Service {
         pause();
         releasePlayer();
         currentUri = null;
+        currentId = null;
         stopForeground(true);
         stopSelf();
     }
@@ -428,14 +566,16 @@ public class BeePlaybackService extends Service {
 
     private void updateMetadata() {
         if (session == null) return;
-        session.setMetadata(new MediaMetadata.Builder()
+        MediaMetadata.Builder mb = new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
-                .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
-                .putBitmap(MediaMetadata.METADATA_KEY_ART, art)
-                .build());
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+        if (art != null) {
+            mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
+              .putBitmap(MediaMetadata.METADATA_KEY_ART, art);
+        }
+        session.setMetadata(mb.build());
     }
 
     private void updateSession(boolean playing) {

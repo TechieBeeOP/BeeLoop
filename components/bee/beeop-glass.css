@@ -19,7 +19,8 @@ html[data-theme='beeop'] .bo-player .bo-bg::before {
   background-image: var(--bo-art);
   background-size: cover; background-position:center;
   opacity:.42; filter: blur(42px) saturate(1.65);
-  transform: scale(1.18);
+  transform: scale(1.18) translateZ(0);
+  will-change: transform;
 }
 html[data-theme='beeop'] .bo-player .bo-bg::after {
   content:""; position:absolute; inset:0;

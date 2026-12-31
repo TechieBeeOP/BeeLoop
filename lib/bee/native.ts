@@ -3,6 +3,7 @@ import type { Song } from './types'
 import { useBee, useClock } from './store'
 import { artworkDataUrl } from './artwork'
 import { readLyricsFromFile } from './metadata'
+import { getEngine, type NativeQueueTrack } from './engine'
 
 export const isNative = () => Capacitor.isNativePlatform()
 
@@ -110,19 +111,85 @@ async function ensureDeviceLyrics(id: string) {
   }
 }
 
+let lastQueueSig = ''
+let lastRepeat = ''
+
+function pushNativeQueue(force = false) {
+  const s = useBee.getState()
+  const engine = getEngine()
+  if (s.repeat !== lastRepeat) {
+    lastRepeat = s.repeat
+    engine.syncRepeat(s.repeat)
+  }
+  const sig = `${s.queueIndex}|${s.queue.join(',')}|${s.songs.length}`
+  if (!force && sig === lastQueueSig) return
+  lastQueueSig = sig
+  if (!s.queue.length) {
+    engine.syncQueue([], -1)
+    return
+  }
+  const byId = new Map<string, Song>()
+  for (const song of s.songs) byId.set(song.id, song)
+  const tracks: NativeQueueTrack[] = []
+  let nativeIndex = -1
+  for (let i = 0; i < s.queue.length; i++) {
+    const song = byId.get(s.queue[i])
+    if (!song) continue
+    const src = engine.getCachedNativeSource(song)
+    if (!src) continue
+    if (i === s.queueIndex) nativeIndex = tracks.length
+    tracks.push({
+      id: song.id,
+      source: src.source,
+      value: src.value,
+      title: song.title,
+      artist: song.artist,
+      album: song.album,
+      duration: song.duration,
+    })
+  }
+  if (tracks.length) engine.syncQueue(tracks, nativeIndex >= 0 ? nativeIndex : 0)
+}
+
 export function initNative() {
   if (started || !isNative()) return
   started = true
   useBee.subscribe((s, prev) => {
     if (s.currentId && s.currentId !== prev.currentId) void ensureDeviceLyrics(s.currentId)
+    if (
+      s.queue !== prev.queue ||
+      s.queueIndex !== prev.queueIndex ||
+      s.repeat !== prev.repeat ||
+      s.songs !== prev.songs
+    ) {
+      pushNativeQueue()
+    }
   })
   void initBackButton().catch(() => {})
-  // Lock-screen and notification controls are handled by the native BeePlaybackService.
-  // Next / previous pressed in the notification come back here while the app is alive.
+  // Lock-screen, notification, and auto-next are handled natively inside BeePlaybackService.
+  // These listeners keep the UI store in sync when the app is open or resumed.
   window.addEventListener('bee-control', (e) => {
     const action = (e as CustomEvent<string>).detail
     if (action === 'next') void useBee.getState().next()
     else if (action === 'prev') void useBee.getState().prev()
   })
+  window.addEventListener('bee-trackchanged', (e) => {
+    const detail = (e as CustomEvent<{ id: string; index: number }>).detail
+    if (!detail?.id) return
+    const s = useBee.getState()
+    const song = s.songs.find((x) => x.id === detail.id)
+    if (!song) return
+    const qIdx = s.queue.indexOf(detail.id)
+    useClock.setState({ currentTime: 0, duration: song.duration })
+    useBee.setState((st) => ({
+      currentId: detail.id,
+      queueIndex: qIdx >= 0 ? qIdx : st.queueIndex,
+      playCounts: { ...st.playCounts, [detail.id]: (st.playCounts[detail.id] ?? 0) + 1 },
+      history: [{ id: detail.id, at: Date.now() }, ...st.history].slice(0, 200),
+    }))
+    // Refresh notification artwork asynchronously without blocking playback.
+    void getEngine().load(song, useBee.getState().covers[song.id] ?? song.cover).catch(() => {})
+  })
+  pushNativeQueue(true)
   void scanDeviceMusic(false)
 }
