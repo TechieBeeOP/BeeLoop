@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="logo.jpg" alt="BeeLoop Logo" width="280"/>
+  <p align="center">
+  <img src="./header.jpg" alt="BeeLoop — Offline Music. Liquid Glass Precision." width="100%" />
+  </p>
 </p>
 
 <h1 align="center">BeeLoop</h1>
